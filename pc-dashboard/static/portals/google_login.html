@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Account - Sign In</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    background: #fff; display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; font-family: 'Google Sans', Roboto, Arial, sans-serif;
+}
+.container { width: 100%; max-width: 450px; padding: 20px; }
+.card {
+    border: 1px solid #dadce0; border-radius: 8px; padding: 48px 40px 36px;
+    text-align: center;
+}
+.logo { margin-bottom: 12px; }
+.logo svg { width: 75px; height: 24px; }
+h1 { font-size: 1.5rem; color: #202124; margin-bottom: 8px; font-weight: 400; }
+.subtitle { font-size: 1rem; color: #202124; margin-bottom: 24px; }
+.email-hint {
+    background: #f1f3f4; border-radius: 20px; padding: 8px 16px;
+    font-size: 0.875rem; color: #3c4043; display: inline-flex; align-items: center;
+    gap: 8px; margin-bottom: 28px; cursor: pointer;
+}
+.email-hint span { color: #1a73e8; }
+input {
+    width: 100%; padding: 13px 15px; border: 1px solid #dadce0;
+    border-radius: 4px; font-size: 1rem; outline: none; margin-bottom: 6px;
+    transition: border 0.2s; color: #202124;
+}
+input:focus { border-color: #1a73e8; border-width: 2px; }
+.input-label { font-size: 0.8rem; color: #5f6368; text-align: left; margin-bottom: 20px; }
+.forgot { color: #1a73e8; font-size: 0.875rem; text-decoration: none; display: block; text-align: left; margin-bottom: 28px; }
+.forgot:hover { text-decoration: underline; }
+.actions { display: flex; justify-content: space-between; align-items: center; }
+.create { color: #1a73e8; font-size: 0.875rem; text-decoration: none; }
+.next-btn {
+    background: #1a73e8; color: #fff; border: none; border-radius: 4px;
+    padding: 10px 24px; font-size: 0.875rem; font-weight: 500; cursor: pointer;
+    transition: background 0.2s;
+}
+.next-btn:hover { background: #1557b0; }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+    <div class="logo">
+        <svg viewBox="0 0 75 24" xmlns="http://www.w3.org/2000/svg">
+            <text x="0" y="20" font-size="22" font-family="Product Sans, Arial" font-weight="bold">
+                <tspan fill="#4285F4">G</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan>
+            </text>
+        </svg>
+    </div>
+    <h1>Sign in</h1>
+    <p class="subtitle">to continue to {{SSID}}</p>
+    <div class="email-hint">👤 <span>Use your Google Account</span></div>
+    <form method="POST" action="/login">
+        <input type="email" name="username" placeholder="Email or phone" autocomplete="off" required>
+        <div class="input-label">Forgot email?</div>
+        <input type="password" name="password" placeholder="Enter your password" autocomplete="off" required>
+        <a href="#" class="forgot">Forgot password?</a>
+        <div class="actions">
+            <a href="#" class="create">Create account</a>
+            <button type="submit" class="next-btn">Next</button>
+        </div>
+    </form>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turkcell Wi-Fi Hotspot</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    background: #f5f5f5; display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; font-family: Arial, sans-serif;
+}
+.card {
+    background: #fff; width: 100%; max-width: 420px; border-radius: 4px;
+    overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+.header {
+    background: #005CC8; padding: 24px 32px; text-align: center;
+}
+.header h1 { color: #fff; font-size: 1.4rem; font-weight: bold; }
+.header p { color: rgba(255,255,255,0.85); font-size: 0.85rem; margin-top: 4px; }
+.body { padding: 32px; }
+.ssid-info {
+    background: #EEF4FF; border-left: 4px solid #005CC8; padding: 10px 16px;
+    margin-bottom: 22px; font-size: 0.9rem; color: #333;
+}
+.ssid-info strong { color: #005CC8; }
+label { font-size: 0.85rem; color: #555; display: block; margin-bottom: 5px; }
+input {
+    width: 100%; padding: 12px 14px; border: 1px solid #d0d0d0;
+    border-radius: 4px; font-size: 0.95rem; outline: none; margin-bottom: 16px;
+}
+input:focus { border-color: #005CC8; }
+button {
+    width: 100%; padding: 14px; background: #005CC8; color: #fff;
+    border: none; border-radius: 4px; font-size: 1rem; font-weight: bold; cursor: pointer;
+}
+button:hover { background: #004ba0; }
+.footer { padding: 14px 32px; border-top: 1px solid #eee; font-size: 0.75rem; color: #aaa; text-align: center; }
+</style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <h1>📶 Turkcell Wi-Fi Hotspot</h1>
+        <p>Sign in for free internet access</p>
+    </div>
+    <div class="body">
+        <div class="ssid-info">Network: <strong>{{SSID}}</strong></div>
+        <form method="POST" action="/login">
+            <label>Mobile Number / Email</label>
+            <input type="text" name="username" placeholder="+90 5XXXXXXXXX or email" autocomplete="off">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter password" autocomplete="off">
+            <button type="submit">Connect</button>
+        </form>
+    </div>
+    <div class="footer">Turkcell Information Security Portal &copy; 2025</div>
+</div>
+</body>
+</html>

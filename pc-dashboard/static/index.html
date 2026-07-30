@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCR-Terminal - Linux PC Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Leaflet.js Interactive Cyberpunk Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+</head>
+<body>
+    <!-- Retro CRT Scanline & HUD overlays (Web Flasher Concept) -->
+    <div class="scanline"></div>
+    <div class="glow-bg"></div>
+
+    <!-- HUD Telemetry Elements -->
+    <div class="hud-item hud-top-left">SYS_PORT: STANDBY</div>
+    <div class="hud-item hud-top-right">BAUD_RATE: 115200</div>
+    <div class="hud-item hud-bottom-left">TARGET: LINUX_PC_HOST</div>
+    <div class="hud-item hud-bottom-right">SEC_AUTH: DEDSEC_VERIFIED</div>
+
+    <!-- Top Navigation Header -->
+    <header class="header">
+        <div class="brand">
+            <h1>SCR TERMINAL</h1>
+            <span class="badge-live">DEDSEC // HARDWARE LIVE</span>
+            <img src="logo.png" alt="SCR Logo" class="hdr-glitch-logo">
+        </div>
+        <div class="sys-telemetry">
+            <div class="stat-item">CPU: <span id="sys-cpu">--%</span></div>
+            <div class="stat-item">RAM: <span id="sys-ram">--%</span></div>
+            <div class="stat-item">TEMP: <span id="sys-temp">--°C</span></div>
+            <div class="stat-item">UPTIME: <span id="sys-uptime">0s</span></div>
+        </div>
+    </header>
+
+    <!-- Main Grid Layout -->
+    <div class="main-layout">
+
+        <!-- Left Navigation Panel -->
+        <aside class="panel">
+            <div class="panel-title">MODULES</div>
+            <nav class="nav-menu">
+                <button class="nav-btn active" id="nav-recon" onclick="switchTab('tab-recon', this)">📡 Wi-Fi Recon</button>
+                <button class="nav-btn" id="nav-ble" onclick="switchTab('tab-ble', this)">📶 BLE Sniffer & Spam</button>
+                <button class="nav-btn" id="nav-arp" onclick="switchTab('tab-arp', this)">🛡️ Network ARP MITM</button>
+                <button class="nav-btn" id="nav-et" onclick="switchTab('tab-evil-twin', this)">👿 Evil Twin & Captive Portal</button>
+                <button class="nav-btn" id="nav-sniff" onclick="switchTab('tab-sniffer', this)">🔎 Packet Sniffer & Deauth Detect</button>
+                <button class="nav-btn" id="nav-csi" onclick="switchTab('tab-csi', this)">🛰️ Wi-Fi CSI Motion Radar</button>
+                <button class="nav-btn" id="nav-sdr" onclick="switchTab('tab-sdr', this)">📻 Sub-GHz SDR Spectrum</button>
+                <button class="nav-btn" id="nav-gps" onclick="switchTab('tab-gps', this)">🗺️ GPS & Wardriving Map</button>
+                <button class="nav-btn" id="nav-nfc" onclick="switchTab('tab-nfc', this)">💳 NFC & RFID Cloner</button>
+                <button class="nav-btn" id="nav-audio" onclick="switchTab('tab-audio', this)">🎙️ Realtime Audio FFT</button>
+                <button class="nav-btn" id="nav-hw" onclick="switchTab('tab-hardware', this)">⚙️ Linux Hardware Info</button>
+                <button class="nav-btn" id="nav-flasher" onclick="switchTab('tab-flasher', this)" style="border-color:var(--border-cyan);color:var(--border-cyan);font-weight:bold;margin-top:6px">⚡ Web Flasher & Matrix</button>
+            </nav>
+        </aside>
+
+        <!-- Center Dynamic View Panel -->
+        <main class="panel">
+            
+            <!-- Web Flasher & Feature Matrix View (Embedded Web Flasher Concept) -->
+            <section id="tab-flasher" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>⚡ DEDSEC // ESP32-S3 FIRMWARE WEB FLASHER & MATRIX</span>
+                    <span class="badge-live" id="flasher-version-badge">V2.6.1 STABLE</span>
+                </div>
+
+                <div style="display:grid;grid-template-columns: 1fr 1fr;gap:15px;margin-bottom:15px">
+                    <!-- Left: Flasher Controls -->
+                    <div style="background:rgba(0,5,10,0.8);border:1px solid var(--border-cyan);padding:15px;position:relative">
+                        <pre style="font-family:var(--font-mono);color:var(--text-muted);font-size:0.7rem;line-height:1.2;text-align:center;margin-bottom:10px">
+  ____  ____ ____  
+ / ___|/ ___|  _ \ 
+ \___ \| |   | |_) |
+  ___) || |___| _ &lt; 
+ |____/ \____|_| \_\</pre>
+                        <h2 style="font-family:var(--font-mono);font-size:1.1rem;color:var(--border-cyan);text-align:center;margin-bottom:6px">FIRMWARE WEB INSTALLER</h2>
+                        <p style="font-size:0.8rem;color:var(--text-muted);text-align:center;margin-bottom:12px">Flash or update WDGWatch firmware directly via Web Serial API.</p>
+
+                        <div style="background:rgba(0,15,20,0.85);border:1px solid rgba(0,229,255,0.25);border-left:3px solid var(--border-cyan);padding:10px;font-size:0.75rem;margin-bottom:12px">
+                            <strong style="color:var(--border-cyan)">⚠️ BEFORE YOU BEGIN:</strong>
+                            <ul style="margin:4px 0 0 15px;color:#e0f7fa">
+                                <li>Connect device via high-quality USB-C cable.</li>
+                                <li>Ensure Web Serial API support (Chrome, Edge, Opera).</li>
+                                <li>Close Serial Monitor/PlatformIO before flashing.</li>
+                            </ul>
+                        </div>
+
+                        <div style="text-align:center;margin-bottom:12px">
+                            <esp-web-install-button manifest="/static/manifest.json">
+                                <button slot="activate" class="btn-cyber" style="padding:10px 24px;font-size:0.95rem;background:transparent;border-color:var(--border-cyan);color:var(--border-cyan)">⚡ CONNECT & FLASH FIRMWARE</button>
+                                <span slot="unsupported" style="color:var(--border-red);font-family:var(--font-mono);font-size:0.8rem">Browser does not support Web Serial API. Use Chrome or Edge.</span>
+                            </esp-web-install-button>
+                        </div>
+
+                        <!-- Console Box -->
+                        <div style="border:1px solid rgba(0,229,255,0.25);background:rgba(0,5,10,0.95)">
+                            <div style="background:rgba(0,95,107,0.15);padding:4px 8px;border-bottom:1px solid rgba(0,229,255,0.2);font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">
+                                🟢 DEDSEC_CONSOLE // SYSTEM_LOG
+                            </div>
+                            <div id="flasher-console-log" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--border-cyan);padding:8px;height:90px;overflow-y:auto">
+                                <div>&gt; INITIALIZING DEDSEC WEB INJECTOR...</div>
+                                <div>&gt; FIRMWARE: WDGWatch_SCR_Edition_V_2_6_1.bin</div>
+                                <div>&gt; WEB SERIAL INTERFACE: READY</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Live Interactive Matrix Simulator -->
+                    <div style="background:rgba(0,5,10,0.8);border:1px solid var(--border-cyan);padding:15px;display:flex;flex-direction:column;justify-content:space-between">
+                        <div>
+                            <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+                                <span>🟢 FEATURE MATRIX SUMMARY</span>
+                                <span style="font-size:0.7rem;color:var(--border-green)">32 / 32 ACTIVE</span>
+                            </div>
+                            <div style="max-height:160px;overflow-y:auto;border:1px solid rgba(0,229,255,0.1);padding:4px">
+                                <table class="cyber-table" style="font-size:0.72rem">
+                                    <thead>
+                                        <tr><th>FEATURE</th><th>HARDWARE</th><th>STATUS</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>🕰️ Watchface & System Info</td><td>ESP32-S3</td><td style="color:var(--border-green)">✔ Stable</td></tr>
+                                        <tr><td>📶 WiFi Recon & Deauth</td><td>Native 2.4G</td><td style="color:var(--border-green)">✔ Active</td></tr>
+                                        <tr><td>🛜 BLE Sniffer & AirTag</td><td>HCI Dual</td><td style="color:var(--border-green)">✔ Active</td></tr>
+                                        <tr><td>👿 Evil Twin & Captive</td><td>AP+DNS</td><td style="color:var(--border-green)">✔ Active</td></tr>
+                                        <tr><td>⚔️ ARP MitM & Block</td><td>Raw Socket</td><td style="color:var(--border-green)">✔ Active</td></tr>
+                                        <tr><td>📻 Sub-GHz SDR Jammer</td><td>SX1262</td><td style="color:var(--neon-orange)">⚡ Transmit</td></tr>
+                                        <tr><td>💳 NFC / RFID Cloner</td><td>PN532</td><td style="color:var(--border-green)">✔ Active</td></tr>
+                                        <tr><td>🌌 LoRa MeshCore Node</td><td>869.618M</td><td style="color:var(--border-green)">✔ Mesh</td></tr>
+                                        <tr><td>👾 SCR-Bit Virtual Pet</td><td>Dashboard</td><td style="color:var(--border-green)">✔ Active</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Glitch Hologram Logo Container -->
+                        <div style="margin-top:10px;text-align:center;background:rgba(0,10,10,0.4);border:1px dashed rgba(0,229,255,0.2);padding:10px">
+                            <img src="logo.png" class="hdr-glitch-logo" style="width:34px;height:34px;margin-bottom:4px">
+                            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);display:block;margin-bottom:4px">DEDSEC UPLINK SECURE</span>
+                            <div style="font-family:var(--font-mono);font-size:0.85rem;color:var(--border-cyan);letter-spacing:3px;animation:pulse 2s infinite">SCR TERMINAL LIVE ENGINE</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Wi-Fi Recon View -->
+            <section id="tab-recon" class="tab-content">
+                <div class="panel-title">
+                    <span>📡 Wi-Fi Network Analysis & Recon</span>
+                    <div style="display:flex;gap:8px;">
+                        <button class="btn-cyber" onclick="triggerWifiScan()">🔍 Scan</button>
+                        <button class="btn-cyber" id="btn-beacon" onclick="toggleBeaconSpam()" style="border-color:var(--neon-orange);color:var(--neon-orange)">📡 Beacon Spam</button>
+                    </div>
+                </div>
+
+                <!-- Custom Beacon SSID Configuration Box -->
+                <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(255,119,0,0.3);padding:10px;border-radius:6px;margin-bottom:12px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                        <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--neon-orange);font-weight:bold">
+                            📝 Beacon Spam SSID List (Comma or Line Separated)
+                        </label>
+                        <div style="display:flex;gap:6px">
+                            <button class="btn-cyber" style="font-size:0.7rem;padding:2px 6px" onclick="loadBeaconPreset('cyber')">Cyber/Hack</button>
+                            <button class="btn-cyber" style="font-size:0.7rem;padding:2px 6px" onclick="loadBeaconPreset('rickroll')">Rickroll</button>
+                            <button class="btn-cyber" style="font-size:0.7rem;padding:2px 6px" onclick="loadBeaconPreset('fun')">Funny/Troll</button>
+                            <button class="btn-cyber" style="font-size:0.7rem;padding:2px 6px" onclick="loadBeaconPreset('random')">🎲 Random Hex</button>
+                        </div>
+                    </div>
+                    <textarea id="beacon-ssid-input" rows="3" style="width:100%;background:rgba(5,11,20,0.8);border:1px solid rgba(0,243,255,0.3);color:#00f3ff;font-family:var(--font-mono);font-size:0.82rem;padding:8px;border-radius:4px;resize:vertical" placeholder="e.g. FREE_CAFE_WIFI, FBI_SURVEILLANCE_VAN_42, NEVER_GONNA_GIVE_YOU_UP">FREE_WIFI_NO_PASSWORD, SCR_CYBER_MESH, SCR_Terminal_AP, DARKCITY_NODE, GHOST_NET_7G, FBI_SURVEILLANCE_VAN, NOT_YOUR_NETWORK, SKYNET_LOCAL, NEON_GHOST_AP</textarea>
+                </div>
+
+                <div id="beacon-status" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--neon-orange);margin-bottom:8px;display:none;">⚡ Beacon Spam ACTIVE — Broadcasting fake SSIDs...</div>
+                <table class="cyber-table">
+                    <thead>
+                        <tr>
+                            <th>SSID</th>
+                            <th>BSSID</th>
+                            <th>Channel</th>
+                            <th>RSSI</th>
+                            <th>Security</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="wifi-list">
+                        <tr><td colspan="6" style="text-align: center;">Waiting for scan...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- BLE Sniffer View -->
+            <section id="tab-ble" class="tab-content" style="display: none;">
+                <div class="panel-title">
+                    <span>📶 BLE Sniffer & Spamming</span>
+                    <button class="btn-cyber" onclick="triggerBleScan()">Device Scan</button>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <button class="btn-cyber" onclick="triggerBleSpam('APPLE')">Apple Pair Spam</button>
+                    <button class="btn-cyber" onclick="triggerBleSpam('ANDROID')">Android FastPair Spam</button>
+                    <button class="btn-cyber" onclick="triggerBleSpam('FLIPPER')">Flipper BLE Jam</button>
+                </div>
+                <table class="cyber-table">
+                    <thead>
+                        <tr>
+                            <th>MAC Address</th>
+                            <th>Device Name / Type</th>
+                            <th>RSSI</th>
+                            <th>Special Detection</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ble-list">
+                        <tr><td colspan="4" style="text-align: center;">Waiting for BLE scan...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- ARP MITM View -->
+            <section id="tab-arp" class="tab-content" style="display: none;">
+                <div class="panel-title">
+                    <span>🛡️ ARP Scanner & MITM Engine</span>
+                    <button class="btn-cyber" onclick="triggerArpScan()">LAN Scan</button>
+                </div>
+                <table class="cyber-table">
+                    <thead>
+                        <tr>
+                            <th>IP Address</th>
+                            <th>MAC Address</th>
+                            <th>Interface</th>
+                            <th>Vendor / Device</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="arp-list">
+                        <tr><td colspan="5" style="text-align: center;">Waiting for local LAN scan...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Evil Twin & Captive Portal -->
+            <section id="tab-evil-twin" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>👿 Evil Twin AP & Credential Harvester</span>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn-cyber" id="btn-et-toggle" onclick="toggleEvilTwin()" style="border-color:#ff007f;color:#ff007f">▶ Start AP</button>
+                        <button class="btn-cyber" onclick="fetchEtCredentials()">📜 Captured</button>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+                    <div>
+                        <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted)">SSID (Target Network)</label>
+                        <input id="et-ssid" type="text" value="FREE_WIFI" style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px">
+                    </div>
+                    <div>
+                        <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted)">Channel</label>
+                        <input id="et-channel" type="number" value="6" min="1" max="13" style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px">
+                    </div>
+                    <div>
+                        <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted)">AP Interface (wlan1)</label>
+                        <input id="et-iface" type="text" value="wlan1" style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px">
+                    </div>
+                    <div>
+                        <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted)">Internet Interface (wlan0)</label>
+                        <input id="et-iface-i" type="text" value="wlan0" style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px">
+                    </div>
+                </div>
+                <div id="et-status" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted);margin-bottom:12px">Status: Idle</div>
+
+                <!-- ── Portal Template Manager ── -->
+                <div class="panel-title" style="margin-top:10px">
+                    <span>🖼️ Captive Portal Template</span>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn-cyber" onclick="refreshPortalList()" style="font-size:0.75rem;padding:4px 10px">🔄 Refresh</button>
+                        <button class="btn-cyber" onclick="openPortalEditor()" style="font-size:0.75rem;padding:4px 10px;border-color:var(--neon-orange);color:var(--neon-orange)">✏️ Edit HTML</button>
+                    </div>
+                </div>
+
+                <!-- File upload row -->
+                <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+                    <input type="file" id="portal-file-input" accept=".html" style="flex:1;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:6px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem">
+                    <button class="btn-cyber" onclick="uploadPortalFile()" style="font-size:0.78rem;padding:5px 14px;border-color:var(--border-green);color:var(--border-green)">📤 Upload & Activate</button>
+                </div>
+
+                <!-- Template list -->
+                <div id="portal-template-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-family:var(--font-mono);font-size:0.8rem;max-height:160px;overflow-y:auto">
+                    <div style="color:var(--text-muted)">Loading...</div>
+                </div>
+
+                <!-- Custom HTML editor -->
+                <div id="portal-editor-box" style="display:none;margin-bottom:12px">
+                    <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--neon-orange);margin-bottom:6px">📝 Custom Portal HTML — <span style="color:var(--text-muted)">{{SSID}} placeholder is replaced with real target SSID</span></div>
+                    <input id="portal-editor-name" type="text" value="custom_portal.html" placeholder="Filename (.html)" style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:7px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem;margin-bottom:6px">
+                    <textarea id="portal-editor-content" rows="10" placeholder="Type your custom HTML code here..." style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:10px;border-radius:6px;font-family:var(--font-mono);font-size:0.78rem;resize:vertical;min-height:180px"></textarea>
+                    <div style="display:flex;gap:8px;margin-top:6px">
+                        <button class="btn-cyber" onclick="savePortalEditor()" style="border-color:var(--border-green);color:var(--border-green);flex:1">💾 Save & Activate</button>
+                        <button class="btn-cyber" onclick="document.getElementById('portal-editor-box').style.display='none'" style="font-size:0.78rem;padding:5px 12px">✕ Close</button>
+                    </div>
+                </div>
+
+                <div class="panel-title" style="margin-top:8px">⭐ Captured Credentials</div>
+                <table class="cyber-table">
+                    <thead><tr><th>Time</th><th>IP</th><th>Username</th><th>Password</th></tr></thead>
+                    <tbody id="et-cred-list"><tr><td colspan="4" style="text-align:center">No credentials captured yet.</td></tr></tbody>
+                </table>
+            </section>
+
+            <!-- Packet Sniffer & Deauth Detector -->
+            <section id="tab-sniffer" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>🔎 Packet Sniffer & Deauth Detector</span>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn-cyber" id="btn-sniff" onclick="toggleSniffer()">▶ Sniffer</button>
+                        <button class="btn-cyber" id="btn-detect" onclick="toggleDeauthDetect()" style="border-color:var(--neon-orange);color:var(--neon-orange)">⚠️ Deauth Detect</button>
+                        <button class="btn-cyber" onclick="exportDeauthCSV()" style="border-color:var(--border-green);color:var(--border-green)">💾 Export CSV</button>
+                    </div>
+                </div>
+
+                <!-- Top Telemetry Cards -->
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;font-family:var(--font-mono);font-size:0.85rem">
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
+                        📦 Total Packets: <span id="sniff-total" style="color:var(--border-cyan);font-weight:bold">0</span>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(255,0,85,0.3);border-radius:6px;padding:10px">
+                        ⚡ Deauth Detected: <span id="deauth-total" style="color:var(--border-red);font-weight:bold">0</span>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,255,102,0.2);border-radius:6px;padding:10px">
+                        📡 Active Channel: <span id="sniff-channel" style="color:var(--border-green);font-weight:bold">CH 1</span>
+                    </div>
+                </div>
+
+                <!-- SCR-Terminal Wi-Fi Channel Traffic & Attack Spectrum -->
+                <div style="background:rgba(0,10,15,0.6);border:1px solid rgba(0,229,255,0.25);border-radius:6px;padding:10px;margin-bottom:12px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-family:var(--font-mono);font-size:0.78rem">
+                        <span style="color:var(--border-cyan)">📊 SCR-Terminal Wi-Fi Channel Traffic & Deauth Attack Spectrum (CH 1 - 14)</span>
+                        <span style="color:var(--text-muted)">🔴 Red = Deauth Attack</span>
+                    </div>
+                    <canvas id="wifi-channel-canvas" height="130" style="width:100%;height:130px;background:rgba(0,5,10,0.8);border-radius:4px"></canvas>
+                </div>
+
+                <!-- Real-time Deauth Terminal Window (SCR-Terminal Firmware Style) -->
+                <div class="panel-title" style="font-size:0.85rem">🖥️ Deauth Live Terminal Feed (MAC & Estimated Distance)</div>
+                <div id="deauth-terminal-box" style="width:100%;height:140px;background:rgba(0,5,10,0.9);border:1px solid rgba(255,0,85,0.4);border-radius:6px;padding:8px 12px;font-family:var(--font-mono);font-size:0.75rem;color:#00ff66;overflow-y:auto;margin-bottom:12px;box-shadow:inset 0 0 10px rgba(0,0,0,0.8)">
+                    <div style="color:var(--text-muted)">[SYSTEM] Deauth detection ready. Waiting for channel hopping...</div>
+                </div>
+
+                <div class="panel-title">Deauth Event History</div>
+                <table class="cyber-table">
+                    <thead><tr><th>Time</th><th>Channel</th><th>Source MAC</th><th>Target</th><th>RSSI</th><th>Burst</th><th>Distance</th><th>Vendor</th><th>Type</th></tr></thead>
+                    <tbody id="deauth-event-list"><tr><td colspan="9" style="text-align:center">Waiting for Deauth events...</td></tr></tbody>
+                </table>
+            </section>
+
+            <!-- Sub-GHz SDR Spectrum -->
+            <section id="tab-sdr" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>📻 Sub-GHz SDR Spectrum Analyzer</span>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn-cyber" id="btn-sdr-sweep" onclick="toggleSdrSweep()" style="border-color:var(--neon-orange);color:var(--neon-orange)">▶ Start Sweep</button>
+                        <button class="btn-cyber" id="btn-sdr-433" onclick="toggleRtl433()">📱 rtl_433 Decode</button>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+                    <div>
+                        <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted)">Center Frequency (MHz)</label>
+                        <input id="sdr-center" type="number" value="433.92" step="0.01" style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px">
+                    </div>
+                    <div>
+                        <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted)">Bandwidth (MHz)</label>
+                        <input id="sdr-bw" type="number" value="2" step="0.5" style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px">
+                    </div>
+                    <div style="display:flex;align-items:flex-end;gap:8px;padding-bottom:2px">
+                        <button class="btn-cyber" onclick="loadPreset(433.92,2)">433 MHz</button>
+                        <button class="btn-cyber" onclick="loadPreset(315,2)">315 MHz</button>
+                        <button class="btn-cyber" onclick="loadPreset(868,4)">868 MHz</button>
+                    </div>
+                </div>
+                <div id="sdr-status" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);margin-bottom:8px">Status: Idle | 📌 RTL-SDR dongle not detected (sim mode)</div>
+                <canvas id="sdr-canvas" style="height:160px"></canvas>
+
+                <!-- Flipper Zero USB Bridge Panel -->
+                <div class="panel-title" style="margin-top:14px;border-color:rgba(255,0,127,0.4)">
+                    <span>🐬 Flipper Zero USB Sub-GHz Bridge</span>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn-cyber" id="btn-flip-connect" onclick="toggleFlipperConnect()" style="border-color:#ff007f;color:#ff007f">🔌 Auto Connect</button>
+                        <button class="btn-cyber" id="btn-flip-scan" onclick="flipperScan()" disabled>📡 Frequency Scan</button>
+                    </div>
+                </div>
+                <div id="flipper-status-bar" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;padding:8px;background:rgba(0,0,0,0.4);border-radius:6px;border:1px solid rgba(255,0,127,0.2)">
+                    🔴 Not Connected — Plug Flipper Zero into USB and click connect.
+                </div>
+                <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+                    <select id="flipper-freq-select" style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:8px;border-radius:4px;font-family:var(--font-mono);font-size:0.85rem">
+                        <option value="433920000">433.92 MHz (EU Remote / Garage)</option>
+                        <option value="315000000">315.00 MHz (US Remote / Auto)</option>
+                        <option value="434175000">434.17 MHz (Auto Lock / Alarm)</option>
+                        <option value="868350000">868.35 MHz (EU Smart Home)</option>
+                        <option value="915000000">915.00 MHz (US IoT / LoRa)</option>
+                    </select>
+                    <select id="flipper-device-select" style="background:rgba(0,0,0,0.4);border:1px solid rgba(255,0,127,0.4);color:#fff;padding:8px;border-radius:4px;font-family:var(--font-mono);font-size:0.85rem">
+                        <option value="0">📡 Internal CC1101 Antenna</option>
+                        <option value="1">📶 External CC1101 Antenna (GPIO)</option>
+                    </select>
+                    <button class="btn-cyber" id="btn-flip-rx" onclick="flipperRx()" disabled>▶ RX Listen</button>
+                    <button class="btn-cyber" onclick="flipperStop()" id="btn-flip-stop" disabled>⏹ Stop</button>
+                </div>
+                <table class="cyber-table">
+                    <thead><tr><th>Time</th><th>Freq (MHz)</th><th>Protocol</th><th>Key/Code</th><th>RSSI</th></tr></thead>
+                    <tbody id="flipper-rx-list"><tr><td colspan="5" style="text-align:center">Waiting for Flipper connection...</td></tr></tbody>
+                </table>
+
+                <div class="panel-title" style="margin-top:12px">📡 rtl_433 Detected Devices</div>
+
+                <table class="cyber-table">
+                    <thead><tr><th>Time</th><th>Model</th><th>ID</th><th>Data</th></tr></thead>
+                    <tbody id="sdr-device-list"><tr><td colspan="4" style="text-align:center">Waiting for rtl_433 decoder...</td></tr></tbody>
+                </table>
+            </section>
+
+            <!-- Audio FFT View -->
+            <section id="tab-audio" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>🎙️ Realtime Audio FFT & Voice Recorder</span>
+                    <div style="display:flex;gap:8px;align-items:center">
+                        <select id="audio-dev-select" onchange="onAudioDeviceChange()" style="background:rgba(5,11,20,0.9);border:1px solid var(--border-cyan);color:var(--neon-orange);font-family:var(--font-mono);font-size:0.8rem;padding:4px 8px;border-radius:4px">
+                            <option value="default">🎙️ Standard System Default Mic</option>
+                        </select>
+                        <button class="btn-cyber" id="btn-audio-toggle" onclick="toggleAudioStream()" style="border-color:var(--border-green);color:var(--border-green)">🎤 Live Stream</button>
+                        <button class="btn-cyber" id="btn-audio-rec" onclick="toggleAudioRecord()" style="border-color:var(--border-red);color:var(--border-red)">🔴 Record Audio</button>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:15px;margin-bottom:10px;font-family:var(--font-mono);font-size:0.85rem">
+                    <div>Signal Level: <b id="audio-peak-val" style="color:var(--border-green)">0.0 dB</b></div>
+                    <div>Active Mic: <b id="audio-current-mic-name" style="color:var(--neon-orange)">Default Mic</b></div>
+                    <div>FFT Bands: <b style="color:var(--border-cyan)">32 Band Equalizer</b></div>
+                </div>
+
+                <canvas id="audio-canvas" style="height:260px;width:100%;background:#040810;border:1px solid var(--border-cyan);border-radius:6px;margin-bottom:14px"></canvas>
+
+                <div class="panel-title">📁 Recorded Audio Files (.WAV)</div>
+                <table class="cyber-table">
+                    <thead><tr><th>Filename</th><th>Size</th><th>Recording Time</th><th>Play / Stream</th></tr></thead>
+                    <tbody id="audio-recs-list"><tr><td colspan="4" style="text-align:center">No audio recordings available...</td></tr></tbody>
+                </table>
+            </section>
+
+
+            <!-- GPS & Wardriving View -->
+            <section id="tab-gps" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>🗺️ GPS Wardriving & Wi-Fi Geographic Mapping</span>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn-cyber" id="btn-gps-toggle" onclick="toggleGps()" style="border-color:var(--border-green);color:var(--border-green)">📍 Start GPS</button>
+                        <a class="btn-cyber" href="/api/gps/export_wigle" download="wdgwatch_wigle.csv" style="border-color:var(--neon-orange);color:var(--neon-orange);text-decoration:none;padding:6px 12px">📥 Download WiGLE CSV</a>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);padding:8px;border-radius:4px;font-family:var(--font-mono)">
+                        <div style="font-size:0.75rem;color:var(--text-muted)">LATITUDE (LAT)</div>
+                        <div id="gps-lat" style="font-size:1.1rem;color:var(--neon-orange);font-weight:bold">--.------</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);padding:8px;border-radius:4px;font-family:var(--font-mono)">
+                        <div style="font-size:0.75rem;color:var(--text-muted)">LONGITUDE (LON)</div>
+                        <div id="gps-lon" style="font-size:1.1rem;color:var(--neon-orange);font-weight:bold">--.------</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);padding:8px;border-radius:4px;font-family:var(--font-mono)">
+                        <div style="font-size:0.75rem;color:var(--text-muted)">SATELLITES / FIX</div>
+                        <div id="gps-sats" style="font-size:1.1rem;color:var(--border-cyan);font-weight:bold">0 Sat (NO_FIX)</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);padding:8px;border-radius:4px;font-family:var(--font-mono)">
+                        <div style="font-size:0.75rem;color:var(--text-muted)">MAPPED NETWORKS</div>
+                        <div id="gps-mapped-count" style="font-size:1.1rem;color:var(--border-green);font-weight:bold">0 Nets</div>
+                    </div>
+                </div>
+
+                <div id="wardrive-map" style="height:320px;border-radius:6px;border:1px solid var(--border-cyan);margin-bottom:14px;background:#050b14"></div>
+
+                <div class="panel-title">📡 Mapped Geographic Wi-Fi Points</div>
+                <table class="cyber-table">
+                    <thead><tr><th>SSID</th><th>BSSID</th><th>Channel</th><th>Signal</th><th>Latitude</th><th>Longitude</th><th>Last Seen</th></tr></thead>
+                    <tbody id="wardrive-list"><tr><td colspan="7" style="text-align:center">Waiting for GPS & Wi-Fi scan...</td></tr></tbody>
+                </table>
+            </section>
+
+            <!-- NFC & RFID Cloner View -->
+            <section id="tab-nfc" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>💳 NFC (13.56 MHz) & RFID (125 kHz) Card Reader & Cloner</span>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn-cyber" onclick="readNfcCard('NFC')" style="border-color:var(--border-green);color:var(--border-green)">📡 Read NFC (13.56MHz)</button>
+                        <button class="btn-cyber" onclick="readNfcCard('RFID')" style="border-color:var(--neon-orange);color:var(--neon-orange)">📇 Read RFID (125kHz)</button>
+                    </div>
+                </div>
+
+                <div style="background:rgba(0,243,255,0.05);border:1px solid var(--border-cyan);padding:14px;border-radius:6px;margin-bottom:14px">
+                    <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:4px">LAST READ CARD / TAG DETAILS:</div>
+                    <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+                        <div><span style="color:var(--text-muted)">Type:</span> <b id="nfc-card-type" style="color:var(--neon-orange)">--</b></div>
+                        <div><span style="color:var(--text-muted)">UID / Hex:</span> <b id="nfc-card-uid" style="color:var(--border-green);font-family:var(--font-mono);font-size:1.1rem">--:--:--:--</b></div>
+                        <div><span style="color:var(--text-muted)">Tech:</span> <b id="nfc-card-tech" style="color:var(--border-cyan)">--</b></div>
+                        <div><span style="color:var(--text-muted)">Hardware:</span> <b id="nfc-card-source" style="color:#fff">--</b></div>
+                    </div>
+                </div>
+
+                <div class="panel-title">📜 Saved Card Database</div>
+                <table class="cyber-table">
+                    <thead><tr><th>Type</th><th>UID (Unique Identifier)</th><th>Technology</th><th>Hardware</th><th>Time</th><th>Action</th></tr></thead>
+                    <tbody id="nfc-cards-list"><tr><td colspan="6" style="text-align:center">No cards scanned yet...</td></tr></tbody>
+                </table>
+            </section>
+
+            <!-- Wi-Fi CSI Motion Radar View -->
+            <section id="tab-csi" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>🛰️ Wi-Fi CSI (Channel State Information) Human Motion & Presence Radar</span>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn-cyber" id="btn-csi-toggle" onclick="toggleCsiRadar()" style="border-color:var(--border-green);color:var(--border-green)">📡 Start CSI Radar</button>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);padding:8px;border-radius:4px;font-family:var(--font-mono)">
+                        <div style="font-size:0.75rem;color:var(--text-muted)">MOTION INDEX</div>
+                        <div id="csi-motion-idx" style="font-size:1.1rem;color:var(--neon-orange);font-weight:bold">0.0 %</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);padding:8px;border-radius:4px;font-family:var(--font-mono)">
+                        <div style="font-size:0.75rem;color:var(--text-muted)">PRESENCE STATE</div>
+                        <div id="csi-presence" style="font-size:1.1rem;color:var(--border-green);font-weight:bold">CLEAR</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);padding:8px;border-radius:4px;font-family:var(--font-mono)">
+                        <div style="font-size:0.75rem;color:var(--text-muted)">ESTIMATED DISTANCE</div>
+                        <div id="csi-prox" style="font-size:1.1rem;color:var(--border-cyan);font-weight:bold">-- m</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);padding:8px;border-radius:4px;font-family:var(--font-mono)">
+                        <div style="font-size:0.75rem;color:var(--text-muted)">OFDM CARRIERS</div>
+                        <div style="font-size:1.1rem;color:#fff;font-weight:bold">64 Subcarriers</div>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:320px 1fr;gap:12px;margin-bottom:14px">
+                    <div>
+                        <div style="font-size:0.8rem;color:var(--border-cyan);margin-bottom:4px;font-family:var(--font-mono)">📡 POLAR RADAR SWEEP</div>
+                        <canvas id="csi-radar-canvas" style="width:320px;height:320px;background:#03060d;border:1px solid var(--border-cyan);border-radius:50%"></canvas>
+                    </div>
+                    <div>
+                        <div style="font-size:0.8rem;color:var(--neon-orange);margin-bottom:4px;font-family:var(--font-mono)">📊 64 SUBCARRIER SIGNAL VARIANCE</div>
+                        <canvas id="csi-heatmap-canvas" style="width:100%;height:320px;background:#03060d;border:1px solid rgba(0,243,255,0.3);border-radius:6px"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hardware View -->
+            <section id="tab-hardware" class="tab-content" style="display: none;">
+                <div class="panel-title">
+                    <span>⚙️ Linux Host & RF Hardware Interface HUB</span>
+                </div>
+                <div id="hardware-info" style="font-family: var(--font-mono); font-size: 0.88rem;">
+                    Loading...
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Right Side Panel: Bitgotchi HUD & Logs -->
+        <aside class="panel">
+            <div class="panel-title">👾 BITGOTCHI CYBER PET</div>
+            
+            <div class="bitgotchi-box">
+                <div class="pet-avatar" id="pet-avatar">🤖</div>
+                <div style="font-weight: bold; font-family: var(--font-mono);" id="pet-name">SCR-Pet (Lv. 3)</div>
+                <div style="font-size: 0.8rem; color: var(--neon-orange); margin-top: 2px;" id="pet-title">🤖 SCR Cyber Pet</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;" id="pet-mood">Mood: HUNTING</div>
+                <div style="font-size:0.75rem;margin-top:4px;font-family:var(--font-mono);color:var(--text-muted)" id="pet-last-event">Waiting...</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="pet-xp-bar" style="width: 45%;"></div>
+                </div>
+                <div style="font-size: 0.75rem; margin-top: 4px; font-family: var(--font-mono);">
+                    XP: <span id="pet-xp-text">450 / 1000</span>
+                    &nbsp;|&nbsp;Deauth: <span id="pet-deauth">42</span>
+                </div>
+                
+                <div style="display:flex;gap:6px;justify-content:center;margin-top:10px">
+                    <button class="btn-cyber" style="font-size:0.75rem;padding:3px 8px;border-color:var(--border-green);color:var(--border-green)" onclick="feedPet()">⚡ Feed (+25XP)</button>
+                    <button class="btn-cyber" style="font-size:0.75rem;padding:3px 8px;border-color:var(--neon-orange);color:var(--neon-orange)" onclick="trainPet()">🏋️ Train (+40XP)</button>
+                </div>
+                
+                <div id="pet-achievements" style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-size:0.7rem;color:var(--border-cyan)"></div>
+            </div>
+
+            <div class="panel-title">📜 LIVE SYSTEM LOGS</div>
+            <div id="sys-logs" style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); height: 180px; overflow-y: auto; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 6px;">
+                <div>[SYSTEM] SCR-Terminal Dashboard initialized.</div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Frontend Script -->
+    <script>
+        // ── Web Audio API: 8-bit cyber sound effects ───────────────────────
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        function ensureAudio() { if (!audioCtx) audioCtx = new AudioCtx(); }
+        function playBeep(freq=880, dur=0.08, type='square', vol=0.15) {
+            ensureAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = type; osc.frequency.value = freq;
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.start(); osc.stop(audioCtx.currentTime + dur);
+        }
+        function playXpSound() {
+            [440,550,660,880].forEach((f,i) => setTimeout(()=>playBeep(f,0.1,'square',0.12), i*60));
+        }
+        function playDeauthSound() {
+            [220,180,140].forEach((f,i) => setTimeout(()=>playBeep(f,0.12,'sawtooth',0.18), i*80));
+        }
+        function playBleSound() {
+            [660,880,1100].forEach((f,i) => setTimeout(()=>playBeep(f,0.07,'sine',0.1), i*50));
+        }
+
+        // ── Mood emoji map ─────────────────────────────────────────────────
+        const MOOD_EMOJI = {HUNTING:'🦾',SNIFFING:'👁️',HAPPY:'😎',PASSIVE:'🤖',SLEEPING:'💤'};
+
+        // ── Tab switching ──────────────────────────────────────────────────
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).style.display = 'block';
+            if (btn) btn.classList.add('active');
+            playBeep(440, 0.05, 'sine', 0.08);
+        }
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).style.display = 'block';
+            event.currentTarget.classList.add('active');
+        }
+
+        function logMessage(msg) {
+            const logsDiv = document.getElementById('sys-logs');
+            const t = new Date().toLocaleTimeString();
+            logsDiv.innerHTML += `<div>[${t}] ${msg}</div>`;
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+        }
+
+        // ── Status Polling ─────────────────────────────────────────────────
+        let prevXp = 0;
+        async function fetchStatus() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                document.getElementById('sys-cpu').innerText   = data.telemetry.cpu_usage + '%';
+                document.getElementById('sys-ram').innerText   = data.telemetry.ram_usage + '%';
+                document.getElementById('sys-temp').innerText  = data.telemetry.temperature + '°C';
+                document.getElementById('sys-uptime').innerText = data.telemetry.uptime_sec + 's';
+                const pet = data.bitgotchi;
+                const emoji = MOOD_EMOJI[pet.mood] || '🤖';
+                document.getElementById('pet-avatar').innerText    = emoji;
+                document.getElementById('pet-name').innerText      = `${pet.name} (Lv. ${pet.level})`;
+                if (document.getElementById('pet-title')) {
+                    document.getElementById('pet-title').innerText = pet.title || '🤖 SCR Cyber Pet';
+                }
+                document.getElementById('pet-mood').innerText      = `Mood: ${pet.mood}`;
+                document.getElementById('pet-last-event').innerText = pet.last_event;
+                document.getElementById('pet-xp-text').innerText   = `${pet.xp} / ${pet.next_xp}`;
+                document.getElementById('pet-xp-bar').style.width  = `${Math.min(100, (pet.xp / pet.next_xp) * 100)}%`;
+                document.getElementById('pet-deauth').innerText    = pet.deauth_bursts;
+
+                if (document.getElementById('pet-achievements') && pet.achievements) {
+                    document.getElementById('pet-achievements').innerHTML = pet.achievements.map(a => `<span style="background:rgba(0,243,255,0.1);border:1px solid var(--border-cyan);padding:1px 5px;border-radius:3px">${a}</span>`).join(' ');
+                }
+
+                if (pet.xp !== prevXp) { playXpSound(); prevXp = pet.xp; }
+                // Hardware info
+                const hw = data.hardware;
+                let rfHtml = '';
+                if (hw.rf_devices && hw.rf_devices.length > 0) {
+                    rfHtml = `
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:12px;margin-bottom:16px;">
+                        ${hw.rf_devices.map(dev => `
+                            <div style="background:rgba(0,243,255,0.05);border:1px solid var(--border-cyan);padding:12px;border-radius:6px;">
+                                <div style="font-size:1.1rem;font-weight:bold;color:var(--neon-orange);display:flex;align-items:center;gap:8px;">
+                                    <span>${dev.icon}</span> <span>${dev.name}</span>
+                                </div>
+                                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Kategori: ${dev.category}</div>
+                                <div style="font-size:0.78rem;color:var(--border-cyan);margin-top:2px;">Frekans: ${dev.freq_range}</div>
+                                <div style="font-size:0.72rem;color:var(--border-green);margin-top:4px;word-break:break-all;">${dev.raw_info}</div>
+                                <div style="font-size:0.72rem;color:var(--neon-orange);margin-top:2px;">${dev.cli_status}</div>
+                            </div>
+                        `).join('')}
+                    </div>`;
+                } else {
+                    rfHtml = `<div style="color:var(--text-muted);margin-bottom:12px;">⚠️ No USB RF Pentest device (HackRF, RTL-SDR, Flipper etc.) detected.</div>`;
+                }
+
+                document.getElementById('hardware-info').innerHTML = `
+                    <h4 style="color:var(--neon-orange);margin-bottom:8px;">⚡ Detected RF & Hardware Devices (${hw.total_rf_online || 0} Active)</h4>
+                    ${rfHtml}
+                    <h4 style="color:var(--border-cyan);margin-bottom:6px;margin-top:12px;">📡 Network & Serial Interfaces</h4>
+                    <p><b>Wi-Fi:</b> ${hw.wifi_interfaces.map(i=>i.name+' ('+(i.type||'Net')+')').join(', ') || 'None'}</p>
+                    <p style="margin-top:6px"><b>Bluetooth:</b> ${hw.bluetooth_adapters.map(b=>b.name+' ('+b.status+')').join(', ') || 'None'}</p>
+                    <p style="margin-top:6px"><b>Serial/USB Ports:</b> ${hw.serial_ports.join(', ') || 'None'}</p>`;
+            } catch(e) { console.warn(e); }
+        }
+
+        // ── Wi-Fi ─────────────────────────────────────────────────────────
+        let beaconActive = false;
+        async function triggerWifiScan() {
+            logMessage('Wi-Fi scan initiated...');
+            playBeep(660, 0.07, 'sine', 0.1);
+            await fetch('/api/wifi/scan');
+            setTimeout(pollWifiNetworks, 1500);
+        }
+        async function pollWifiNetworks() {
+            const res = await fetch('/api/wifi/networks');
+            const data = await res.json();
+            renderWifiTable(data.networks);
+            logMessage(`Wi-Fi: ${data.count} networks found.`);
+        }
+        function renderWifiTable(networks) {
+            const tb = document.getElementById('wifi-list');
+            if (!networks || !networks.length) { tb.innerHTML='<tr><td colspan="6" style="text-align:center">No networks found.</td></tr>'; return; }
+            tb.innerHTML = networks.map(n => {
+                const safeB = n.bssid.replace(/:/g, '_');
+                return `
+                <tr>
+                    <td style="color:var(--neon-orange)">${n.is_camera?'📷 ':''} ${n.ssid}</td>
+                    <td style="font-size:0.8rem;font-family:var(--font-mono)">${n.bssid}</td>
+                    <td>CH ${n.channel}</td>
+                    <td style="color:${n.rssi>-60?'var(--border-green)':'var(--border-red)'}">
+                        ${n.rssi} dBm
+                    </td>
+                    <td style="font-size:0.8rem">${n.auth}</td>
+                    <td style="display:flex;gap:4px;flex-wrap:wrap">
+                        <button class="btn-cyber" style="font-size:0.72rem;padding:3px 8px"
+                            onclick="sendDeauth('${n.bssid}',${n.channel||6})">⚡ Deauth</button>
+                        <button class="btn-cyber" id="btn-hs-${safeB}"
+                            style="font-size:0.72rem;padding:3px 8px;border-color:var(--border-green);color:var(--border-green)"
+                            onclick="toggleHandshake('${n.bssid}','${n.ssid}',${n.channel||6})">🤝 Handshake</button>
+                    </td>
+                </tr>
+                <tr id="hs-panel-${safeB}" style="display:none">
+                    <td colspan="6" style="padding:0">
+                        <div style="background:#020810;border:1px solid rgba(0,255,102,0.3);
+                                    border-radius:0 0 6px 6px;padding:10px 12px;margin:0 4px 8px">
+                            <!-- Terminal Header -->
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                                <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--border-green)">
+                                    🤝 Handshake Capture → <b>${n.ssid}</b>
+                                    <span id="hs-status-${safeB}"
+                                          style="margin-left:8px;padding:1px 6px;border-radius:3px;
+                                                 background:rgba(0,255,102,0.1);color:var(--text-muted)">IDLE</span>
+                                </span>
+                            </div>
+
+                            <!-- Terminal Log Box -->
+                            <div id="hs-log-${safeB}"
+                                 style="font-family:var(--font-mono);font-size:0.72rem;color:#7fffd4;
+                                        height:160px;overflow-y:auto;background:#020608;
+                                        border:1px solid rgba(0,255,102,0.15);border-radius:4px;
+                                        padding:8px;line-height:1.6;white-space:pre-wrap;margin-bottom:8px">
+                                Waiting to start capture...
+                            </div>
+
+                            <!-- Action Buttons Row -->
+                            <div style="display:flex;justify-content:flex-end;gap:8px">
+                                <!-- Wordlist picker (hidden input) -->
+                                <input type="file" id="wl-input-${safeB}" accept=".txt,.lst,.dic"
+                                       style="display:none"
+                                       onchange="startBruteforce('${n.bssid}', this)">
+
+                                <button class="btn-cyber"
+                                        style="font-size:0.75rem;padding:4px 12px;border-color:var(--border-cyan);color:var(--border-cyan)"
+                                        onclick="downloadHandshake('${n.bssid}')">
+                                    💾 Save HS
+                                </button>
+                                <button class="btn-cyber"
+                                        id="btn-bf-${safeB}"
+                                        style="font-size:0.75rem;padding:4px 12px;border-color:var(--neon-orange);color:var(--neon-orange)"
+                                        onclick="document.getElementById('wl-input-${safeB}').click()">
+                                    🔐 Bruteforce
+                                </button>
+                                <button class="btn-cyber"
+                                        style="font-size:0.72rem;padding:3px 8px;border-color:var(--border-red);color:var(--border-red)"
+                                        onclick="stopHandshake('${n.bssid}','${safeB}')">
+                                    ⏹ Stop
+                                </button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        // ── Handshake State ──────────────────────────────────────────────────
+        const _hsActive    = {};   // bssid → bool
+        const _hsBfActive  = {};   // bssid → bool
+        const _hsIntervals = {};   // bssid → intervalId
+
+        async function toggleHandshake(bssid, ssid, channel) {
+            const safeB  = bssid.replace(/:/g, '_');
+            const btn    = document.getElementById(`btn-hs-${safeB}`);
+            const panel  = document.getElementById(`hs-panel-${safeB}`);
+            const logBox = document.getElementById(`hs-log-${safeB}`);
+            const stEl   = document.getElementById(`hs-status-${safeB}`);
+
+            if (!_hsActive[bssid]) {
+                // Show panel & start capture
+                panel.style.display = 'table-row';
+                logBox.textContent  = `[${new Date().toLocaleTimeString()}] Initiating handshake capture...\n`;
+                stEl.innerText      = 'STARTING';
+                stEl.style.color    = 'var(--neon-orange)';
+                btn.innerText       = '⏹ Stop HS';
+                btn.style.borderColor = 'var(--border-red)';
+                btn.style.color       = 'var(--border-red)';
+
+                const res = await fetch('/api/handshake/start', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({bssid, ssid, channel})
+                });
+                const r = await res.json();
+                if (r.status === 'started' || r.status === 'already_active') {
+                    _hsActive[bssid] = true;
+                    logMessage(`🤝 Handshake capture → ${ssid} (${bssid}) [XP +${r.xp_gained||60}]`);
+                    fetchStatus();
+                    _hsIntervals[bssid] = setInterval(() => pollHandshakeLog(bssid, safeB), 1500);
+                } else {
+                    logBox.textContent += `[ERROR] ${r.msg || 'Failed to start'}\n`;
+                    stEl.innerText = 'ERROR';
+                    stEl.style.color = 'var(--border-red)';
+                    btn.innerText = '🤝 Handshake';
+                    btn.style.borderColor = 'var(--border-green)';
+                    btn.style.color = 'var(--border-green)';
+                }
+            } else {
+                stopHandshake(bssid, safeB);
+            }
+        }
+
+        async function stopHandshake(bssid, safeB) {
+            if (!safeB) safeB = bssid.replace(/:/g, '_');
+            clearInterval(_hsIntervals[bssid]);
+            _hsActive[bssid] = false;
+            const btn  = document.getElementById(`btn-hs-${safeB}`);
+            const stEl = document.getElementById(`hs-status-${safeB}`);
+            if (btn)  { btn.innerText='🤝 Handshake'; btn.style.borderColor='var(--border-green)'; btn.style.color='var(--border-green)'; }
+            if (stEl) { stEl.innerText='STOPPED'; stEl.style.color='var(--text-muted)'; }
+            await fetch('/api/handshake/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({bssid})});
+            logMessage(`🤝 Handshake capture stopped.`);
+        }
+
+        async function pollHandshakeLog(bssid, safeB) {
+            try {
+                const res  = await fetch(`/api/handshake/status?bssid=${encodeURIComponent(bssid)}`);
+                const data = await res.json();
+                const logBox = document.getElementById(`hs-log-${safeB}`);
+                const stEl   = document.getElementById(`hs-status-${safeB}`);
+                if (logBox && data.log) {
+                    logBox.textContent = data.log.join('\n');
+                    logBox.scrollTop   = logBox.scrollHeight;
+                }
+                if (stEl && data.status) {
+                    stEl.innerText = data.status;
+                    const colors = {
+                        CAPTURING:'var(--neon-orange)', CAPTURED:'var(--border-green)',
+                        TIMEOUT:'var(--text-muted)', ERROR:'var(--border-red)',
+                        STARTING:'var(--border-cyan)', STOPPED:'var(--text-muted)'
+                    };
+                    stEl.style.color = colors[data.status] || 'var(--text-muted)';
+                }
+                if (data.status === 'CAPTURED' || !data.active) {
+                    clearInterval(_hsIntervals[bssid]);
+                    _hsActive[bssid] = false;
+                    const btn = document.getElementById(`btn-hs-${safeB}`);
+                    if (btn) { btn.innerText='🤝 Handshake'; btn.style.borderColor='var(--border-green)'; btn.style.color='var(--border-green)'; }
+                    if (data.status === 'CAPTURED') {
+                        logMessage(`✅ WPA Handshake captured for ${bssid}! XP +75`);
+                        playXpSound();
+                        fetchStatus();
+                    }
+                }
+                // Check bruteforce too if active
+                if (_hsBfActive[bssid]) {
+                    pollBruteforceLog(bssid, safeB);
+                }
+            } catch(e) {}
+        }
+
+        async function startBruteforce(bssid, fileInput) {
+            const file = fileInput.files[0];
+            if (!file) return;
+            const safeB = bssid.replace(/:/g, '_');
+            const logBox = document.getElementById(`hs-log-${safeB}`);
+            const stEl   = document.getElementById(`hs-status-${safeB}`);
+            // Upload wordlist path — use the local file path for the backend
+            const wordlist = file.path || file.name;
+            logMessage(`🔐 Bruteforce started → ${bssid} | Wordlist: ${file.name}`);
+            logBox.textContent += `\n[${new Date().toLocaleTimeString()}] Loading wordlist: ${file.name}...\n`;
+            stEl.innerText     = 'BRUTEFORCING';
+            stEl.style.color   = 'var(--neon-orange)';
+
+            // For web: read file and upload to backend
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                // Save wordlist to captures dir via API
+                const wlRes = await fetch('/api/handshake/save_wordlist', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({filename: file.name, content: btoa(e.target.result)})
+                });
+                const wlData = await wlRes.json().catch(()=>({}));
+                const wlPath = wlData.path || file.name;
+
+                const res  = await fetch('/api/bruteforce/start', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({bssid, wordlist: wlPath})
+                });
+                const r = await res.json();
+                if (r.status === 'started') {
+                    _hsBfActive[bssid] = true;
+                    _hsIntervals[bssid] = setInterval(() => pollBruteforceLog(bssid, safeB), 1500);
+                } else {
+                    logBox.textContent += `[ERROR] ${r.msg || 'Bruteforce failed'}\n`;
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        async function pollBruteforceLog(bssid, safeB) {
+            try {
+                const res  = await fetch(`/api/bruteforce/status?bssid=${encodeURIComponent(bssid)}`);
+                const data = await res.json();
+                const logBox = document.getElementById(`hs-log-${safeB}`);
+                const stEl   = document.getElementById(`hs-status-${safeB}`);
+                if (logBox && data.log) {
+                    logBox.textContent = data.log.join('\n');
+                    logBox.scrollTop   = logBox.scrollHeight;
+                }
+                if (stEl && data.status) {
+                    stEl.innerText = `BF: ${data.status}`;
+                    if (data.status === 'CRACKED') {
+                        stEl.style.color = 'var(--border-green)';
+                        clearInterval(_hsIntervals[bssid]);
+                        _hsBfActive[bssid] = false;
+                        logMessage(`🔓 PASSWORD CRACKED for ${bssid}! ${data.result}`);
+                        playXpSound(); playXpSound();
+                        fetchStatus();
+                    }
+                }
+                if (!data.active && _hsBfActive[bssid]) {
+                    clearInterval(_hsIntervals[bssid]);
+                    _hsBfActive[bssid] = false;
+                }
+            } catch(e) {}
+        }
+
+        async function downloadHandshake(bssid) {
+            logMessage(`💾 Saving handshake file for ${bssid}...`);
+            window.location.href = `/api/handshake/download?bssid=${encodeURIComponent(bssid)}`;
+        }
+
+        async function sendDeauth(bssid, channel=6) {
+            logMessage(`Deauth → ${bssid} [ch${channel}]`);
+            playDeauthSound();
+            const res = await fetch('/api/recon/deauth', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({bssid, channel, count:200})
+            });
+            const data = await res.json();
+            logMessage(`Deauth started! XP +${data.xp_gained}`);
+            fetchStatus();
+        }
+
+        const BEACON_PRESETS = {
+            cyber: ["SCR_CYBER_NODE", "DARKCITY_NET", "NEON_GHOST_5G", "MATRIX_RELOADED", "NETRUNNER_AP", "TERMINAL_RECON", "NULL_POINTER_WIFI"],
+            rickroll: ["Never Gonna Give You Up", "Never Gonna Let You Down", "Never Gonna Run Around", "And Desert You", "Never Gonna Make You Cry", "Never Gonna Say Goodbye"],
+            fun: ["FBI Surveillance Van #42", "Pretty Fly For a Wi-Fi", "TellMyWiFiLoveHer", "BillNyeTheWiFiGuy", "GirlsGoneWireless", "NachoWiFi"],
+            random: Array.from({length: 8}, (_, i) => "SCR_NODE_" + Math.random().toString(16).substring(2, 8).toUpperCase())
+        };
+
+        function loadBeaconPreset(presetKey) {
+            const list = BEACON_PRESETS[presetKey] || BEACON_PRESETS.cyber;
+            if (presetKey === 'random') {
+                BEACON_PRESETS.random = Array.from({length: 8}, (_, i) => "SCR_NODE_" + Math.random().toString(16).substring(2, 8).toUpperCase());
+            }
+            document.getElementById('beacon-ssid-input').value = list.join(', ');
+            logMessage(`Beacon Spam preset loaded: [${presetKey.toUpperCase()}]`);
+        }
+
+        async function toggleBeaconSpam() {
+            const btn = document.getElementById('btn-beacon');
+            const status = document.getElementById('beacon-status');
+            if (!beaconActive) {
+                const rawInput = document.getElementById('beacon-ssid-input').value || '';
+                const ssids = rawInput
+                    .split(/[\n,]+/)
+                    .map(s => s.strip ? s.strip() : s.trim())
+                    .filter(s => s.length > 0);
+
+                const payload = ssids.length > 0 ? { ssids } : {};
+
+                const res = await fetch('/api/recon/beacon_spam', {
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                beaconActive = true;
+                btn.innerText = '🛑 Stop Beacon';
+                status.style.display = 'block';
+                logMessage('Beacon Spam ACTIVE — fake SSID broadcast started.');
+            } else {
+                await fetch('/api/recon/beacon_spam/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                beaconActive = false;
+                btn.innerText = '📡 Beacon Spam';
+                status.style.display = 'none';
+                logMessage('Beacon Spam stopped.');
+            }
+        }
+
+        // ── BLE ───────────────────────────────────────────────────────────
+        async function triggerBleScan() {
+            logMessage('BLE scan initiated (8s)...');
+            playBleSound();
+            await fetch('/api/ble/scan');
+            setTimeout(pollBleDevices, 2000);
+        }
+        async function pollBleDevices() {
+            const res = await fetch('/api/ble/devices');
+            const data = await res.json();
+            const tb = document.getElementById('ble-list');
+            tb.innerHTML = data.devices.map(d => `
+                <tr>
+                    <td style="font-size:0.8rem">${d.mac}</td>
+                    <td style="color:var(--border-cyan)">${d.name}</td>
+                    <td style="color:${d.rssi>-60?'var(--border-green)':'var(--text-muted)'}">${d.rssi} dBm</td>
+                    <td>${d.is_airtag?'🏷️ AirTag':d.is_flipper?'🐬 Flipper Zero':'BLE Device'}</td>
+                </tr>`).join('') || '<tr><td colspan="4" style="text-align:center">No devices found.</td></tr>';
+            logMessage(`BLE: ${data.count} devices found.`);
+        }
+        async function triggerBleSpam(mode) {
+            logMessage(`BLE Spam [${mode}] initiated...`);
+            playBleSound();
+            const res = await fetch('/api/ble/spam', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({mode})
+            });
+            const data = await res.json();
+            logMessage(`BLE Spam active! XP +${data.xp_gained}`);
+            fetchStatus();
+        }
+
+        const _arpBlockState   = {};   // ip → true/false
+        const _arpCaptureState = {};   // ip → true/false
+        const _capIntervals    = {};   // ip → intervalId
+
+        async function triggerArpScan() {
+            logMessage('🌐 Multi-Interface ARP/LAN scan running (eth0 & wlan0)...');
+            playBeep(330, 0.1, 'triangle', 0.12);
+            const res  = await fetch('/api/arp/scan');
+            const data = await res.json();
+
+            document.getElementById('arp-list').innerHTML = data.devices.map(d => {
+                const isEth      = d.iface.includes('eth') || d.iface.includes('enp');
+                const badgeColor = isEth ? 'var(--neon-orange)' : 'var(--border-cyan)';
+                const safeIp     = d.ip.replace(/\./g, '_');
+                return `
+                <tr id="row-${safeIp}">
+                    <td style="color:var(--border-green);font-weight:bold">${d.ip}</td>
+                    <td style="font-size:0.8rem;font-family:var(--font-mono)">${d.mac}</td>
+                    <td><span style="border:1px solid ${badgeColor};color:${badgeColor};padding:2px 6px;border-radius:3px;font-size:0.75rem">${d.iface}</span></td>
+                    <td style="color:var(--text-main);font-size:0.82rem">${d.vendor || 'LAN Device'}</td>
+                    <td>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap">
+                            <button class="btn-cyber" id="btn-mitm-${safeIp}"
+                                onclick="toggleArpMitm('${d.ip}','${d.iface}')"
+                                style="font-size:0.72rem;padding:3px 8px">⚡ MITM</button>
+                            <button class="btn-cyber" id="btn-block-${safeIp}"
+                                onclick="toggleArpBlock('${d.ip}')"
+                                style="font-size:0.72rem;padding:3px 8px;border-color:var(--border-red);color:var(--border-red)">🚫 BLOCK</button>
+                            <button class="btn-cyber" id="btn-cap-${safeIp}"
+                                onclick="toggleCapture('${d.ip}','${d.iface}')"
+                                style="font-size:0.72rem;padding:3px 8px;border-color:var(--neon-orange);color:var(--neon-orange)">📡 Listen</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr id="cap-panel-${safeIp}" style="display:none">
+                    <td colspan="5" style="padding:0">
+                        <div style="background:#050a0e;border:1px solid rgba(0,243,255,0.2);border-radius:0 0 6px 6px;padding:10px 12px;margin:0 4px 6px">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                                <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--neon-orange)">
+                                    📡 ${d.ip} — Packet Feed
+                                    <span id="cap-total-${safeIp}" style="color:var(--text-muted)"> | 0 packets</span>
+                                </span>
+                                <button class="btn-cyber" onclick="savePcap('${d.ip}')"
+                                    style="font-size:0.7rem;padding:3px 10px;border-color:var(--border-green);color:var(--border-green)">
+                                    💾 Save PCAP
+                                </button>
+                            </div>
+                            <div id="cap-log-${safeIp}"
+                                style="font-family:var(--font-mono);font-size:0.72rem;color:#7fffd4;
+                                       height:160px;overflow-y:auto;background:#020608;
+                                       border:1px solid rgba(0,243,255,0.1);border-radius:4px;
+                                       padding:8px;line-height:1.6;white-space:pre">Capture stream idle.</div>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('') || '<tr><td colspan="5" style="text-align:center">No LAN devices found.</td></tr>';
+
+            logMessage(`ARP: ${data.count} devices found [Interfaces: ${data.interfaces_scanned ? data.interfaces_scanned.join(', ') : 'eth0/wlan0'}].`);
+        }
+
+        let _mitmActive = false;
+        async function toggleArpMitm(ip, iface) {
+            const safeIp = ip.replace(/\./g, '_');
+            const btn = document.getElementById(`btn-mitm-${safeIp}`);
+            if (!_mitmActive) {
+                logMessage(`ARP MITM → ${ip}`);
+                playDeauthSound();
+                const res  = await fetch('/api/arp/mitm', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({victim_ip: ip})});
+                const data = await res.json();
+                _mitmActive = true;
+                btn.innerText = '⚡ MITM ✓';
+                btn.style.borderColor = 'var(--border-green)';
+                btn.style.color = 'var(--border-green)';
+                logMessage(`MITM Active! XP +${data.xp_gained}`);
+            } else {
+                await fetch('/api/arp/mitm/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                _mitmActive = false;
+                btn.innerText = '⚡ MITM';
+                btn.style.borderColor = '';
+                btn.style.color = '';
+                logMessage(`MITM stopped.`);
+            }
+            fetchStatus();
+        }
+
+        async function toggleArpBlock(ip) {
+            const safeIp = ip.replace(/\./g, '_');
+            const btn    = document.getElementById(`btn-block-${safeIp}`);
+            const active = _arpBlockState[ip];
+
+            if (!active) {
+                playDeauthSound();
+                logMessage(`🚫 BLOCK → ${ip} (cutting internet...)`);
+                const res  = await fetch('/api/arp/block', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({victim_ip: ip})});
+                const data = await res.json();
+                _arpBlockState[ip] = true;
+                btn.innerText = '🚫 UNBLOCK';
+                btn.style.background = 'rgba(255,0,85,0.15)';
+                logMessage(`🚫 BLOCK Active! ${ip} internet disconnected. XP +${data.xp_gained || 60}`);
+                fetchStatus();
+            } else {
+                logMessage(`✅ ${ip} connection restoring...`);
+                await fetch('/api/arp/block/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({victim_ip: ip})});
+                _arpBlockState[ip] = false;
+                btn.innerText = '🚫 BLOCK';
+                btn.style.background = '';
+                logMessage(`✅ ${ip} connection restored (corrective ARP broadcasted).`);
+            }
+        }
+
+        async function toggleCapture(ip, iface) {
+            const safeIp  = ip.replace(/\./g, '_');
+            const btn     = document.getElementById(`btn-cap-${safeIp}`);
+            const panel   = document.getElementById(`cap-panel-${safeIp}`);
+            const logBox  = document.getElementById(`cap-log-${safeIp}`);
+            const active  = _arpCaptureState[ip];
+
+            if (!active) {
+                panel.style.display = 'table-row';
+                if (logBox) logBox.textContent = `[${new Date().toLocaleTimeString()}] Starting capture stream → ${ip} @ ${iface}...`;
+                const res = await fetch('/api/arp/capture/start', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({victim_ip: ip, iface})
+                });
+                const r = await res.json();
+                if (r.status === 'capturing' || r.status === 'already_capturing') {
+                    _arpCaptureState[ip] = true;
+                    btn.innerText = '📡 Stop';
+                    btn.style.background = 'rgba(255,165,0,0.15)';
+                    logMessage(`📡 ${ip} traffic capture started (${iface})`);
+                    // Poll immediately then every 1.5s
+                    await pollCaptureLog(ip);
+                    _capIntervals[ip] = setInterval(() => pollCaptureLog(ip), 1500);
+                } else {
+                    if (logBox) logBox.textContent = `Error: ${r.msg || 'Unknown error'}`;
+                    logMessage(`❌ Capture failed to start: ${r.msg || ''}`);
+                }
+            } else {
+                clearInterval(_capIntervals[ip]);
+                await fetch('/api/arp/capture/stop', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({victim_ip: ip})
+                });
+                await pollCaptureLog(ip);
+                _arpCaptureState[ip] = false;
+                btn.innerText = '📡 Listen';
+                btn.style.background = '';
+                logMessage(`📡 ${ip} traffic capture stopped.`);
+            }
+        }
+
+        async function pollCaptureLog(ip) {
+            const safeIp = ip.replace(/\./g, '_');
+            const res  = await fetch(`/api/arp/capture/log?ip=${encodeURIComponent(ip)}`);
+            const data = await res.json();
+            const box  = document.getElementById(`cap-log-${safeIp}`);
+            const tot  = document.getElementById(`cap-total-${safeIp}`);
+            if (box) {
+                box.textContent = data.log.length ? data.log.join('\n') : 'Waiting for packets...';
+                box.scrollTop = box.scrollHeight;
+            }
+            if (tot) tot.textContent = ` | ${data.total} packets`;
+        }
+
+        async function savePcap(ip) {
+            logMessage(`💾 Saving PCAP for ${ip}...`);
+            const res  = await fetch('/api/arp/capture/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({victim_ip: ip})});
+            const data = await res.json();
+            if (data.status === 'saved') {
+                logMessage(`✅ PCAP saved: ${data.file} (${data.packets} packets)`);
+                const a = document.createElement('a');
+                a.href = data.url;
+                a.download = data.file;
+                a.click();
+            } else {
+                logMessage(`⚠️ PCAP error: ${data.msg}`);
+            }
+        }
+
+        // ── Audio FFT Visualizer ──────────────────────────────────────────
+        const canvas = document.getElementById('audio-canvas');
+        const ctx = canvas.getContext('2d');
+        let bars_state = new Array(48).fill(0);
+        function drawSpectrum() {
+            canvas.width  = canvas.offsetWidth  || 400;
+            canvas.height = canvas.offsetHeight || 140;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const N = 48, bw = canvas.width / N;
+            for (let i = 0; i < N; i++) {
+                bars_state[i] += (Math.random() * 0.4 - 0.2);
+                bars_state[i] = Math.max(0.05, Math.min(0.9, bars_state[i]));
+                const h = bars_state[i] * canvas.height;
+                const g = ctx.createLinearGradient(0, canvas.height - h, 0, canvas.height);
+                g.addColorStop(0, '#00f3ff'); g.addColorStop(1, '#005566');
+                ctx.fillStyle = g;
+                ctx.fillRect(i * bw, canvas.height - h, bw - 2, h);
+            }
+        }
+        setInterval(drawSpectrum, 60);
+
+        // ── Evil Twin ─────────────────────────────────────────────────────
+        let etActive = false;
+        async function toggleEvilTwin() {
+            const btn = document.getElementById('btn-et-toggle');
+            const statusDiv = document.getElementById('et-status');
+            if (!etActive) {
+                const ssid    = document.getElementById('et-ssid').value;
+                const channel = parseInt(document.getElementById('et-channel').value);
+                const iface   = document.getElementById('et-iface').value;
+                const ifaceI  = document.getElementById('et-iface-i').value;
+                playBeep(440, 0.15, 'square', 0.18);
+                logMessage(`Starting Evil Twin AP "${ssid}" [ch${channel}]...`);
+                const res = await fetch('/api/evil_twin/start', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({ssid, channel, iface, iface_internet: ifaceI})
+                });
+                const data = await res.json();
+                etActive = true;
+                btn.innerText = '🛑 Stop AP';
+                btn.style.borderColor = 'var(--border-red)';
+                statusDiv.style.color = 'var(--border-green)';
+                statusDiv.innerText = `Status: ACTIVE — SSID: "${ssid}" | Portal: ${data.portal || '192.168.4.1:8888'} | XP +${data.xp_gained}`;
+                logMessage(`Evil Twin active! XP +${data.xp_gained}`);
+                // Auto-poll credentials every 3s
+                etCredInterval = setInterval(fetchEtCredentials, 3000);
+                fetchStatus();
+            } else {
+                clearInterval(etCredInterval);
+                await fetch('/api/evil_twin/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                etActive = false;
+                btn.innerText = '▶ Start AP';
+                btn.style.borderColor = '#ff007f';
+                statusDiv.style.color = 'var(--text-muted)';
+                statusDiv.innerText = 'Status: Idle';
+                logMessage('Evil Twin AP stopped.');
+            }
+        }
+        let etCredInterval = null;
+        async function fetchEtCredentials() {
+            const res = await fetch('/api/evil_twin/credentials');
+            const data = await res.json();
+            const tb = document.getElementById('et-cred-list');
+            if (!data.credentials || !data.credentials.length) return;
+            tb.innerHTML = data.credentials.map(c => `
+                <tr>
+                    <td style="font-size:0.8rem;color:var(--text-muted)">${c.time}</td>
+                    <td>${c.ip}</td>
+                    <td style="color:var(--neon-orange)">${c.username || '—'}</td>
+                    <td style="color:var(--border-red);font-family:var(--font-mono)">${c.password}</td>
+                </tr>`).join('');
+        }
+
+        // ── Portal Template Manager JS ────────────────────────────────────
+        async function refreshPortalList() {
+            const res  = await fetch('/api/portal/templates');
+            const data = await res.json();
+            const list = document.getElementById('portal-template-list');
+            if (!list) return;
+            if (!data.templates || !data.templates.length) {
+                list.innerHTML = '<div style="color:var(--text-muted)">No templates found. Please upload HTML file.</div>';
+                return;
+            }
+            list.innerHTML = data.templates.map(t => `
+                <div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.3);border:1px solid ${t.active ? 'var(--border-green)' : 'rgba(0,243,255,0.2)'};border-radius:5px;padding:7px 10px">
+                    <span style="flex:1;color:${t.active ? 'var(--border-green)' : '#fff'}">${t.active ? '✅ ' : '📄 '} ${t.name} <span style="color:var(--text-muted);font-size:0.72rem">(${t.size_kb} KB)</span></span>
+                    <button class="btn-cyber" onclick="previewPortal('${t.name}')" style="font-size:0.7rem;padding:3px 8px">👁 Preview</button>
+                    <button class="btn-cyber" onclick="selectPortal('${t.name}')" style="font-size:0.7rem;padding:3px 8px;border-color:var(--border-green);color:var(--border-green)">✓ Select</button>
+                    <button class="btn-cyber" onclick="deletePortal('${t.name}')" style="font-size:0.7rem;padding:3px 8px;border-color:var(--border-red);color:var(--border-red)">🗑</button>
+                </div>`).join('');
+        }
+
+        async function selectPortal(fname) {
+            const res  = await fetch('/api/portal/select', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({file: fname})});
+            const data = await res.json();
+            logMessage(`✅ Portal template selected: ${fname}`);
+            refreshPortalList();
+        }
+
+        async function deletePortal(fname) {
+            if (!confirm(`Delete "${fname}"?`)) return;
+            await fetch('/api/portal/delete', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({file: fname})});
+            logMessage(`🗑 Portal deleted: ${fname}`);
+            refreshPortalList();
+        }
+
+        function previewPortal(fname) {
+            window.open(`/api/portal/preview?file=${encodeURIComponent(fname)}`, '_blank');
+        }
+
+        function openPortalEditor() {
+            document.getElementById('portal-editor-box').style.display = 'block';
+        }
+
+        async function savePortalEditor() {
+            const name    = document.getElementById('portal-editor-name').value.trim() || 'custom_portal.html';
+            const content = document.getElementById('portal-editor-content').value;
+            if (!content) { logMessage('⚠️ Editor is empty!'); return; }
+            const res  = await fetch('/api/portal/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({file: name, content})});
+            const data = await res.json();
+            logMessage(`💾 Portal saved & activated: ${data.file || name}`);
+            document.getElementById('portal-editor-box').style.display = 'none';
+            refreshPortalList();
+        }
+
+        async function uploadPortalFile() {
+            const fileInput = document.getElementById('portal-file-input');
+            if (!fileInput.files.length) { logMessage('⚠️ No file selected.'); return; }
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const content = e.target.result;
+                const res  = await fetch('/api/portal/upload', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({file: file.name, content})});
+                const data = await res.json();
+                logMessage(`📤 Portal uploaded & activated: ${data.file || file.name}`);
+                fileInput.value = '';
+                refreshPortalList();
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        // Auto-load portal list when evil twin tab is opened
+        document.addEventListener('DOMContentLoaded', () => {
+            const etTab = document.querySelector('[data-tab="tab-evil-twin"]');
+            if (etTab) etTab.addEventListener('click', refreshPortalList);
+            refreshPortalList();
+        });
+
+        // ── Sniffer & Deauth Detector ─────────────────────────────────────
+        let sniffActive   = false;
+        let detectActive  = false;
+        let detectInterval = null;
+        async function toggleSniffer() {
+            const btn = document.getElementById('btn-sniff');
+            if (!sniffActive) {
+                const iface = 'wlan0';
+                await fetch('/api/sniffer/start', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({iface})});
+                sniffActive = true;
+                btn.innerText = '🛑 Stop Sniffer';
+                logMessage(`Packet Sniffer started (${iface})`);
+                setInterval(async () => {
+                    const res = await fetch('/api/sniffer/status');
+                    const d = await res.json();
+                    document.getElementById('sniff-total').innerText = d.total_packets;
+                }, 1500);
+            } else {
+                await fetch('/api/sniffer/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                sniffActive = false;
+                btn.innerText = '▶ Sniffer';
+                logMessage('Packet Sniffer stopped.');
+            }
+        }
+        async function toggleDeauthDetect() {
+            const btn = document.getElementById('btn-detect');
+            if (!detectActive) {
+                const iface = 'wlan0';
+                await fetch('/api/sniffer/deauth_detect/start', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({iface})});
+                detectActive = true;
+                btn.innerText = '🛑 Stop Detect';
+                logMessage(`Deauth Detector started (${iface})`);
+                detectInterval = setInterval(pollDeauthEvents, 1000);
+            } else {
+                clearInterval(detectInterval);
+                await fetch('/api/sniffer/deauth_detect/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                detectActive = false;
+                btn.innerText = '⚠️ Deauth Detect';
+                logMessage('Deauth Detector stopped.');
+            }
+        }
+
+        function exportDeauthCSV() {
+            window.location.href = '/api/sniffer/export_deauth_csv';
+            logMessage('💾 Exporting Deauth events as CSV...');
+        }
+
+        function renderWifiChannelCanvas(channelCounts, deauthChannelCounts, currentChannel) {
+            const canvas = document.getElementById('wifi-channel-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = canvas.offsetWidth;
+            const h = canvas.height = canvas.offsetHeight;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Draw grid lines
+            ctx.strokeStyle = 'rgba(0, 229, 255, 0.08)';
+            ctx.lineWidth = 1;
+            for (let y = 20; y < h; y += 25) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+
+            const totalBars = 14;
+            const padding = 6;
+            const barWidth = (w - (padding * (totalBars + 1))) / totalBars;
+
+            let maxVal = 10;
+            for (let i = 1; i <= 14; i++) {
+                const c = (channelCounts && channelCounts[i]) || 0;
+                const d = (deauthChannelCounts && deauthChannelCounts[i]) || 0;
+                if (c > maxVal) maxVal = c;
+                if (d * 3 > maxVal) maxVal = d * 3;
+            }
+
+            for (let ch = 1; ch <= 14; ch++) {
+                const x = padding + (ch - 1) * (barWidth + padding);
+                const cnt = (channelCounts && channelCounts[ch]) || 0;
+                const dcnt = (deauthChannelCounts && deauthChannelCounts[ch]) || 0;
+
+                const hasDeauth = dcnt > 0;
+                const barHeight = Math.min((cnt / maxVal) * (h - 35), h - 35);
+                const deauthHeight = Math.min((dcnt * 4 / maxVal) * (h - 35), h - 35);
+
+                const y = h - 22 - barHeight;
+
+                // Base traffic bar
+                if (hasDeauth) {
+                    const gradient = ctx.createLinearGradient(0, y, 0, h - 22);
+                    gradient.addColorStop(0, '#ff0055');
+                    gradient.addColorStop(1, 'rgba(255, 0, 85, 0.2)');
+                    ctx.fillStyle = gradient;
+                    ctx.shadowColor = '#ff0055';
+                    ctx.shadowBlur = 12;
+                } else if (ch === currentChannel) {
+                    const gradient = ctx.createLinearGradient(0, y, 0, h - 22);
+                    gradient.addColorStop(0, '#00ff66');
+                    gradient.addColorStop(1, 'rgba(0, 255, 102, 0.2)');
+                    ctx.fillStyle = gradient;
+                    ctx.shadowColor = '#00ff66';
+                    ctx.shadowBlur = 8;
+                } else {
+                    const gradient = ctx.createLinearGradient(0, y, 0, h - 22);
+                    gradient.addColorStop(0, '#00e5ff');
+                    gradient.addColorStop(1, 'rgba(0, 229, 255, 0.15)');
+                    ctx.fillStyle = gradient;
+                    ctx.shadowBlur = 0;
+                }
+
+                // Render Bar
+                const finalH = hasDeauth ? Math.max(barHeight, deauthHeight, 15) : Math.max(barHeight, 4);
+                ctx.fillRect(x, h - 22 - finalH, barWidth, finalH);
+
+                // Channel Label
+                ctx.font = '10px Share Tech Mono, monospace';
+                ctx.fillStyle = hasDeauth ? '#ff0055' : (ch === currentChannel ? '#00ff66' : 'rgba(0, 229, 255, 0.7)');
+                ctx.textAlign = 'center';
+                ctx.fillText(`CH${ch}`, x + barWidth / 2, h - 6);
+
+                if (hasDeauth) {
+                    ctx.fillStyle = '#ff0055';
+                    ctx.fillText('⚡', x + barWidth / 2, h - 26 - finalH);
+                }
+            }
+        }
+
+        let _lastLoggedEventCount = 0;
+
+        async function pollDeauthEvents() {
+            try {
+                const res = await fetch('/api/sniffer/status');
+                const state = await res.json();
+
+                if (document.getElementById('sniff-total')) {
+                    document.getElementById('sniff-total').innerText = state.total_packets || 0;
+                }
+                if (document.getElementById('deauth-total')) {
+                    document.getElementById('deauth-total').innerText = state.deauth_count || 0;
+                }
+                if (document.getElementById('sniff-channel')) {
+                    document.getElementById('sniff-channel').innerText = `CH ${state.channel || 1}`;
+                }
+
+                // Render Spectrum Canvas
+                renderWifiChannelCanvas(state.channel_counts, state.deauth_channel_counts, state.channel);
+
+                // Update Terminal Log Stream
+                const term = document.getElementById('deauth-terminal-box');
+                const events = state.deauth_events || [];
+
+                if (term && events.length > _lastLoggedEventCount) {
+                    const newEvents = events.slice(0, events.length - _lastLoggedEventCount);
+                    newEvents.reverse().forEach(e => {
+                        const line = document.createElement('div');
+                        line.style.marginBottom = '3px';
+                        line.style.lineHeight = '1.3';
+                        const isBurst = e.burst_count >= 5;
+                        const color = isBurst ? '#ff0055' : '#ff7700';
+                        line.innerHTML = `<span style="color:var(--text-muted)">[${e.time}]</span> <span style="color:${color};font-weight:bold">${e.suspect_type}</span> | CH: <span style="color:#00e5ff">${e.channel || state.channel}</span> | SRC: <span style="color:#fff">${e.src}</span> (${e.vendor}) ➔ DST: ${e.dst} | RSSI: ${e.rssi}dBm | EST DIST: <span style="color:#00ff66;font-weight:bold">${e.est_distance}m</span>`;
+                        term.appendChild(line);
+                    });
+                    term.scrollTop = term.scrollHeight;
+                    _lastLoggedEventCount = events.length;
+                }
+
+                // Update Events Table
+                const tb = document.getElementById('deauth-event-list');
+                if (tb) {
+                    if (!events || !events.length) {
+                        tb.innerHTML = '<tr><td colspan="9" style="text-align:center">Waiting for Deauth events...</td></tr>';
+                    } else {
+                        tb.innerHTML = events.slice(0, 25).map(e => `
+                            <tr>
+                                <td style="font-size:0.75rem;color:var(--text-muted)">${e.time}</td>
+                                <td style="color:var(--border-cyan);font-weight:bold">CH ${e.channel || 1}</td>
+                                <td style="font-family:var(--font-mono);font-size:0.8rem;color:#fff">${e.src}</td>
+                                <td style="font-size:0.8rem">${e.dst && e.dst.startsWith('ff:')? '📢 BROADCAST' : (e.dst || 'ALL')}</td>
+                                <td style="color:${e.rssi>-60?'var(--border-green)':'var(--border-red)'}">${e.rssi} dBm</td>
+                                <td style="color:${e.burst_count>=5?'var(--border-red)':'var(--neon-orange)'}">${e.burst_count}</td>
+                                <td style="color:var(--border-green);font-weight:bold">${e.est_distance}m</td>
+                                <td style="font-size:0.75rem;color:var(--text-muted)">${e.vendor}</td>
+                                <td style="color:${e.burst_count>=5?'var(--border-red)':'var(--neon-orange)'};font-weight:bold">${e.suspect_type}</td>
+                            </tr>`).join('');
+                    }
+                }
+            } catch (err) {
+                console.error("pollDeauthEvents error:", err);
+            }
+        }
+
+        // ── Sub-GHz SDR Spectrum ──────────────────────────────────────────
+        let sdrSweepActive = false;
+        let sdrRtl433Active = false;
+        let sdrSweepInterval = null;
+        let sdrRtl433Interval = null;
+        const sdrCanvas = document.getElementById('sdr-canvas');
+        const sdrCtx    = sdrCanvas.getContext('2d');
+
+        function loadPreset(center, bw) {
+            document.getElementById('sdr-center').value = center;
+            document.getElementById('sdr-bw').value = bw;
+            logMessage(`SDR preset: ${center} MHz / BW ${bw} MHz`);
+        }
+
+        async function toggleSdrSweep() {
+            const btn = document.getElementById('btn-sdr-sweep');
+            const statusDiv = document.getElementById('sdr-status');
+            if (!sdrSweepActive) {
+                const center = parseFloat(document.getElementById('sdr-center').value);
+                const bw     = parseFloat(document.getElementById('sdr-bw').value);
+                const res = await fetch('/api/sdr/sweep/start', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({center_mhz: center, bw_mhz: bw})
+                });
+                const data = await res.json();
+                sdrSweepActive = true;
+                btn.innerText = '🛑 Stop Sweep';
+                const mode = data.method === 'simulated' ? '⚠️ Simulation (no dongle)' : '✅ RTL-SDR Dongle';
+                statusDiv.innerText = `Status: ACTIVE | ${mode} | ${center} MHz ±${bw/2} MHz`;
+                statusDiv.style.color = data.method === 'simulated' ? 'var(--neon-orange)' : 'var(--border-green)';
+                logMessage(`SDR Sweep started @ ${center} MHz [${data.method}] XP +${data.xp_gained}`);
+                sdrSweepInterval = setInterval(pollSdrSweep, 600);
+                fetchStatus();
+            } else {
+                clearInterval(sdrSweepInterval);
+                await fetch('/api/sdr/sweep/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                sdrSweepActive = false;
+                btn.innerText = '▶ Start Sweep';
+                statusDiv.innerText = 'Status: Idle';
+                statusDiv.style.color = 'var(--text-muted)';
+                logMessage('SDR Sweep stopped.');
+            }
+        }
+
+        async function pollSdrSweep() {
+            const res = await fetch('/api/sdr/sweep_data');
+            const data = await res.json();
+            if (data.data && data.data.length > 0) {
+                drawSdrSpectrum(data.data);
+            }
+        }
+
+        function drawSdrSpectrum(points) {
+            sdrCanvas.width  = sdrCanvas.offsetWidth  || 600;
+            sdrCanvas.height = sdrCanvas.offsetHeight || 160;
+            const W = sdrCanvas.width, H = sdrCanvas.height;
+            sdrCtx.clearRect(0, 0, W, H);
+
+            // Background grid
+            sdrCtx.strokeStyle = 'rgba(0,243,255,0.08)';
+            sdrCtx.lineWidth = 1;
+            for (let i = 0; i < 5; i++) {
+                const y = H * i / 4;
+                sdrCtx.beginPath(); sdrCtx.moveTo(0, y); sdrCtx.lineTo(W, y); sdrCtx.stroke();
+            }
+
+            if (!points.length) return;
+            const powers = points.map(p => p.power_db);
+            const minP = Math.min(...powers) - 5;
+            const maxP = Math.max(...powers) + 5;
+            const range = maxP - minP || 1;
+
+            // Gradient fill
+            const grad = sdrCtx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, 'rgba(255,119,0,0.8)');
+            grad.addColorStop(0.5, 'rgba(0,243,255,0.5)');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+            sdrCtx.beginPath();
+            points.forEach((p, i) => {
+                const x = (i / (points.length - 1)) * W;
+                const y = H - ((p.power_db - minP) / range) * H;
+                i === 0 ? sdrCtx.moveTo(x, y) : sdrCtx.lineTo(x, y);
+            });
+            // Close path for fill
+            sdrCtx.lineTo(W, H); sdrCtx.lineTo(0, H);
+            sdrCtx.closePath();
+            sdrCtx.fillStyle = grad;
+            sdrCtx.fill();
+
+            // Stroke line
+            sdrCtx.beginPath();
+            points.forEach((p, i) => {
+                const x = (i / (points.length - 1)) * W;
+                const y = H - ((p.power_db - minP) / range) * H;
+                i === 0 ? sdrCtx.moveTo(x, y) : sdrCtx.lineTo(x, y);
+            });
+            sdrCtx.strokeStyle = '#ff7700';
+            sdrCtx.lineWidth = 1.5;
+            sdrCtx.stroke();
+
+            // Freq labels
+            const center = parseFloat(document.getElementById('sdr-center').value);
+            const bw = parseFloat(document.getElementById('sdr-bw').value);
+            sdrCtx.fillStyle = 'rgba(0,243,255,0.6)';
+            sdrCtx.font = '10px monospace';
+            sdrCtx.fillText(`${(center - bw/2).toFixed(2)} MHz`, 4, H - 4);
+            sdrCtx.fillText(`${center.toFixed(2)} MHz`, W/2 - 30, H - 4);
+            sdrCtx.fillText(`${(center + bw/2).toFixed(2)} MHz`, W - 80, H - 4);
+        }
+
+        async function toggleRtl433() {
+            const btn = document.getElementById('btn-sdr-433');
+            if (!sdrRtl433Active) {
+                const freq = parseFloat(document.getElementById('sdr-center').value);
+                const res = await fetch('/api/sdr/rtl433/start', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({freq_mhz: freq})
+                });
+                const data = await res.json();
+                sdrRtl433Active = true;
+                btn.innerText = '🛑 Stop Decoder';
+                logMessage(`rtl_433 decoder started @ ${freq} MHz. XP +${data.xp_gained}`);
+                sdrRtl433Interval = setInterval(pollRtl433Events, 2000);
+            } else {
+                clearInterval(sdrRtl433Interval);
+                await fetch('/api/sdr/rtl433/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                sdrRtl433Active = false;
+                btn.innerText = '📱 rtl_433 Decode';
+                logMessage('rtl_433 decoder stopped.');
+            }
+        }
+
+        async function pollRtl433Events() {
+            const res = await fetch('/api/sdr/rtl433_events');
+            const data = await res.json();
+            const tb = document.getElementById('sdr-device-list');
+            if (!data.events || !data.events.length) return;
+            tb.innerHTML = data.events.slice(0, 15).map(e => {
+                const extras = Object.entries(e)
+                    .filter(([k]) => !['model','id','_captured','freq_mhz'].includes(k))
+                    .map(([k,v]) => `${k}: <b>${v}</b>`)
+                    .join(' | ');
+                return `<tr>
+                    <td style="font-size:0.75rem;color:var(--text-muted)">${e._captured||'--'}</td>
+                    <td style="color:var(--neon-orange)">${e.model||'Unknown'}</td>
+                    <td>${e.id||'—'}</td>
+                    <td style="font-size:0.78rem;color:var(--border-cyan)">${extras}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        // ── Flipper Zero USB Bridge ────────────────────────────────────────
+        let flipperConnected = false;
+        let flipperRxInterval = null;
+
+        async function autoDetectFlipper() {
+            const res = await fetch('/api/flipper/status');
+            const data = await res.json();
+            const ports = data.available_ports || [];
+            const flipperPort = ports.find(p => p.is_flipper);
+            const bar = document.getElementById('flipper-status-bar');
+            if (flipperPort) {
+                bar.style.color = 'var(--neon-orange)';
+                bar.innerText = `🟡 Flipper Zero detected: ${flipperPort.port} — ${flipperPort.desc}`;
+                logMessage(`🐬 Flipper Zero detected: ${flipperPort.port}`);
+            } else if (ports.length > 0) {
+                bar.innerText = `🟡 ${ports.length} serial ports found: ${ports.map(p=>p.port).join(', ')} — Click Auto Connect`;
+            }
+        }
+
+        async function toggleFlipperConnect() {
+            const btn = document.getElementById('btn-flip-connect');
+            const bar = document.getElementById('flipper-status-bar');
+            if (!flipperConnected) {
+                bar.innerText = '⏳ Connecting to Flipper Zero...';
+                bar.style.color = 'var(--neon-orange)';
+                const res = await fetch('/api/flipper/connect', {
+                    method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}'
+                });
+                const data = await res.json();
+                if (data.status === 'connected' || data.status === 'already_connected') {
+                    flipperConnected = true;
+                    btn.innerText = '🔌 Disconnect';
+                    bar.style.color = 'var(--border-green)';
+                    bar.innerText = `🟢 Connected: ${data.name||'Flipper Zero'} | Port: ${data.port} | FW: ${data.firmware||'?'}`;
+                    logMessage(`🐬 Flipper Zero connected! XP +60`);
+                    document.getElementById('btn-flip-rx').disabled   = false;
+                    document.getElementById('btn-flip-scan').disabled  = false;
+                    document.getElementById('btn-flip-stop').disabled  = false;
+                    fetchStatus();
+                } else {
+                    bar.style.color = 'var(--border-red)';
+                    bar.innerText = `🔴 Connection error: ${data.msg || 'Unknown error'}`;
+                    logMessage(`Flipper connection error: ${data.msg}`);
+                }
+            } else {
+                await fetch('/api/flipper/disconnect', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                clearInterval(flipperRxInterval);
+                flipperConnected = false;
+                btn.innerText = '🔌 Auto Connect';
+                bar.style.color = 'var(--text-muted)';
+                bar.innerText = '🔴 Disconnected.';
+                document.getElementById('btn-flip-rx').disabled   = true;
+                document.getElementById('btn-flip-scan').disabled  = true;
+                document.getElementById('btn-flip-stop').disabled  = true;
+                logMessage('Flipper Zero disconnected.');
+            }
+        }
+
+        async function flipperRx() {
+            const freq = parseInt(document.getElementById('flipper-freq-select').value);
+            const dev  = parseInt(document.getElementById('flipper-device-select').value);
+            const freqMhz = (freq / 1e6).toFixed(3);
+            logMessage(`🐬 Flipper Sub-GHz RX listen started @ ${freqMhz} MHz [Antenna: ${dev===0?'Internal':'External'}]`);
+            playBleSound();
+            await fetch('/api/flipper/subghz/rx', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({freq_hz: freq, device: dev})
+            });
+            clearInterval(flipperRxInterval);
+            flipperRxInterval = setInterval(pollFlipperRx, 1200);
+        }
+
+        async function flipperScan() {
+            logMessage('🐬 Flipper frequency scan started (300–928 MHz)...');
+            playBeep(550, 0.1, 'square', 0.12);
+            const bar = document.getElementById('flipper-status-bar');
+            bar.innerText = '⏳ Scanning frequencies... Please wait.';
+            const res = await fetch('/api/flipper/subghz/scan', {
+                method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'
+            });
+            const data = await res.json();
+            if (data.status === 'found') {
+                const mhz = data.freq_mhz;
+                bar.style.color = 'var(--border-green)';
+                bar.innerText = `✅ Active frequency found: ${mhz} MHz`;
+                // Auto-set the freq select to closest preset
+                document.getElementById('flipper-freq-select').value = data.freq_hz;
+                logMessage(`🐬 Flipper scan completed: ${mhz} MHz found! XP +35`);
+                fetchStatus();
+            } else {
+                bar.style.color = 'var(--neon-orange)';
+                bar.innerText = '⚠️ No active signal found.';
+                logMessage('Flipper frequency scan: No signal.');
+            }
+        }
+
+        async function flipperStop() {
+            clearInterval(flipperRxInterval);
+            await fetch('/api/flipper/subghz/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+            logMessage('🐬 Flipper Sub-GHz stopped.');
+        }
+
+        async function pollFlipperRx() {
+            const res = await fetch('/api/flipper/rx_events');
+            const data = await res.json();
+            const tb = document.getElementById('flipper-rx-list');
+            if (!data.events || !data.events.length) return;
+            tb.innerHTML = data.events.slice(0, 20).map(e => `
+                <tr>
+                    <td style="font-size:0.75rem;color:var(--text-muted)">${e.time||'--'}</td>
+                    <td style="color:var(--neon-orange)">${e.freq_mhz||'?'}</td>
+                    <td style="color:var(--border-cyan)">${e.protocol||'RAW'}</td>
+                    <td style="font-family:var(--font-mono);font-size:0.8rem">${e.key||e.raw?.slice(0,30)||'—'}</td>
+                    <td style="color:${(e.rssi||0)>-65?'var(--border-green)':'var(--border-red)'}">${e.rssi||'?'} dBm</td>
+                </tr>`).join('');
+        }
+
+        // Auto-detect Flipper on page load
+        setTimeout(autoDetectFlipper, 2000);
+
+        // ── GPS & Wardriving ─────────────────────────────────────────────
+        let gpsActive = false;
+        let gpsInterval = null;
+        let leafletMap = null;
+        let userMarker = null;
+        let wifiMarkers = [];
+
+        function initMap() {
+            if (leafletMap) return;
+            const container = document.getElementById('wardrive-map');
+            if (!container) return;
+            
+            // Cyberpunk Dark Tiles via CartoDB Dark Matter
+            leafletMap = L.map('wardrive-map').setView([41.0082, 28.9784], 14);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; OpenStreetMap &copy; CARTO',
+                subdomains: 'abcd',
+                maxZoom: 19
+            }).addTo(leafletMap);
+        }
+
+        async function toggleGps() {
+            const btn = document.getElementById('btn-gps-toggle');
+            if (!gpsActive) {
+                initMap();
+                const res = await fetch('/api/gps/start', {
+                    method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}'
+                });
+                const data = await res.json();
+                gpsActive = true;
+                btn.innerText = '🛑 Stop GPS';
+                btn.style.borderColor = 'var(--border-red)';
+                btn.style.color = 'var(--border-red)';
+                logMessage(`📍 GPS Wardriving initiated [Source: ${data.source||'GEOIP'}] XP +30`);
+                gpsInterval = setInterval(pollGpsData, 2000);
+            } else {
+                clearInterval(gpsInterval);
+                await fetch('/api/gps/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                gpsActive = false;
+                btn.innerText = '📍 Start GPS';
+                btn.style.borderColor = 'var(--border-green)';
+                btn.style.color = 'var(--border-green)';
+                logMessage('GPS Wardriving stopped.');
+            }
+        }
+
+        async function pollGpsData() {
+            const res = await fetch('/api/gps/status');
+            const gps = await res.json();
+
+            document.getElementById('gps-lat').innerText  = gps.lat.toFixed(6);
+            document.getElementById('gps-lon').innerText  = gps.lon.toFixed(6);
+            document.getElementById('gps-sats').innerText = `${gps.satellites} Sat (${gps.fix_quality})`;
+            document.getElementById('gps-mapped-count').innerText = `${gps.total_mapped} Networks`;
+
+            if (leafletMap) {
+                const pos = [gps.lat, gps.lon];
+                if (!userMarker) {
+                    userMarker = L.circleMarker(pos, {
+                        radius: 8, fillColor: '#00f3ff', color: '#fff', weight: 2, fillOpacity: 0.9
+                    }).addTo(leafletMap).bindPopup('<b>📍 Current GPS Position</b>');
+                    leafletMap.setView(pos, 15);
+                } else {
+                    userMarker.setLatLng(pos);
+                }
+            }
+
+            // Fetch Wardriving Log
+            const logRes = await fetch('/api/gps/wardrive_log');
+            const logData = await logRes.json();
+            renderWardriveTable(logData.log || []);
+        }
+
+        function renderWardriveTable(logs) {
+            const tb = document.getElementById('wardrive-list');
+            if (!logs || !logs.length) return;
+
+            // Clear old map markers
+            wifiMarkers.forEach(m => leafletMap && leafletMap.removeLayer(m));
+            wifiMarkers = [];
+
+            tb.innerHTML = logs.slice(0, 20).map(item => {
+                // Add wifi marker to Leaflet map
+                if (leafletMap && item.lat && item.lon) {
+                    const mk = L.circleMarker([item.lat, item.lon], {
+                        radius: 5, fillColor: '#ff7700', color: '#000', weight: 1, fillOpacity: 0.8
+                    }).addTo(leafletMap).bindPopup(`<b>${item.ssid}</b><br>MAC: ${item.bssid}<br>Signal: ${item.signal} dBm`);
+                    wifiMarkers.push(mk);
+                }
+                return `<tr>
+                    <td style="color:var(--neon-orange);font-weight:bold">${item.ssid}</td>
+                    <td style="font-family:var(--font-mono);font-size:0.8rem">${item.bssid}</td>
+                    <td>${item.channel}</td>
+                    <td style="color:${item.signal > -65 ? 'var(--border-green)' : 'var(--border-red)'}">${item.signal} dBm</td>
+                    <td>${item.lat.toFixed(5)}</td>
+                    <td>${item.lon.toFixed(5)}</td>
+                    <td style="font-size:0.75rem;color:var(--text-muted)">${item.last_seen}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        // Auto-initialize map when tab switched
+        const originalSwitchTab = window.switchTab;
+        window.switchTab = function(tabId, btn) {
+            originalSwitchTab(tabId, btn);
+            if (tabId === 'tab-gps') {
+                setTimeout(initMap, 200);
+            }
+        };
+
+        // ── NFC & RFID Cloner ─────────────────────────────────────────────
+        async function readNfcCard(type = 'NFC') {
+            logMessage(`💳 ${type} Card read operation initiated...`);
+            playBleSound();
+            const res = await fetch('/api/nfc/read', {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ type })
+            });
+            const data = await res.json();
+            if (data.card) {
+                document.getElementById('nfc-card-type').innerText   = data.card.type;
+                document.getElementById('nfc-card-uid').innerText    = data.card.uid;
+                document.getElementById('nfc-card-tech').innerText   = data.card.tech;
+                document.getElementById('nfc-card-source').innerText = data.card.source;
+                logMessage(`✅ ${type} Card Read! UID: ${data.card.uid} [${data.card.tech}] XP +45`);
+                fetchNfcCards();
+                fetchStatus();
+            }
+        }
+
+        async function fetchNfcCards() {
+            const res = await fetch('/api/nfc/cards');
+            const data = await res.json();
+            renderNfcCardsTable(data.cards || []);
+        }
+
+        function renderNfcCardsTable(cards) {
+            const tb = document.getElementById('nfc-cards-list');
+            if (!cards || !cards.length) {
+                tb.innerHTML = '<tr><td colspan="6" style="text-align:center">No cards scanned yet...</td></tr>';
+                return;
+            }
+            tb.innerHTML = cards.map(c => `
+                <tr>
+                    <td style="color:var(--neon-orange);font-weight:bold">${c.type}</td>
+                    <td style="font-family:var(--font-mono);color:var(--border-green);font-weight:bold;font-size:0.95rem">${c.uid}</td>
+                    <td style="color:var(--border-cyan)">${c.tech}</td>
+                    <td style="font-size:0.8rem">${c.source}</td>
+                    <td style="font-size:0.78rem;color:var(--text-muted)">${c.timestamp}</td>
+                    <td>
+                        <button class="btn-cyber" onclick="emulateNfcCard('${c.uid}', '${c.type}')">📡 Emulate / Broadcast</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function emulateNfcCard(uid, type) {
+            logMessage(`📡 ${type} UID Emulation Started: ${uid}`);
+            playBleSound();
+            const res = await fetch('/api/nfc/emulate', {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ uid, type })
+            });
+            const data = await res.json();
+            logMessage(`📡 Emulation Active [Device: ${data.tool||'Flipper'}] XP +50`);
+            fetchStatus();
+        }
+
+        async function feedPet() {
+            playBleSound();
+            const res = await fetch('/api/pet/feed', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+            const data = await res.json();
+            logMessage(`⚡ SCR-Pet fed! Level: ${data.pet.level} [XP: ${data.pet.xp}]`);
+            fetchStatus();
+        }
+
+        async function trainPet() {
+            playXpSound();
+            const res = await fetch('/api/pet/train', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+            const data = await res.json();
+            logMessage(`🏋️ SCR-Pet trained! Level: ${data.pet.level} [XP: ${data.pet.xp}]`);
+            fetchStatus();
+        }
+
+        // ── Realtime Audio FFT & Recording ─────────────────────────────────
+        let audioActive = false;
+        let isRecordingAudio = false;
+        let audioTimer = null;
+
+        async function fetchAudioDevices() {
+            try {
+                const res = await fetch('/api/audio/devices');
+                const data = await res.json();
+                const sel = document.getElementById('audio-dev-select');
+                if (data.devices && data.devices.length) {
+                    sel.innerHTML = data.devices.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+                }
+            } catch(e) {}
+        }
+
+        async function onAudioDeviceChange() {
+            const devId = document.getElementById('audio-dev-select').value;
+            await fetch('/api/audio/select_device', {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ device_id: devId })
+            });
+            const selText = document.getElementById('audio-dev-select').options[document.getElementById('audio-dev-select').selectedIndex].text;
+            document.getElementById('audio-current-mic-name').innerText = selText;
+            logMessage(`🎤 Microphone switched: ${selText}`);
+            if (audioActive) {
+                await fetch('/api/audio/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                await fetch('/api/audio/start', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({device_id: devId})});
+            }
+        }
+
+        async function toggleAudioStream() {
+            const btn = document.getElementById('btn-audio-toggle');
+            const devId = document.getElementById('audio-dev-select').value;
+            if (!audioActive) {
+                await fetch('/api/audio/start', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({ device_id: devId })
+                });
+                audioActive = true;
+                btn.innerText = '🛑 Stop';
+                btn.style.borderColor = 'var(--border-red)';
+                btn.style.color = 'var(--border-red)';
+                logMessage(`🎙️ Live Audio FFT Spectrum started (${devId}).`);
+                audioTimer = setInterval(pollAudioFft, 60);
+            } else {
+                await fetch('/api/audio/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                audioActive = false;
+                if (audioTimer) clearInterval(audioTimer);
+                btn.innerText = '🎤 Live Stream';
+                btn.style.borderColor = 'var(--border-green)';
+                btn.style.color = 'var(--border-green)';
+                logMessage('🎙️ Audio FFT Spectrum stopped.');
+            }
+        }
+
+        async function toggleAudioRecord() {
+            const btn = document.getElementById('btn-audio-rec');
+            if (!isRecordingAudio) {
+                if (!audioActive) await toggleAudioStream();
+                await fetch('/api/audio/record/start', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                isRecordingAudio = true;
+                btn.innerText = '⏹️ Stop Recording & Save';
+                btn.style.background = 'var(--border-red)';
+                btn.style.color = '#fff';
+                logMessage('🔴 Audio Recording Started...');
+            } else {
+                const res = await fetch('/api/audio/record/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                const data = await res.json();
+                isRecordingAudio = false;
+                btn.innerText = '🔴 Record Audio';
+                btn.style.background = 'rgba(255, 0, 85, 0.2)';
+                btn.style.color = 'var(--border-red)';
+                logMessage(`✅ Audio Recording Saved: ${data.file || ''} (XP +35)`);
+                fetchAudioRecordings();
+                fetchStatus();
+            }
+        }
+
+        async function fetchAudioRecordings() {
+            try {
+                const res = await fetch('/api/audio/recordings');
+                const data = await res.json();
+                renderAudioRecordingsTable(data.recordings || []);
+            } catch(e) {}
+        }
+
+        function renderAudioRecordingsTable(recs) {
+            const tb = document.getElementById('audio-recs-list');
+            if (!recs || !recs.length) {
+                tb.innerHTML = '<tr><td colspan="4" style="text-align:center">No audio recordings yet...</td></tr>';
+                return;
+            }
+            tb.innerHTML = recs.map(r => `
+                <tr>
+                    <td style="color:var(--neon-orange);font-family:var(--font-mono)">${r.name}</td>
+                    <td style="font-size:0.8rem">${r.size_kb} KB</td>
+                    <td style="font-size:0.78rem;color:var(--text-muted)">${r.time}</td>
+                    <td>
+                        <audio controls style="height:28px;max-width:240px">
+                            <source src="${r.url}" type="audio/wav">
+                        </audio>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function pollAudioFft() {
+            if (!audioActive) return;
+            try {
+                const res = await fetch('/api/audio/status');
+                const data = await res.json();
+                renderAudioFftCanvas(data.bands || [], data.peak_level || 0);
+            } catch(e) {}
+        }
+
+        function renderAudioFftCanvas(bands, peak) {
+            const canvas = document.getElementById('audio-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = canvas.clientWidth;
+            const h = canvas.height = canvas.clientHeight;
+
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(0, 243, 255, 0.08)';
+            ctx.lineWidth = 1;
+            for (let y = 0; y < h; y += 40) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            document.getElementById('audio-peak-val').innerText = `${peak} dB`;
+
+            if (!bands || !bands.length) return;
+
+            const numBands = bands.length;
+            const gap = 4;
+            const barWidth = (w - (numBands + 1) * gap) / numBands;
+
+            for (let i = 0; i < numBands; i++) {
+                const val = bands[i];
+                const barHeight = (val / 100) * (h - 20);
+                const x = gap + i * (barWidth + gap);
+                const y = h - barHeight - 10;
+
+                const grad = ctx.createLinearGradient(0, h, 0, 0);
+                grad.addColorStop(0, '#00f3ff');
+                grad.addColorStop(0.6, '#ff7700');
+                grad.addColorStop(1.0, '#ff0055');
+
+                ctx.fillStyle = grad;
+                ctx.fillRect(x, y, barWidth, barHeight);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x, y - 3, barWidth, 2);
+            }
+        }
+
+        // ── Wi-Fi CSI Motion & Presence Radar ─────────────────────────────
+        let csiActive = false;
+        let csiTimer = null;
+        let csiAngle = 0;
+
+        async function toggleCsiRadar() {
+            const btn = document.getElementById('btn-csi-toggle');
+            if (!csiActive) {
+                await fetch('/api/csi/start', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                csiActive = true;
+                btn.innerText = '🛑 Stop Radar';
+                btn.style.borderColor = 'var(--border-red)';
+                btn.style.color = 'var(--border-red)';
+                logMessage('🛰️ Wi-Fi CSI Human Presence Radar Started (XP +40).');
+                csiTimer = setInterval(pollCsiData, 100);
+            } else {
+                await fetch('/api/csi/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                csiActive = false;
+                if (csiTimer) clearInterval(csiTimer);
+                btn.innerText = '📡 Start CSI Radar';
+                btn.style.borderColor = 'var(--border-green)';
+                btn.style.color = 'var(--border-green)';
+                logMessage('🛰️ Wi-Fi CSI Radar Stopped.');
+            }
+        }
+
+        async function pollCsiData() {
+            if (!csiActive) return;
+            try {
+                const res = await fetch('/api/csi/status');
+                const data = await res.json();
+
+                document.getElementById('csi-motion-idx').innerText = `${data.motion_index || 0}%`;
+                const presEl = document.getElementById('csi-presence');
+                presEl.innerText = data.presence || 'CLEAR';
+                if (data.presence === 'HIGH_ACTIVITY') {
+                    presEl.style.color = 'var(--border-red)';
+                } else if (data.presence === 'MOTION_DETECTED') {
+                    presEl.style.color = 'var(--neon-orange)';
+                } else {
+                    presEl.style.color = 'var(--border-green)';
+                }
+                document.getElementById('csi-prox').innerText = `${data.proximity_m || '--'} m`;
+
+                renderCsiPolarRadar(data.detected_blips || [], data.target_sector || 'QUIET', data.target_angle || 0, data.proximity_m);
+                renderCsiSubcarrierBar(data.subcarriers || []);
+            } catch(e) {}
+        }
+
+        function renderCsiPolarRadar(blips, targetSector, targetAngle, proximityM) {
+            const canvas = document.getElementById('csi-radar-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = canvas.clientWidth;
+            const h = canvas.height = canvas.clientHeight;
+            const cx = w / 2, cy = h / 2, radius = cx - 18;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Concentric Radar Distance Rings (1.0m, 2.0m, 3.0m, 4.0m)
+            ctx.strokeStyle = 'rgba(0, 243, 255, 0.25)';
+            ctx.lineWidth = 1;
+            const ringDistances = [1.0, 2.0, 3.0, 4.0];
+            ringDistances.forEach((dist, idx) => {
+                const rFrac = (idx + 1) / 4.0;
+                const rPix = radius * rFrac;
+                ctx.beginPath();
+                ctx.arc(cx, cy, rPix, 0, 2 * Math.PI);
+                ctx.stroke();
+
+                // Distance Ring Label
+                ctx.font = '8px monospace';
+                ctx.fillStyle = 'rgba(0, 243, 255, 0.5)';
+                ctx.textAlign = 'left';
+                ctx.fillText(`${dist}m`, cx + 4, cy - rPix + 10);
+            });
+
+            // Crosshair
+            ctx.beginPath(); ctx.moveTo(cx, cy - radius); ctx.lineTo(cx, cy + radius); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx - radius, cy); ctx.lineTo(cx + radius, cy); ctx.stroke();
+
+            // Orientation Labels (0° = Computer Screen Front)
+            ctx.font = '10px monospace';
+            ctx.fillStyle = '#00f3ff';
+            ctx.textAlign = 'center';
+            ctx.fillText('FRONT (0°)', cx, cy - radius + 11);
+            ctx.fillText('BACK (180°)', cx, cy + radius - 3);
+            ctx.textAlign = 'left';
+            ctx.fillText('RIGHT (90°)', cx + radius - 44, cy - 4);
+            ctx.textAlign = 'right';
+            ctx.fillText('LEFT (270°)', cx - radius + 44, cy - 4);
+
+            // Radar Sweep Beam
+            csiAngle = (csiAngle + 0.05) % (2 * Math.PI);
+            ctx.fillStyle = 'rgba(0, 243, 255, 0.15)';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, csiAngle - 0.35, csiAngle);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#00f3ff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(csiAngle) * radius, cy + Math.sin(csiAngle) * radius);
+            ctx.stroke();
+
+            // Target Sector & Distance HUD Badge
+            if (targetSector && targetSector !== 'QUIET') {
+                const proxNum = parseFloat(proximityM) || 2.0;
+                let proxStatus = '[MEDIUM DISTANCE]';
+                if (proxNum <= 1.2) proxStatus = '🔴 [VERY CLOSE!]';
+                else if (proxNum <= 2.2) proxStatus = '🟠 [CLOSE]';
+                else proxStatus = '🟡 [MEDIUM DISTANCE]';
+
+                ctx.fillStyle = 'rgba(255, 136, 0, 0.9)';
+                ctx.font = 'bold 10px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`🎯 SECTOR: ${targetSector} | 📏 ${proxNum}m ${proxStatus}`, cx, cy + radius + 14);
+            }
+
+            // Radar Blips with Distance Tags (0° = Top / Front of Computer Screen)
+            if (blips) {
+                blips.forEach(b => {
+                    const rad = ((b.angle - 90) * Math.PI) / 180;
+                    const dist = Math.min(1.0, b.dist / 4.0) * radius;
+                    const bx = cx + Math.cos(rad) * dist;
+                    const by = cy + Math.sin(rad) * dist;
+
+                    ctx.fillStyle = 'rgba(255, 0, 85, 0.95)';
+                    ctx.shadowColor = '#ff0055'; ctx.shadowBlur = 12;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 7, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    // Distance Tag on Blip
+                    ctx.font = 'bold 9px monospace';
+                    ctx.fillStyle = '#ffffff';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`${b.dist}m`, bx + 9, by + 3);
+                });
+            }
+        }
+
+        function renderCsiSubcarrierBar(subcarriers) {
+            const canvas = document.getElementById('csi-heatmap-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = canvas.clientWidth;
+            const h = canvas.height = canvas.clientHeight;
+
+            ctx.clearRect(0, 0, w, h);
+
+            if (!subcarriers || !subcarriers.length) return;
+            const count = subcarriers.length;
+            const barW = w / count;
+
+            for (let i = 0; i < count; i++) {
+                const val = subcarriers[i]; // 0 - 80
+                const barH = (val / 80) * (h - 20);
+                const x = i * barW;
+                const y = h - barH;
+
+                // Color gradient based on subcarrier amplitude
+                let color = '#00f3ff';
+                if (val > 55) color = '#ff0055';
+                else if (val > 40) color = '#ff7700';
+
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y, barW - 1, barH);
+            }
+        }
+
+        // ── Init ──────────────────────────────────────────────────────────
+        setInterval(fetchStatus, 2500);
+        fetchStatus();
+        fetchAudioDevices();
+        fetchAudioRecordings();
+        triggerWifiScan();
+        triggerArpScan();
+    </script>
+</body>
+</html>
