@@ -49,11 +49,13 @@
                 <button class="nav-btn" id="nav-et" onclick="switchTab('tab-evil-twin', this)">👿 Evil Twin & Captive Portal</button>
                 <button class="nav-btn" id="nav-sniff" onclick="switchTab('tab-sniffer', this)">🔎 Packet Sniffer & Deauth Detect</button>
                 <button class="nav-btn" id="nav-csi" onclick="switchTab('tab-csi', this)">🛰️ Wi-Fi CSI Motion Radar</button>
+                <button class="nav-btn" id="nav-iptracer" onclick="switchTab('tab-iptracer', this)">🌐 IP Tracer</button>
                 <button class="nav-btn" id="nav-sdr" onclick="switchTab('tab-sdr', this)">📻 Sub-GHz SDR Spectrum</button>
                 <button class="nav-btn" id="nav-gps" onclick="switchTab('tab-gps', this)">🗺️ GPS & Wardriving Map</button>
                 <button class="nav-btn" id="nav-nfc" onclick="switchTab('tab-nfc', this)">💳 NFC & RFID Cloner</button>
                 <button class="nav-btn" id="nav-audio" onclick="switchTab('tab-audio', this)">🎙️ Realtime Audio FFT</button>
                 <button class="nav-btn" id="nav-hw" onclick="switchTab('tab-hardware', this)">⚙️ Linux Hardware Info</button>
+                <button class="nav-btn" id="nav-forensics" onclick="switchTab('tab-forensics', this)">🔬 Digital Forensics</button>
                 <button class="nav-btn" id="nav-flasher" onclick="switchTab('tab-flasher', this)" style="border-color:var(--border-cyan);color:var(--border-cyan);font-weight:bold;margin-top:6px">⚡ Web Flasher & Matrix</button>
             </nav>
         </aside>
@@ -61,8 +63,252 @@
         <!-- Center Dynamic View Panel -->
         <main class="panel">
             
+            <!-- ══════════ IP TRACER ══════════ -->
+            <section id="tab-iptracer" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>🌐 IP Tracer — Geo Intelligence</span>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn-cyber" id="btn-iptrc-trace" onclick="iptrcRun()"
+                                style="border-color:var(--border-cyan);color:var(--border-cyan)">
+                            🔍 Trace
+                        </button>
+                        <button class="btn-cyber" onclick="iptrcClear()"
+                                style="border-color:var(--text-muted);color:var(--text-muted)">
+                            🗑 Clear
+                        </button>
+                        <a id="btn-iptrc-csv" href="/api/ip_tracer/export_csv" download="ip_traces.csv">
+                            <button class="btn-cyber"
+                                    style="border-color:var(--border-green);color:var(--border-green)">
+                                💾 CSV
+                            </button>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Input Row -->
+                <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">
+                    <div style="position:relative;flex:1">
+                        <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);
+                                     font-family:var(--font-mono);font-size:0.85rem;color:var(--text-muted)">
+                            🎯
+                        </span>
+                        <input id="iptrc-input" type="text"
+                               placeholder="IP address or domain  (e.g. 8.8.8.8 or google.com)"
+                               onkeydown="if(event.key==='Enter') iptrcRun()"
+                               style="width:100%;background:rgba(0,0,0,0.5);
+                                      border:1px solid rgba(0,243,255,0.4);
+                                      border-radius:6px;color:#fff;padding:10px 10px 10px 32px;
+                                      font-family:var(--font-mono);font-size:0.88rem">
+                    </div>
+                </div>
+
+                <!-- Terminal Log Panel -->
+                <div style="margin-bottom:10px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                        <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--border-cyan)">
+                            📡 TRACE LOG
+                            <span id="iptrc-status-badge"
+                                  style="margin-left:8px;padding:1px 7px;border-radius:3px;
+                                         background:rgba(0,243,255,0.08);color:var(--text-muted);
+                                         font-size:0.7rem">IDLE</span>
+                        </span>
+                        <label style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);cursor:pointer">
+                            <input type="checkbox" id="iptrc-autoscroll" checked style="margin-right:3px">Auto-scroll
+                        </label>
+                    </div>
+                    <div id="iptrc-log"
+                         style="font-family:var(--font-mono);font-size:0.72rem;line-height:1.7;
+                                height:180px;overflow-y:auto;
+                                background:#020810;
+                                border:1px solid rgba(0,243,255,0.2);
+                                border-left:3px solid var(--border-cyan);
+                                border-radius:4px;padding:8px 12px;
+                                white-space:pre;box-shadow:inset 0 0 12px rgba(0,0,0,0.9)">
+                        <span style="color:var(--text-muted)">[SYSTEM] Ready. Enter an IP or domain above.</span>
+                    </div>
+                </div>
+
+                <!-- Result Cards -->
+                <div id="iptrc-cards" style="display:none;margin-bottom:10px">
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px">
+                        <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:9px">
+                            <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted)">RESOLVED IP</div>
+                            <div id="iptrc-r-ip" style="font-family:var(--font-mono);font-size:0.9rem;color:var(--border-cyan);font-weight:bold">—</div>
+                        </div>
+                        <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:9px">
+                            <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted)">COUNTRY / REGION</div>
+                            <div id="iptrc-r-country" style="font-family:var(--font-mono);font-size:0.82rem;color:#fff">—</div>
+                        </div>
+                        <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:9px">
+                            <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted)">CITY / ZIP</div>
+                            <div id="iptrc-r-city" style="font-family:var(--font-mono);font-size:0.82rem;color:#fff">—</div>
+                        </div>
+                        <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(255,170,0,0.2);border-radius:6px;padding:9px">
+                            <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted)">ISP</div>
+                            <div id="iptrc-r-isp" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--neon-orange)">—</div>
+                        </div>
+                        <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(255,170,0,0.2);border-radius:6px;padding:9px">
+                            <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted)">ASN / ORG</div>
+                            <div id="iptrc-r-asn" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--neon-orange)">—</div>
+                        </div>
+                        <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:9px">
+                            <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted)">TIMEZONE</div>
+                            <div id="iptrc-r-tz" style="font-family:var(--font-mono);font-size:0.78rem;color:#fff">—</div>
+                        </div>
+                    </div>
+                    <!-- Flags row -->
+                    <div style="display:flex;gap:8px;margin-bottom:10px;font-family:var(--font-mono);font-size:0.74rem">
+                        <span id="iptrc-f-proxy"  style="padding:3px 10px;border-radius:3px;background:rgba(0,0,0,0.4);border:1px solid rgba(255,0,85,0.2);color:var(--text-muted)">🔒 Proxy: —</span>
+                        <span id="iptrc-f-host"   style="padding:3px 10px;border-radius:3px;background:rgba(0,0,0,0.4);border:1px solid rgba(255,0,85,0.2);color:var(--text-muted)">🏢 Hosting: —</span>
+                        <span id="iptrc-f-mobile" style="padding:3px 10px;border-radius:3px;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);color:var(--text-muted)">📱 Mobile: —</span>
+                        <span id="iptrc-f-type"   style="padding:3px 10px;border-radius:3px;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);color:var(--border-cyan)">🔖 Type: —</span>
+                    </div>
+                </div>
+
+                <!-- Map -->
+                <div id="iptrc-map-wrap" style="display:none;margin-bottom:10px">
+                    <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--border-cyan);margin-bottom:5px">
+                        📍 Geo Location Map
+                        <span id="iptrc-coords" style="color:var(--text-muted);margin-left:8px;font-size:0.7rem"></span>
+                    </div>
+                    <iframe id="iptrc-map-frame"
+                            style="width:100%;height:260px;border:1px solid rgba(0,243,255,0.3);
+                                   border-radius:6px;background:#0a1520"
+                            src="" frameborder="0" allowfullscreen loading="lazy">
+                    </iframe>
+                </div>
+
+                <!-- Traceroute Hops Table -->
+                <div id="iptrc-hops-wrap" style="display:none">
+                    <div class="panel-title" style="font-size:0.82rem;margin-bottom:6px">🛤️ Traceroute Hops</div>
+                    <table class="cyber-table">
+                        <thead><tr><th>Hop</th><th>IP Address</th><th>RTT</th></tr></thead>
+                        <tbody id="iptrc-hops-body">
+                            <tr><td colspan="3" style="text-align:center;color:var(--text-muted)">No hops yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ══════════ DIGITAL FORENSICS ══════════ -->
+            <section id="tab-forensics" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>🔬 DIGITAL FORENSICS // EVIDENCE RECOVERY SUITE</span>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn-cyber" onclick="forensicsScanDevices()" style="border-color:var(--border-cyan);color:var(--border-cyan)">
+                            🔍 Scan Devices
+                        </button>
+                        <button class="btn-cyber" onclick="forensicsStartImaging()" style="border-color:#ffaa00;color:#ffaa00">
+                            💿 Image Disk
+                        </button>
+                        <button class="btn-cyber" onclick="forensicsStartRecovery()" style="border-color:var(--border-green);color:var(--border-green)">
+                            🗂 Recover Files
+                        </button>
+                        <button class="btn-cyber" id="btn-forensics-zip" onclick="forensicsDownloadZip()" style="border-color:#00e5ff;color:#00e5ff;display:none">
+                            📦 Download ZIP
+                        </button>
+                        <button class="btn-cyber" id="btn-forensics-pdf" onclick="forensicsDownloadPdf()" style="border-color:#e040fb;color:#e040fb;display:none">
+                            📄 PDF Report
+                        </button>
+                        <button class="btn-cyber" onclick="forensicsClear()" style="border-color:var(--text-muted);color:var(--text-muted)">
+                            🗑 Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns: 1fr 1.5fr;gap:12px;margin-bottom:12px">
+                    <!-- Left: Device Selection -->
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(255,170,0,0.3);border-radius:6px;padding:10px">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                            <span style="font-family:var(--font-mono);font-size:0.8rem;color:#ffaa00;font-weight:bold">
+                                💾 TARGET DEVICES
+                            </span>
+                            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">Read-Only Protected</span>
+                        </div>
+                        
+                        <div id="forensics-device-list" style="max-height:170px;overflow-y:auto;background:#030a12;border:1px solid rgba(255,170,0,0.2);border-radius:4px;padding:6px;margin-bottom:8px">
+                            <div style="color:var(--text-muted);font-size:0.75rem;padding:4px">No external devices scanned yet. Click "Scan Devices".</div>
+                        </div>
+
+                        <div style="display:flex;gap:6px">
+                            <button class="btn-cyber" style="font-size:0.7rem;padding:4px 8px" onclick="forensicsMountRO()">🔒 Mount RO</button>
+                            <button class="btn-cyber" style="font-size:0.7rem;padding:4px 8px;border-color:var(--border-red);color:var(--border-red)" onclick="forensicsUnmount()">🔓 Unmount</button>
+                            <button class="btn-cyber" style="font-size:0.7rem;padding:4px 8px;border-color:var(--text-muted);color:var(--text-muted)" onclick="forensicsDeviceInfo()">ℹ️ Device Info</button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Operation Status & Terminal Log -->
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                            <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan)">
+                                📡 FORENSIC CONSOLE LOG
+                            </span>
+                            <span id="forensics-status-badge" style="padding:2px 8px;border-radius:3px;background:rgba(0,243,255,0.1);color:var(--text-muted);font-family:var(--font-mono);font-size:0.7rem">IDLE</span>
+                        </div>
+
+                        <!-- Progress bar -->
+                        <div id="forensics-progress-container" style="display:none;margin-bottom:6px">
+                            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.7rem;color:#ffaa00;margin-bottom:2px">
+                                <span id="forensics-op-name">PROCESSING...</span>
+                                <span id="forensics-progress-text">0%</span>
+                            </div>
+                            <div style="width:100%;height:6px;background:rgba(255,170,0,0.2);border-radius:3px;overflow:hidden">
+                                <div id="forensics-progress-bar" style="width:0%;height:100%;background:#ffaa00;transition:width 0.3s"></div>
+                            </div>
+                        </div>
+
+                        <div id="forensics-log" style="font-family:var(--font-mono);font-size:0.72rem;line-height:1.6;height:140px;overflow-y:auto;background:#020810;border:1px solid rgba(0,243,255,0.2);border-left:3px solid #ffaa00;border-radius:4px;padding:6px 10px;white-space:pre">
+<span style="color:var(--text-muted)">[SYSTEM] Ready for digital forensics investigation.
+Select a device on the left and start imaging or recovery.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Middle: Timeline Filter & Hash Info -->
+                <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(0,243,255,0.15);border-radius:6px;padding:8px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                    <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:0.75rem">
+                        <span style="color:#ffaa00">🗓️ TIMELINE FILTER:</span>
+                        <span style="color:var(--text-muted)">From:</span>
+                        <input id="forensics-from-date" type="date" value="2000-01-01" style="background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:3px 6px;border-radius:4px;font-family:var(--font-mono);font-size:0.75rem">
+                        <span style="color:var(--text-muted)">To:</span>
+                        <input id="forensics-to-date" type="date" value="2099-12-31" style="background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:3px 6px;border-radius:4px;font-family:var(--font-mono);font-size:0.75rem">
+                        <button class="btn-cyber" style="font-size:0.7rem;padding:3px 8px" onclick="forensicsApplyTimelineFilter()">Apply Filter</button>
+                    </div>
+
+                    <div id="forensics-hashes" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">
+                        SHA256: <span id="forensics-sha256-val" style="color:var(--border-cyan)">None</span>
+                    </div>
+                </div>
+
+                <!-- Bottom: Recovered Files Table -->
+                <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                        <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-green)">
+                            🗃️ RECOVERED EVIDENCE FILES (<span id="forensics-file-count">0</span>)
+                        </span>
+                    </div>
+                    <div style="max-height:220px;overflow-y:auto">
+                        <table class="cyber-table">
+                            <thead>
+                                <tr>
+                                    <th>Filename</th>
+                                    <th>Size</th>
+                                    <th>Ext</th>
+                                    <th>Modified (mtime)</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="forensics-files-body">
+                                <tr><td colspan="5" style="text-align:center;color:var(--text-muted)">No files recovered yet. Run recovery or image scan.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
             <!-- Web Flasher & Feature Matrix View (Embedded Web Flasher Concept) -->
             <section id="tab-flasher" class="tab-content" style="display:none">
+
                 <div class="panel-title">
                     <span>⚡ DEDSEC // ESP32-S3 FIRMWARE WEB FLASHER & MATRIX</span>
                     <span class="badge-live" id="flasher-version-badge">V2.6.1 STABLE</span>
@@ -247,25 +493,155 @@
                         <button class="btn-cyber" onclick="fetchEtCredentials()">📜 Captured</button>
                     </div>
                 </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-                    <div>
-                        <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted)">SSID (Target Network)</label>
-                        <input id="et-ssid" type="text" value="FREE_WIFI" style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px">
+
+                <!-- ── SSID Selection Row ── -->
+                <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(255,0,127,0.25);border-radius:6px;padding:12px;margin-bottom:10px">
+                    <div style="font-family:var(--font-mono);font-size:0.78rem;color:#ff007f;font-weight:bold;margin-bottom:8px">
+                        🎯 Target Network Selection
                     </div>
-                    <div>
-                        <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted)">Channel</label>
-                        <input id="et-channel" type="number" value="6" min="1" max="13" style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px">
+                    <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-bottom:8px">
+                        <div>
+                            <label style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted)">
+                                📶 Pick from Scanned Networks
+                            </label>
+                            <select id="et-ssid-select"
+                                    onchange="etFillFromScan(this)"
+                                    style="width:100%;background:rgba(5,11,20,0.9);border:1px solid rgba(255,0,127,0.4);
+                                           color:#fff;padding:8px;border-radius:4px;font-family:var(--font-mono);
+                                           font-size:0.82rem;margin-top:4px;cursor:pointer">
+                                <option value="">— Select scanned network —</option>
+                            </select>
+                        </div>
+                        <button class="btn-cyber"
+                                style="font-size:0.75rem;padding:7px 12px;border-color:var(--border-cyan);color:var(--border-cyan);white-space:nowrap;margin-bottom:1px"
+                                onclick="etRefreshNetworks()">
+                            🔄 Refresh List
+                        </button>
                     </div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                        <div style="flex:1;height:1px;background:rgba(255,255,255,0.08)"></div>
+                        <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">OR MANUAL INPUT</span>
+                        <div style="flex:1;height:1px;background:rgba(255,255,255,0.08)"></div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                        <div>
+                            <label style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted)">✏️ SSID (Manual)</label>
+                            <input id="et-ssid" type="text" value="FREE_WIFI"
+                                   style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;
+                                          padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px"
+                                   placeholder="Enter SSID manually...">
+                        </div>
+                        <div>
+                            <label style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted)">📡 Channel</label>
+                            <input id="et-channel" type="number" value="6" min="1" max="13"
+                                   style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;
+                                          padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Interface Config Row ── -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
                     <div>
                         <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted)">AP Interface (wlan1)</label>
-                        <input id="et-iface" type="text" value="wlan1" style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px">
+                        <input id="et-iface" type="text" value="wlan1"
+                               style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;
+                                      padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px">
                     </div>
                     <div>
                         <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted)">Internet Interface (wlan0)</label>
-                        <input id="et-iface-i" type="text" value="wlan0" style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px">
+                        <input id="et-iface-i" type="text" value="wlan0"
+                               style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;
+                                      padding:8px;border-radius:4px;font-family:var(--font-mono);margin-top:4px">
                     </div>
                 </div>
+
+                <!-- ── Single Antenna VIF Mode (Optional) ── -->
+                <div style="background:rgba(0,0,0,0.35);border:1px solid rgba(255,170,0,0.3);border-radius:6px;padding:12px;margin-bottom:12px">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+                        <div>
+                            <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--neon-orange);font-weight:bold">
+                                ⚡ Single Antenna Mode (VIF — Virtual Interface)
+                            </span>
+                            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);display:block;margin-top:2px">
+                                Run Evil Twin + Deauth on a SINGLE adapter (no wlan1 required)
+                            </span>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;flex-shrink:0">
+                            <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">Enable</span>
+                            <input type="checkbox" id="et-single-antenna"
+                                   onchange="toggleSingleAntennaMode(this.checked)"
+                                   style="width:16px;height:16px;accent-color:var(--neon-orange);cursor:pointer">
+                        </label>
+                    </div>
+
+                    <!-- VIF Config (hidden by default) -->
+                    <div id="et-vif-config" style="display:none;border-top:1px solid rgba(255,170,0,0.15);padding-top:10px;margin-top:4px">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+                            <div>
+                                <label style="font-family:var(--font-mono);font-size:0.76rem;color:var(--text-muted)">Physical Interface</label>
+                                <input id="et-vif-phy" type="text" value="wlan0"
+                                       style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(255,170,0,0.3);color:#fff;
+                                              padding:7px;border-radius:4px;font-family:var(--font-mono);font-size:0.82rem;margin-top:4px">
+                            </div>
+                            <div>
+                                <label style="font-family:var(--font-mono);font-size:0.76rem;color:var(--text-muted)">Monitor VIF Name</label>
+                                <input id="et-vif-mon" type="text" value="wlan0mon"
+                                       style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(255,170,0,0.3);color:#fff;
+                                              padding:7px;border-radius:4px;font-family:var(--font-mono);font-size:0.82rem;margin-top:4px">
+                            </div>
+                        </div>
+                        <button class="btn-cyber"
+                                style="font-size:0.74rem;padding:5px 12px;border-color:var(--neon-orange);color:var(--neon-orange);margin-bottom:8px"
+                                onclick="checkVifSupport()">
+                            🔍 Check Adapter Compatibility
+                        </button>
+                        <div id="et-vif-result" style="font-family:var(--font-mono);font-size:0.73rem;display:none;
+                                                        padding:8px;border-radius:4px;margin-top:6px"></div>
+                    </div>
+
+                    <!-- Supported adapters info (always visible) -->
+                    <div style="background:rgba(255,170,0,0.05);border:1px solid rgba(255,170,0,0.15);border-radius:4px;padding:8px;margin-top:8px">
+                        <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--neon-orange);margin-bottom:4px">
+                            ✅ Known Compatible Adapters (VIF + Injection + AP simultaneously):
+                        </div>
+                        <table style="width:100%;font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);border-collapse:collapse">
+                            <tr style="border-bottom:1px solid rgba(255,170,0,0.1)">
+                                <td style="padding:3px 6px;color:var(--border-green)">Alfa AWUS036ACH</td>
+                                <td style="padding:3px 6px">Realtek RTL8812AU</td>
+                                <td style="padding:3px 6px">2.4 + 5 GHz</td>
+                                <td style="padding:3px 6px;color:var(--border-green)">⭐ Best choice</td>
+                            </tr>
+                            <tr style="border-bottom:1px solid rgba(255,170,0,0.1)">
+                                <td style="padding:3px 6px;color:var(--border-green)">Alfa AWUS036NHA</td>
+                                <td style="padding:3px 6px">Atheros AR9271</td>
+                                <td style="padding:3px 6px">2.4 GHz</td>
+                                <td style="padding:3px 6px;color:var(--border-green)">⭐ ath9k_htc</td>
+                            </tr>
+                            <tr style="border-bottom:1px solid rgba(255,170,0,0.1)">
+                                <td style="padding:3px 6px;color:var(--border-green)">Alfa AWUS036ACM</td>
+                                <td style="padding:3px 6px">MediaTek MT7612U</td>
+                                <td style="padding:3px 6px">2.4 + 5 GHz</td>
+                                <td style="padding:3px 6px;color:var(--border-green)">⭐ mt76 driver</td>
+                            </tr>
+                            <tr style="border-bottom:1px solid rgba(255,170,0,0.1)">
+                                <td style="padding:3px 6px;color:var(--neon-orange)">TP-Link TL-WN722N v1</td>
+                                <td style="padding:3px 6px">Atheros AR9271</td>
+                                <td style="padding:3px 6px">2.4 GHz</td>
+                                <td style="padding:3px 6px;color:var(--neon-orange)">⚠️ v1 only!</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:3px 6px;color:var(--border-red)">Intel / Broadcom (built-in)</td>
+                                <td style="padding:3px 6px">Various</td>
+                                <td style="padding:3px 6px">—</td>
+                                <td style="padding:3px 6px;color:var(--border-red)">❌ Not supported</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
                 <div id="et-status" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted);margin-bottom:12px">Status: Idle</div>
+
 
                 <!-- ── Portal Template Manager ── -->
                 <div class="panel-title" style="margin-top:10px">
@@ -336,6 +712,39 @@
                         <span style="color:var(--text-muted)">🔴 Red = Deauth Attack</span>
                     </div>
                     <canvas id="wifi-channel-canvas" height="130" style="width:100%;height:130px;background:rgba(0,5,10,0.8);border-radius:4px"></canvas>
+                </div>
+
+                <!-- ── Live Sniffer Terminal (hidden until sniffer starts) ── -->
+                <div id="sniff-terminal-wrap" style="display:none;margin-bottom:12px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                        <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan)">
+                            📡 PACKET SNIFFER — Live Frame Feed
+                            <span id="sniff-term-status"
+                                  style="margin-left:8px;padding:1px 7px;border-radius:3px;
+                                         background:rgba(0,243,255,0.1);color:var(--neon-orange);
+                                         font-size:0.72rem">STARTING...</span>
+                        </span>
+                        <div style="display:flex;gap:6px;align-items:center">
+                            <label style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);cursor:pointer">
+                                <input type="checkbox" id="sniff-autoscroll" checked style="margin-right:3px">Auto-scroll
+                            </label>
+                            <button class="btn-cyber"
+                                    style="font-size:0.7rem;padding:2px 8px;border-color:var(--text-muted);color:var(--text-muted)"
+                                    onclick="document.getElementById('sniff-term-log').innerHTML='';sniffTermLines=[]">
+                                🗑 Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div id="sniff-term-log"
+                         style="font-family:var(--font-mono);font-size:0.71rem;line-height:1.65;
+                                height:220px;overflow-y:auto;
+                                background:#020810;
+                                border:1px solid rgba(0,243,255,0.2);
+                                border-left:3px solid var(--border-cyan);
+                                border-radius:4px;padding:8px 10px;
+                                white-space:pre;box-shadow:inset 0 0 12px rgba(0,0,0,0.9)">
+                        <span style="color:var(--text-muted)">[SYSTEM] Waiting for packets...</span>
+                    </div>
                 </div>
 
                 <!-- Real-time Deauth Terminal Window (SCR-Terminal Firmware Style) -->
@@ -1256,7 +1665,96 @@
         setInterval(drawSpectrum, 60);
 
         // ── Evil Twin ─────────────────────────────────────────────────────
+
+        // Populate SSID dropdown from scanned networks
+        async function etRefreshNetworks() {
+            try {
+                const res  = await fetch('/api/wifi/networks');
+                const data = await res.json();
+                const sel  = document.getElementById('et-ssid-select');
+                const nets = data.networks || [];
+                if (!nets.length) {
+                    sel.innerHTML = '<option value="">— No networks scanned yet. Run Wi-Fi Scan first —</option>';
+                    return;
+                }
+                sel.innerHTML = '<option value="">— Select scanned network —</option>' +
+                    nets.map(n => {
+                        const ch  = n.channel || '?';
+                        const sec = n.auth    || 'OPEN';
+                        const sig = n.rssi    || '?';
+                        return `<option value="${n.bssid}" data-ssid="${n.ssid}" data-ch="${ch}">
+                            ${n.ssid}  |  CH ${ch}  |  ${sec}  |  ${sig} dBm
+                        </option>`;
+                    }).join('');
+                logMessage(`ET: ${nets.length} networks loaded into SSID selector.`);
+            } catch(e) {
+                logMessage('ET: Failed to fetch network list.');
+            }
+        }
+
+        // Fill SSID + channel inputs when a network is selected from dropdown
+        function etFillFromScan(sel) {
+            const opt = sel.options[sel.selectedIndex];
+            if (!opt || !opt.dataset.ssid) return;
+            document.getElementById('et-ssid').value    = opt.dataset.ssid;
+            document.getElementById('et-channel').value = opt.dataset.ch || 6;
+            logMessage(`ET: Target set → "${opt.dataset.ssid}" CH ${opt.dataset.ch}`);
+        }
+
+        // Toggle VIF config panel visibility
+        function toggleSingleAntennaMode(enabled) {
+            const cfg = document.getElementById('et-vif-config');
+            cfg.style.display = enabled ? 'block' : 'none';
+            if (enabled) {
+                // When VIF mode enabled, AP interface becomes the VIF mon interface
+                const phy = document.getElementById('et-vif-phy').value || 'wlan0';
+                document.getElementById('et-iface').value = phy;
+                logMessage('⚡ Single Antenna VIF mode enabled. Set physical interface above.');
+            } else {
+                document.getElementById('et-iface').value = 'wlan1';
+            }
+        }
+
+        // Check if current adapter supports VIF (AP + monitor simultaneously)
+        async function checkVifSupport() {
+            const phy = document.getElementById('et-vif-phy').value || 'wlan0';
+            const mon = document.getElementById('et-vif-mon').value || 'wlan0mon';
+            const res = document.getElementById('et-vif-result');
+            res.style.display = 'block';
+            res.style.background = 'rgba(0,243,255,0.05)';
+            res.style.border = '1px solid rgba(0,243,255,0.2)';
+            res.style.color = 'var(--border-cyan)';
+            res.innerText = `🔍 Checking ${phy} for VIF support...`;
+            try {
+                const r    = await fetch('/api/evil_twin/vif_check', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({iface: phy, mon_name: mon})
+                });
+                const data = await r.json();
+                if (data.supported) {
+                    res.style.background = 'rgba(0,255,102,0.07)';
+                    res.style.border     = '1px solid rgba(0,255,102,0.3)';
+                    res.style.color      = 'var(--border-green)';
+                    res.innerText = `✅ ${phy} supports VIF mode!\nDriver: ${data.driver || 'unknown'}\nVIF created: ${mon}\nYou can use Single Antenna mode.`;
+                } else {
+                    res.style.background = 'rgba(255,0,85,0.07)';
+                    res.style.border     = '1px solid rgba(255,0,85,0.3)';
+                    res.style.color      = 'var(--border-red)';
+                    res.innerText = `❌ ${phy} does NOT support VIF mode.\nReason: ${data.reason || 'Driver limitation'}\nUse a compatible adapter (see table below).`;
+                }
+                logMessage(`VIF check: ${phy} → ${data.supported ? 'SUPPORTED' : 'NOT SUPPORTED'}`);
+            } catch(e) {
+                res.innerText = '⚠️ VIF check failed — server error.';
+            }
+        }
+
+        // Auto-load networks when Evil Twin tab is opened
+        document.getElementById('nav-et')?.addEventListener('click', () => {
+            setTimeout(etRefreshNetworks, 300);
+        });
+
         let etActive = false;
+
         async function toggleEvilTwin() {
             const btn = document.getElementById('btn-et-toggle');
             const statusDiv = document.getElementById('et-status');
@@ -1383,27 +1881,107 @@
         });
 
         // ── Sniffer & Deauth Detector ─────────────────────────────────────
-        let sniffActive   = false;
-        let detectActive  = false;
+        let sniffActive    = false;
+        let detectActive   = false;
         let detectInterval = null;
+        let sniffLogInterval = null;
+        let sniffTermLines = [];
+
+        // Frame type → color
+        const SNIFF_COLORS = {
+            "DEAUTH":     "#ff4466",
+            "DISASSOC":   "#ff8800",
+            "AUTH":       "#00ff88",
+            "BEACON":     "#00e5ff",
+            "PROBE-REQ":  "#ffcc00",
+            "PROBE-RESP": "#ffaa00",
+            "ASSOC-REQ":  "#aa88ff",
+            "ASSOC-RESP": "#88aaff",
+            "DATA":       "#607d8b",
+            "NULL":       "#455a64",
+        };
+
+        function _sniffColor(line) {
+            for (const [key, color] of Object.entries(SNIFF_COLORS)) {
+                if (line.includes(key)) return color;
+            }
+            return "#7fffd4";
+        }
+
+        function _appendSniffLines(newLines) {
+            const box = document.getElementById('sniff-term-log');
+            if (!box) return;
+            if (sniffTermLines.length === 0) box.innerHTML = ''; // clear placeholder
+            newLines.forEach(line => {
+                const color = _sniffColor(line);
+                const span  = document.createElement('div');
+                span.style.color = color;
+                span.textContent = line;
+                box.appendChild(span);
+                sniffTermLines.push(line);
+            });
+            // Cap at 200 rendered lines
+            while (box.children.length > 200) box.removeChild(box.firstChild);
+            if (document.getElementById('sniff-autoscroll')?.checked) {
+                box.scrollTop = box.scrollHeight;
+            }
+        }
+
+        async function _pollSniffLog() {
+            try {
+                const res  = await fetch('/api/sniffer/log');
+                const data = await res.json();
+
+                // Status badge
+                const stEl = document.getElementById('sniff-term-status');
+                if (stEl) {
+                    stEl.innerText = data.sniffing ? `ACTIVE — CH ${data.channel}` : 'STOPPED';
+                    stEl.style.color = data.sniffing ? 'var(--border-green)' : 'var(--text-muted)';
+                }
+
+                // Packet counter
+                document.getElementById('sniff-total').innerText = data.total_packets;
+                document.getElementById('sniff-channel').innerText = `CH ${data.channel}`;
+
+                // Append only new lines
+                const allLines   = data.log || [];
+                const knownCount = sniffTermLines.length;
+                const newLines   = allLines.slice(knownCount);
+                if (newLines.length > 0) _appendSniffLines(newLines);
+
+            } catch(e) {}
+        }
+
         async function toggleSniffer() {
-            const btn = document.getElementById('btn-sniff');
+            const btn   = document.getElementById('btn-sniff');
+            const panel = document.getElementById('sniff-terminal-wrap');
             if (!sniffActive) {
                 const iface = 'wlan0';
+                panel.style.display = 'block';
+                document.getElementById('sniff-term-status').innerText = 'STARTING...';
+                document.getElementById('sniff-term-status').style.color = 'var(--neon-orange)';
+                sniffTermLines = [];
+                document.getElementById('sniff-term-log').innerHTML =
+                    '<span style="color:var(--text-muted)">[SYSTEM] Launching sniffer on ' + iface + '...</span>';
+
                 await fetch('/api/sniffer/start', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({iface})});
                 sniffActive = true;
                 btn.innerText = '🛑 Stop Sniffer';
-                logMessage(`Packet Sniffer started (${iface})`);
-                setInterval(async () => {
-                    const res = await fetch('/api/sniffer/status');
-                    const d = await res.json();
-                    document.getElementById('sniff-total').innerText = d.total_packets;
-                }, 1500);
+                btn.style.borderColor = 'var(--border-red)';
+                btn.style.color       = 'var(--border-red)';
+                logMessage(`📡 Packet Sniffer started (${iface}) — terminal panel open`);
+                sniffLogInterval = setInterval(_pollSniffLog, 800);
             } else {
+                clearInterval(sniffLogInterval);
                 await fetch('/api/sniffer/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
                 sniffActive = false;
                 btn.innerText = '▶ Sniffer';
-                logMessage('Packet Sniffer stopped.');
+                btn.style.borderColor = '';
+                btn.style.color       = '';
+                const stEl = document.getElementById('sniff-term-status');
+                if (stEl) { stEl.innerText = 'STOPPED'; stEl.style.color = 'var(--text-muted)'; }
+                logMessage('📡 Packet Sniffer stopped.');
+                // Panel stays visible after stop so user can review logs
             }
         }
         async function toggleDeauthDetect() {
@@ -2371,6 +2949,422 @@
         fetchAudioRecordings();
         triggerWifiScan();
         triggerArpScan();
+
+        // ── IP Tracer ──────────────────────────────────────────────────────
+        let iptrcInterval   = null;
+        let iptrcLogSeen    = 0;
+        let iptrcRunning    = false;
+
+        const IPTRC_LINE_COLORS = {
+            "ERROR":    "#ff4466",
+            "DNS":      "#ffcc00",
+            "Resolved": "#00e5ff",
+            "Geo":      "#00e5ff",
+            "Country":  "#00ff88",
+            "City":     "#00ff88",
+            "ISP":      "#ffaa00",
+            "ASN":      "#ffaa00",
+            "Proxy":    "#ff8800",
+            "Hosting":  "#ff8800",
+            "Hop":      "#7fffd4",
+            "RDAP":     "#aa88ff",
+            "COMPLETE": "#00ff88",
+        };
+
+        function iptrcLineColor(line) {
+            for (const [k, c] of Object.entries(IPTRC_LINE_COLORS)) {
+                if (line.includes(k)) return c;
+            }
+            return "#b0bec5";
+        }
+
+        function iptrcAppendLog(lines) {
+            const box = document.getElementById('iptrc-log');
+            if (!box) return;
+            if (iptrcLogSeen === 0) box.innerHTML = '';
+            lines.forEach(line => {
+                const div = document.createElement('div');
+                div.style.color = iptrcLineColor(line);
+                div.textContent = line;
+                box.appendChild(div);
+                iptrcLogSeen++;
+            });
+            while (box.children.length > 300) box.removeChild(box.firstChild);
+            if (document.getElementById('iptrc-autoscroll')?.checked) {
+                box.scrollTop = box.scrollHeight;
+            }
+        }
+
+        function iptrcRenderResult(r) {
+            if (!r) return;
+            document.getElementById('iptrc-r-ip').innerText     = r.resolved_ip || '—';
+            document.getElementById('iptrc-r-country').innerText = `${r.country || '—'} / ${r.region || '—'}`;
+            document.getElementById('iptrc-r-city').innerText   = `${r.city || '—'} ${r.zip ? '('+r.zip+')' : ''}`;
+            document.getElementById('iptrc-r-isp').innerText    = r.isp || '—';
+            document.getElementById('iptrc-r-asn').innerText    = `${r.asn || '—'} | ${r.org || ''}`;
+            document.getElementById('iptrc-r-tz').innerText     = r.timezone || '—';
+
+            const flag = v => v ? '✅' : '❌';
+            document.getElementById('iptrc-f-proxy').innerText  = `🔒 Proxy: ${flag(r.proxy)}`;
+            document.getElementById('iptrc-f-host').innerText   = `🏢 Hosting: ${flag(r.hosting)}`;
+            document.getElementById('iptrc-f-mobile').innerText = `📱 Mobile: ${flag(r.mobile)}`;
+            document.getElementById('iptrc-f-type').innerText   = `🔖 ${r.type || '—'}`;
+
+            document.getElementById('iptrc-cards').style.display = 'block';
+
+            // Map
+            if (r.lat && r.lon) {
+                const lat = r.lat, lon = r.lon;
+                document.getElementById('iptrc-coords').innerText = `${lat}, ${lon}`;
+                const mapFrame = document.getElementById('iptrc-map-frame');
+                // OpenStreetMap embed with marker
+                mapFrame.src = `https://www.openstreetmap.org/export/embed.html?bbox=${lon-0.5},${lat-0.5},${lon+0.5},${lat+0.5}&layer=mapnik&marker=${lat},${lon}`;
+                document.getElementById('iptrc-map-wrap').style.display = 'block';
+            }
+
+            // Hops
+            const hops = r.hops || [];
+            if (hops.length > 0) {
+                const tbody = document.getElementById('iptrc-hops-body');
+                tbody.innerHTML = hops.map(h => `
+                    <tr>
+                        <td style="color:var(--text-muted)">${h.hop}</td>
+                        <td style="color:var(--border-cyan);font-family:var(--font-mono)">${h.ip}</td>
+                        <td style="color:${h.ms.includes('timeout') ? 'var(--border-red)' : 'var(--border-green)'}">${h.ms}</td>
+                    </tr>`).join('');
+                document.getElementById('iptrc-hops-wrap').style.display = 'block';
+            }
+        }
+
+        async function iptrcPoll() {
+            try {
+                const res  = await fetch('/api/ip_tracer/state');
+                const data = await res.json();
+
+                // Badge
+                const badge = document.getElementById('iptrc-status-badge');
+                if (badge) {
+                    badge.innerText = data.running ? `RUNNING → ${data.resolved || data.target}` : 'IDLE';
+                    badge.style.color = data.running ? 'var(--neon-orange)' : 'var(--border-green)';
+                }
+
+                // Append new log lines
+                const allLines = data.log || [];
+                const newLines = allLines.slice(iptrcLogSeen);
+                if (newLines.length > 0) iptrcAppendLog(newLines);
+
+                // When done
+                if (!data.running && iptrcRunning) {
+                    iptrcRunning = false;
+                    clearInterval(iptrcInterval);
+                    iptrcInterval = null;
+                    const btn = document.getElementById('btn-iptrc-trace');
+                    if (btn) { btn.innerText = '🔍 Trace'; btn.disabled = false; }
+                    if (data.result) iptrcRenderResult(data.result);
+                }
+            } catch(e) {}
+        }
+
+        async function iptrcRun() {
+            const target = document.getElementById('iptrc-input')?.value?.trim();
+            if (!target) return;
+            if (iptrcRunning) return;
+
+            // Reset UI
+            iptrcLogSeen  = 0;
+            iptrcRunning  = true;
+            document.getElementById('iptrc-log').innerHTML = '';
+            document.getElementById('iptrc-cards').style.display    = 'none';
+            document.getElementById('iptrc-map-wrap').style.display = 'none';
+            document.getElementById('iptrc-hops-wrap').style.display = 'none';
+            const badge = document.getElementById('iptrc-status-badge');
+            if (badge) { badge.innerText = 'STARTING...'; badge.style.color = 'var(--neon-orange)'; }
+            const btn = document.getElementById('btn-iptrc-trace');
+            if (btn) { btn.innerText = '⏳ Running...'; btn.disabled = true; }
+
+            await fetch('/api/ip_tracer/trace', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ target })
+            });
+            logMessage(`🌐 IP Trace started: ${target}`);
+            iptrcInterval = setInterval(iptrcPoll, 700);
+        }
+
+        async function iptrcClear() {
+            clearInterval(iptrcInterval);
+            iptrcInterval = null;
+            iptrcRunning  = false;
+            iptrcLogSeen  = 0;
+            await fetch('/api/ip_tracer/clear', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+            document.getElementById('iptrc-log').innerHTML =
+                '<span style="color:var(--text-muted)">[SYSTEM] Cleared. Enter an IP or domain above.</span>';
+            document.getElementById('iptrc-cards').style.display    = 'none';
+            document.getElementById('iptrc-map-wrap').style.display = 'none';
+            document.getElementById('iptrc-hops-wrap').style.display = 'none';
+            const badge = document.getElementById('iptrc-status-badge');
+            if (badge) { badge.innerText = 'IDLE'; badge.style.color = 'var(--text-muted)'; }
+            const btn = document.getElementById('btn-iptrc-trace');
+            if (btn) { btn.innerText = '🔍 Trace'; btn.disabled = false; }
+        }
+        // ── Digital Forensics ──────────────────────────────────────────────
+        let forensicsSelectedDevice = "";
+        let forensicsPollInterval   = null;
+        let forensicsLogSeen        = 0;
+
+        async function forensicsScanDevices() {
+            try {
+                const res = await fetch('/api/forensics/devices');
+                const devs = await res.json();
+                const container = document.getElementById('forensics-device-list');
+                if (!container) return;
+                
+                if (devs.length === 0) {
+                    container.innerHTML = `<div style="color:var(--text-muted);font-size:0.75rem;padding:6px">No external removable devices found.</div>`;
+                    return;
+                }
+
+                let html = '';
+                devs.forEach(d => {
+                    const sel = (forensicsSelectedDevice === d.path) ? 'checked' : '';
+                    html += `
+                    <div style="padding:6px;border-bottom:1px solid rgba(255,170,0,0.15);display:flex;align-items:center;justify-content:space-between">
+                        <div>
+                            <label style="color:#ffaa00;font-family:var(--font-mono);font-size:0.78rem;font-weight:bold;cursor:pointer">
+                                <input type="radio" name="forensics-dev-radio" value="${d.path}" ${sel} onchange="forensicsSelectDevice('${d.path}')" style="margin-right:6px">
+                                ${d.name} (${d.size})
+                            </label>
+                            <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);margin-left:22px">
+                                Type: ${d.fstype} | Label: ${d.label || 'N/A'} | SMART: ${d.smart}
+                            </div>
+                        </div>
+                    </div>`;
+                    if (d.children && d.children.length > 0) {
+                        d.children.forEach(c => {
+                            const cSel = (forensicsSelectedDevice === c.path) ? 'checked' : '';
+                            html += `
+                            <div style="padding:4px 6px 4px 24px;border-bottom:1px solid rgba(255,170,0,0.08);display:flex;align-items:center;justify-content:space-between">
+                                <label style="color:var(--border-cyan);font-family:var(--font-mono);font-size:0.75rem;cursor:pointer">
+                                    <input type="radio" name="forensics-dev-radio" value="${c.path}" ${cSel} onchange="forensicsSelectDevice('${c.path}')" style="margin-right:6px">
+                                    └─ ${c.name} (${c.size}) [${c.fstype}]
+                                </label>
+                            </div>`;
+                        });
+                    }
+                });
+                container.innerHTML = html;
+            } catch(e) {
+                console.error("forensicsScanDevices error", e);
+            }
+        }
+
+        function forensicsSelectDevice(path) {
+            forensicsSelectedDevice = path;
+            logMessage(`🔬 Forensics device selected: ${path}`);
+        }
+
+        async function forensicsMountRO() {
+            if (!forensicsSelectedDevice) return alert("Please select a target device first.");
+            const res = await fetch('/api/forensics/mount', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ device: forensicsSelectedDevice })
+            });
+            const d = await res.json();
+            if (d.status === 'ok') {
+                alert(`Mounted read-only at ${d.mountpoint}`);
+            } else {
+                alert(`Mount failed: ${d.msg}`);
+            }
+        }
+
+        async function forensicsUnmount() {
+            if (!forensicsSelectedDevice) return alert("Please select a target device first.");
+            const res = await fetch('/api/forensics/unmount', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ device: forensicsSelectedDevice })
+            });
+            const d = await res.json();
+            alert(d.status === 'ok' ? "Unmounted successfully." : `Unmount error: ${d.msg}`);
+        }
+
+        async function forensicsDeviceInfo() {
+            if (!forensicsSelectedDevice) return alert("Please select a target device first.");
+            const res = await fetch('/api/forensics/device_info', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ device: forensicsSelectedDevice })
+            });
+            const d = await res.json();
+            alert(`FDISK / BLKID / SMART Info for ${forensicsSelectedDevice}:\n\n` + (d.fdisk || d.blkid || "No detailed info available"));
+        }
+
+        async function forensicsStartImaging() {
+            if (!forensicsSelectedDevice) return alert("Please select a target device first.");
+            const compress = confirm("Compress image with gzip? (Slower, but saves space)");
+            const res = await fetch('/api/forensics/image', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ device: forensicsSelectedDevice, compress })
+            });
+            const d = await res.json();
+            if (d.status === 'started') {
+                logMessage(`💿 Disk imaging started: ${forensicsSelectedDevice}`);
+                forensicsStartPolling();
+            } else {
+                alert(d.msg || "Imaging failed to start");
+            }
+        }
+
+        async function forensicsStartRecovery() {
+            const src = forensicsSelectedDevice || prompt("Enter source device path (/dev/sdb1) or image path:");
+            if (!src) return;
+            const res = await fetch('/api/forensics/recover', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ source: src })
+            });
+            const d = await res.json();
+            if (d.status === 'started') {
+                logMessage(`🗂 File recovery started on: ${src}`);
+                forensicsStartPolling();
+            } else {
+                alert(d.msg || "Recovery failed to start");
+            }
+        }
+
+        function forensicsStartPolling() {
+            if (forensicsPollInterval) clearInterval(forensicsPollInterval);
+            forensicsPollInterval = setInterval(forensicsPoll, 1000);
+        }
+
+        async function forensicsPoll() {
+            try {
+                const res = await fetch('/api/forensics/state');
+                const data = await res.json();
+
+                // Status badge & progress bar
+                const badge = document.getElementById('forensics-status-badge');
+                if (badge) {
+                    badge.innerText = data.busy ? `${data.operation.toUpperCase()} (${data.progress}%)` : (data.operation || 'IDLE');
+                    badge.style.color = data.busy ? '#ffaa00' : 'var(--border-green)';
+                }
+
+                const pCont = document.getElementById('forensics-progress-container');
+                if (pCont) {
+                    if (data.busy) {
+                        pCont.style.display = 'block';
+                        document.getElementById('forensics-op-name').innerText = data.operation.toUpperCase();
+                        document.getElementById('forensics-progress-text').innerText = `${data.progress}%`;
+                        document.getElementById('forensics-progress-bar').style.width = `${data.progress}%`;
+                    } else {
+                        pCont.style.display = 'none';
+                    }
+                }
+
+                // Log
+                const logBox = document.getElementById('forensics-log');
+                if (logBox && data.log) {
+                    const newLines = data.log.slice(forensicsLogSeen);
+                    if (newLines.length > 0) {
+                        if (forensicsLogSeen === 0) logBox.innerHTML = '';
+                        newLines.forEach(line => {
+                            const div = document.createElement('div');
+                            if (line.includes('ERROR')) div.style.color = 'var(--border-red)';
+                            else if (line.includes('COMPLETE') || line.includes('Found')) div.style.color = 'var(--border-green)';
+                            else if (line.includes('MD5') || line.includes('SHA256')) div.style.color = 'var(--border-cyan)';
+                            else div.style.color = '#b0bec5';
+                            div.textContent = line;
+                            logBox.appendChild(div);
+                            forensicsLogSeen++;
+                        });
+                        logBox.scrollTop = logBox.scrollHeight;
+                    }
+                }
+
+                // Hashes
+                if (data.sha256) {
+                    document.getElementById('forensics-sha256-val').innerText = data.sha256;
+                }
+
+                // Recovered files
+                if (data.recovered_files && data.recovered_files.length > 0) {
+                    forensicsRenderFiles(data.recovered_files);
+                    document.getElementById('btn-forensics-zip').style.display = 'inline-block';
+                    document.getElementById('btn-forensics-pdf').style.display = 'inline-block';
+                }
+
+                if (!data.busy && forensicsPollInterval) {
+                    clearInterval(forensicsPollInterval);
+                    forensicsPollInterval = null;
+                }
+            } catch(e) {}
+        }
+
+        function forensicsRenderFiles(files) {
+            const tbody = document.getElementById('forensics-files-body');
+            const count = document.getElementById('forensics-file-count');
+            if (count) count.innerText = files.length;
+            if (!tbody) return;
+
+            if (files.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">No files match filter criteria.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = files.slice(0, 150).map(f => `
+                <tr>
+                    <td style="color:var(--border-cyan);font-family:var(--font-mono)">${f.name}</td>
+                    <td style="color:var(--text-muted)">${f.size_hr}</td>
+                    <td style="color:var(--neon-orange);font-family:var(--font-mono)">${f.ext}</td>
+                    <td style="color:var(--text-muted);font-family:var(--font-mono)">${f.mtime}</td>
+                    <td style="color:${f.status==='OK'?'var(--border-green)':'#ffaa00'}">${f.status}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function forensicsApplyTimelineFilter() {
+            const from_date = document.getElementById('forensics-from-date').value;
+            const to_date   = document.getElementById('forensics-to-date').value;
+            const res = await fetch('/api/forensics/filter_timeline', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ from_date, to_date })
+            });
+            const d = await res.json();
+            forensicsRenderFiles(d.files || []);
+            logMessage(`🗓️ Timeline filter applied: ${from_date} to ${to_date}`);
+        }
+
+        async function forensicsDownloadZip() {
+            const res = await fetch('/api/forensics/state');
+            const data = await res.json();
+            const sess = data.session_id;
+            window.location.href = `/api/forensics/download_zip?session=${sess}`;
+        }
+
+        async function forensicsDownloadPdf() {
+            const res = await fetch('/api/forensics/state');
+            const data = await res.json();
+            const sess = data.session_id;
+            window.location.href = `/api/forensics/download_pdf?session=${sess}`;
+        }
+
+        async function forensicsClear() {
+            if (forensicsPollInterval) clearInterval(forensicsPollInterval);
+            forensicsPollInterval = null;
+            forensicsLogSeen = 0;
+            await fetch('/api/forensics/clear', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+            document.getElementById('forensics-log').innerHTML = '<span style="color:var(--text-muted)">[SYSTEM] Cleared session. Select a device and start.</span>';
+            document.getElementById('forensics-files-body').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">No files recovered yet.</td></tr>';
+            document.getElementById('btn-forensics-zip').style.display = 'none';
+            document.getElementById('btn-forensics-pdf').style.display = 'none';
+            document.getElementById('forensics-sha256-val').innerText = 'None';
+            document.getElementById('forensics-file-count').innerText = '0';
+        }
     </script>
+
+
 </body>
 </html>

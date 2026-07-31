@@ -31,7 +31,10 @@ _state = {
     "deauth_events":        [],   # list of DeauthEvent dicts
     "deauth_count":         0,
     "last_error":           "",
+    "sniff_log":            [],   # live terminal log lines
 }
+
+_MAX_SNIFF_LOG = 200
 
 _MAX_DEAUTH_EVENTS = 128
 _sniff_thread  = None
@@ -71,16 +74,52 @@ def _vendor(mac: str) -> str:
 # Packet Sniffer & Deauth Handler
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _fmt_pkt_type(pkt):
+    """Returns a short human-readable frame type string."""
+    if not SCAPY_AVAILABLE or not pkt.haslayer(Dot11):
+        return "DATA"
+    t  = getattr(pkt[Dot11], "type",    None)
+    st = getattr(pkt[Dot11], "subtype", None)
+    _types = {
+        (0, 0): "ASSOC-REQ",  (0, 1): "ASSOC-RESP",
+        (0, 4): "PROBE-REQ",  (0, 5): "PROBE-RESP",
+        (0, 8): "BEACON",     (0, 10): "DISASSOC",
+        (0, 11): "AUTH",      (0, 12): "DEAUTH",
+        (2, 0): "DATA",       (2, 4): "NULL",
+    }
+    return _types.get((t, st), f"MGMT/{t}/{st}")
+
 def _sniffer_handler(pkt):
     _state["total_packets"] += 1
     curr_ch = str(_state.get("channel", 1))
     _state["channel_counts"][curr_ch] = _state["channel_counts"].get(curr_ch, 0) + 1
-    if pkt.haslayer(RadioTap) and hasattr(pkt[RadioTap], "ChannelFrequency"):
+
+    # Frequency → channel
+    ch_label = curr_ch
+    if SCAPY_AVAILABLE and pkt.haslayer(RadioTap) and hasattr(pkt[RadioTap], "ChannelFrequency"):
         freq = pkt[RadioTap].ChannelFrequency
         if freq and 2412 <= freq <= 2484:
             ch = (freq - 2407) // 5
             key = str(min(max(ch, 1), 13))
             _state["channel_counts"][key] = _state["channel_counts"].get(key, 0) + 1
+            ch_label = key
+
+    # Build live log line
+    try:
+        ptype = _fmt_pkt_type(pkt)
+        if SCAPY_AVAILABLE and pkt.haslayer(Dot11):
+            src   = getattr(pkt[Dot11], "addr2", "??") or "??"
+            dst   = getattr(pkt[Dot11], "addr1", "??") or "??"
+            rssi  = getattr(pkt, "dBm_AntSignal", "?") or "?"
+            ts    = time.strftime("%H:%M:%S")
+            line  = f"[{ts}] CH{ch_label:>2} | {ptype:<12} | {src} → {dst} | {rssi} dBm"
+        else:
+            line  = f"[{time.strftime('%H:%M:%S')}] CH{ch_label} | PKT #{_state['total_packets']}"
+        _state["sniff_log"].append(line)
+        if len(_state["sniff_log"]) > _MAX_SNIFF_LOG:
+            _state["sniff_log"].pop(0)
+    except Exception:
+        pass
 
 def _deauth_handler(pkt):
     curr_ch_num = _state.get("channel", 1)
@@ -301,3 +340,4 @@ def get_deauth_events():   return _state["deauth_events"]
 def get_channel_counts():  return _state["channel_counts"]
 def total_packets():       return _state["total_packets"]
 def deauth_count():        return _state["deauth_count"]
+def get_sniff_log():       return _state["sniff_log"]

@@ -23,6 +23,8 @@ import arp_engine
 import audio_engine
 import csi_engine
 import handshake_engine
+import ip_tracer_engine
+import forensics_engine
 
 # ─── Global Bitgotchi State ────────────────────────────────────────────────
 BITGOTCHI = {
@@ -216,6 +218,74 @@ class SCRHandler(SimpleHTTPRequestHandler):
             self._json({"counts": sniffer_engine.get_channel_counts(),
                         "total_packets": sniffer_engine.total_packets()})
 
+        elif self.path == "/api/sniffer/log":
+            self._json({
+                "log":           sniffer_engine.get_sniff_log(),
+                "total_packets": sniffer_engine.total_packets(),
+                "sniffing":      sniffer_engine.is_sniffing(),
+                "channel":       sniffer_engine.get_state().get("channel", 1)
+            })
+
+        elif self.path == "/api/ip_tracer/state":
+            self._json(ip_tracer_engine.get_state())
+
+        elif self.path == "/api/ip_tracer/export_csv":
+            csv_data = ip_tracer_engine.export_csv().encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header("Content-Disposition", "attachment; filename=ip_traces.csv")
+            self.send_header("Content-Length", str(len(csv_data)))
+            self.end_headers()
+            self.wfile.write(csv_data)
+            return
+
+        # ── Forensics GET ──────────────────────────────────────────────────
+        elif self.path == "/api/forensics/devices":
+            self._json(forensics_engine.scan_devices())
+
+        elif self.path == "/api/forensics/state":
+            self._json(forensics_engine.get_state())
+
+        elif self.path == "/api/forensics/download_zip":
+            import urllib.parse, os
+            qs = urllib.parse.urlparse(self.path).query
+            params = dict(urllib.parse.parse_qsl(qs))
+            sess = params.get("session", "")
+            zp = forensics_engine.build_zip(sess)
+            if zp and os.path.exists(zp):
+                with open(zp, "rb") as f:
+                    data = f.read()
+                fname = os.path.basename(zp)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/zip")
+                self.send_header("Content-Disposition", f"attachment; filename={fname}")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+            else:
+                self._json({"status": "error", "msg": "ZIP not ready"})
+            return
+
+        elif self.path.startswith("/api/forensics/download_pdf"):
+            import urllib.parse, os
+            qs = urllib.parse.urlparse(self.path).query
+            params = dict(urllib.parse.parse_qsl(qs))
+            sess = params.get("session", "")
+            pp = forensics_engine.generate_pdf(sess)
+            if pp and os.path.exists(pp):
+                with open(pp, "rb") as f:
+                    data = f.read()
+                fname = os.path.basename(pp)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/pdf")
+                self.send_header("Content-Disposition", f"attachment; filename={fname}")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+            else:
+                self._json({"status": "error", "msg": "PDF generation failed"})
+            return
+
         elif self.path == "/api/sdr/status":
             self._json(sdr_engine.get_state())
 
@@ -389,6 +459,56 @@ class SCRHandler(SimpleHTTPRequestHandler):
             bssid = data.get("bssid", "")
             self._json(handshake_engine.stop_bruteforce(bssid))
 
+        elif self.path == "/api/ip_tracer/trace":
+            target = data.get("target", "").strip()
+            if not target:
+                self._json({"status": "error", "msg": "target is required"})
+            else:
+                result = ip_tracer_engine.start_trace(target)
+                award_xp(5, f"IP Trace: {target}")
+                self._json(result)
+
+        elif self.path == "/api/ip_tracer/clear":
+            ip_tracer_engine.clear_history()
+            self._json({"status": "cleared"})
+
+        # ── Forensics POST ────────────────────────────────────────────────
+        elif self.path == "/api/forensics/device_info":
+            dev = data.get("device", "")
+            self._json(forensics_engine.get_device_info(dev) if dev else {"error": "no device"})
+
+        elif self.path == "/api/forensics/mount":
+            dev = data.get("device", "")
+            self._json(forensics_engine.mount_readonly(dev) if dev else {"error": "no device"})
+
+        elif self.path == "/api/forensics/unmount":
+            dev = data.get("device", "")
+            self._json(forensics_engine.unmount(dev) if dev else {"error": "no device"})
+
+        elif self.path == "/api/forensics/image":
+            dev      = data.get("device", "")
+            compress = data.get("compress", False)
+            if not dev:
+                self._json({"status": "error", "msg": "device required"})
+            else:
+                self._json(forensics_engine.start_imaging(dev, compress))
+
+        elif self.path == "/api/forensics/recover":
+            src = data.get("source", "")
+            if not src:
+                self._json({"status": "error", "msg": "source required"})
+            else:
+                self._json(forensics_engine.start_recovery(src))
+
+        elif self.path == "/api/forensics/filter_timeline":
+            from_d = data.get("from_date", "2000-01-01")
+            to_d   = data.get("to_date",   "2099-12-31")
+            self._json({"files": forensics_engine.filter_timeline(from_d, to_d)})
+
+        elif self.path == "/api/forensics/clear":
+            forensics_engine.clear_session()
+            self._json({"status": "cleared"})
+
         elif self.path == "/api/handshake/save_wordlist":
             import base64
             filename = os.path.basename(data.get("filename", "wordlist.txt"))
@@ -470,6 +590,35 @@ class SCRHandler(SimpleHTTPRequestHandler):
             iface_i = data.get("iface_internet", "wlan0")
             result  = evil_twin_engine.stop_evil_twin(iface_i)
             self._json(result)
+
+        elif self.path == "/api/evil_twin/vif_check":
+            iface    = data.get("iface",    "wlan0")
+            mon_name = data.get("mon_name", "wlan0mon")
+            # Try creating a monitor VIF to test support
+            try:
+                # Get driver name
+                drv_path = f"/sys/class/net/{iface}/device/driver"
+                driver = "unknown"
+                if os.path.exists(drv_path):
+                    driver = os.path.basename(os.readlink(drv_path))
+
+                # Try: iw dev <iface> interface add <mon> type monitor
+                r1 = subprocess.run(
+                    ["sudo", "iw", "dev", iface, "interface", "add", mon_name, "type", "monitor"],
+                    capture_output=True, text=True, timeout=5
+                )
+                if r1.returncode == 0:
+                    # Success — clean up the VIF
+                    subprocess.run(["sudo", "iw", "dev", mon_name, "del"],
+                                   capture_output=True, timeout=3)
+                    self._json({"supported": True, "driver": driver, "iface": iface, "mon": mon_name})
+                else:
+                    reason = r1.stderr.strip() or "iw returned non-zero"
+                    self._json({"supported": False, "driver": driver, "reason": reason})
+            except subprocess.TimeoutExpired:
+                self._json({"supported": False, "reason": "Command timed out"})
+            except Exception as e:
+                self._json({"supported": False, "reason": str(e)})
 
         # ── Portal Template Management ────────────────────────────────────
         elif self.path == "/api/portal/select":
