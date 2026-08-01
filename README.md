@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/Platform-Linux-00f3ff?style=flat-square"/>
   <img src="https://img.shields.io/badge/Backend-Python%203-00f3ff?style=flat-square"/>
   <img src="https://img.shields.io/badge/Frontend-HTML%20%2F%20Vanilla%20JS-ff7700?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-MIT-a855f7?style=flat-square"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-a855f7?style=flat-square"/>
 </p>
 
 ---
