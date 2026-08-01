@@ -1,8 +1,8 @@
 # SCR Terminal — Linux Cyberpunk Dashboard
 
 <p align="center">
-  <strong>Kapsamlı bir Linux ağ analiz ve donanım yönetim arayüzü</strong><br>
-  <em>A comprehensive Linux network analysis and hardware management interface</em>
+  <strong>A comprehensive Linux network analysis and hardware management interface</strong><br>
+  <em>Kapsamlı bir Linux ağ analiz ve donanım yönetim arayüzü</em>
 </p>
 
 <p align="center">
@@ -11,99 +11,6 @@
   <img src="https://img.shields.io/badge/Frontend-HTML%20%2F%20Vanilla%20JS-ff7700?style=flat-square"/>
   <img src="https://img.shields.io/badge/License-GPL--3.0-a855f7?style=flat-square"/>
 </p>
-
----
-
-## 🇹🇷 Türkçe
-
-### 📖 Nedir?
-
-SCR Terminal, Linux sistemlerde ağ analizi, Bluetooth araştırması, SDR spektrum izleme, dijital adli analiz ve donanım yönetimini tek bir cyberpunk görünümlü web arayüzünde toplayan gelişmiş bir araç setidir. Tüm işlemler yerel makinenizde gerçekleşir; hiçbir dış sunucuya bağlantı kurulmaz.
-
-### 🧩 Modüller
-
-| Modül | Açıklama |
-|---|---|
-| **Wi-Fi Recon** | Kablosuz ağları tarar, kanal bilgisi ve sinyal gücü gösterir, WPA el sıkışma yakalama desteği |
-| **BLE Sniffer & BadBLE Workstation** | Bluetooth LE cihazlarını tarar, yakındaki cihazlara bağlanır, HID klavye emülasyonu ve Ducky Script yürütme motoru |
-| **Network ARP & MITM** | LAN taraması, ARP tablosu analizi ve trafik yönlendirme testi |
-| **Evil Twin & Captive Portal** | Sahte erişim noktası ve yönlendirme portalı test ortamı |
-| **Packet Sniffer & Deauth Detect** | İzleme modunda paket analizi ve deauth çerçeve tespiti |
-| **Wi-Fi CSI Motion Radar** | CSI (Channel State Information) tabanlı hareket algılama |
-| **IP Tracer** | IP adresi coğrafi konum ve yönlendirme izleme |
-| **Meshtastic LoRa Mesh** | LoRa tabanlı mesh ağ cihazlarıyla USB veya BLE üzerinden iki yönlü iletişim |
-| **Digital Forensics** | Salt okunur disk görüntüleme, dosya kurtarma, hash doğrulama ve raporlama |
-| **Sub-GHz SDR Spectrum** | RTL-SDR ile frekans tarama ve spektrum analizi |
-| **GPS & Wardriving Map** | GPS verisiyle ağ konumlandırma ve harita üzerinde görselleştirme |
-| **NFC & RFID Cloner** | NFC kart okuma ve analiz |
-| **Realtime Audio FFT** | Mikrofon seçimi, FFT spektrum görüntüleme ve ses kaydı |
-| **Flipper Bridge** | Flipper Zero ile seri port üzerinden iki yönlü iletişim |
-
-### 🔧 Kurulum
-
-#### Gereksinimler
-
-- **İşletim Sistemi:** Linux (Debian / Ubuntu / Kali / Arch tabanlı)
-- **Python:** 3.9 veya üzeri
-- **Sistem Bağımlılıkları:**
-
-```bash
-sudo apt update
-sudo apt install -y \
-  bluetooth bluez bluez-tools \
-  aircrack-ng iw wireless-tools \
-  net-tools nmap arp-scan \
-  rtl-sdr sox ffmpeg \
-  xdotool python3-dbus \
-  libpcap-dev libbluetooth-dev
-```
-
-- **Python Bağımlılıkları:**
-
-```bash
-cd pc-dashboard
-pip3 install -r requirements.txt
-```
-
-`requirements.txt` içeriği:
-```
-bleak
-scapy
-psutil
-dbus-python
-PyBluez
-numpy
-scipy
-sounddevice
-meshtastic
-pyserial
-pypubsub
-```
-
-#### Başlatma
-
-```bash
-cd pc-dashboard
-sudo python3 server.py
-```
-
-Tarayıcıdan `http://localhost:8080` adresine gidin.
-
-> **Not:** Bluetooth ve Wi-Fi izleme modüllerinin çalışması için `sudo` yetkisi gerekmektedir.
-
-### 📡 BLE Workstation Kullanımı
-
-1. **BLE Sniffer & Spam** sekmesini açın
-2. Adaptör seçin (`hci0` / `hci1`)
-3. **📡 Broadcast Name** → cihaz adını (örn. `SCR Keyboard`) ayarlayın ve yayınlayın
-4. **⌨️ Start HID Server** → PSM `0x11`/`0x13` üzerinde bağlantı bekleyin
-5. Hedef cihazı `SCR Keyboard` olarak bağlayın
-6. **🔍 Device Scan** → cihazı listede bulun → **⚡ BadBLE** → Ducky Script Studio
-7. Hazır şablon seçin ya da `.txt` dosyası yükleyin → **▶️ RUN PAYLOAD**
-
-### 🔒 Sorumluluk Reddi
-
-SCR Terminal yalnızca **eğitim, araştırma ve kendi sistemlerinizi test etme** amacıyla geliştirilmiştir. Üçüncü şahıslara ait sistemlerde kullanımı yerel mevzuata göre yasal sorumluluk doğurabilir. Kullanıcı tüm sorumluluğu kabul eder.
 
 ---
 
@@ -185,6 +92,84 @@ SCR Terminal is developed solely for **educational purposes, research, and testi
 
 ---
 
+## 🇹🇷 Türkçe
+
+### 📖 Nedir?
+
+SCR Terminal, Linux sistemlerde ağ analizi, Bluetooth araştırması, SDR spektrum izleme, dijital adli analiz ve donanım yönetimini tek bir cyberpunk görünümlü web arayüzünde toplayan gelişmiş bir araç setidir. Tüm işlemler yerel makinenizde gerçekleşir; hiçbir dış sunucuya bağlantı kurulmaz.
+
+### 🧩 Modüller
+
+| Modül | Açıklama |
+|---|---|
+| **Wi-Fi Recon** | Kablosuz ağları tarar, kanal bilgisi ve sinyal gücü gösterir, WPA el sıkışma yakalama desteği |
+| **BLE Sniffer & BadBLE Workstation** | Bluetooth LE cihazlarını tarar, yakındaki cihazlara bağlanır, HID klavye emülasyonu ve Ducky Script yürütme motoru |
+| **Network ARP & MITM** | LAN taraması, ARP tablosu analizi ve trafik yönlendirme testi |
+| **Evil Twin & Captive Portal** | Sahte erişim noktası ve yönlendirme portalı test ortamı |
+| **Packet Sniffer & Deauth Detect** | İzleme modunda paket analizi ve deauth çerçeve tespiti |
+| **Wi-Fi CSI Motion Radar** | CSI (Channel State Information) tabanlı hareket algılama |
+| **IP Tracer** | IP adresi coğrafi konum ve yönlendirme izleme |
+| **Meshtastic LoRa Mesh** | LoRa tabanlı mesh ağ cihazlarıyla USB veya BLE üzerinden iki yönlü iletişim |
+| **Digital Forensics** | Salt okunur disk görüntüleme, dosya kurtarma, hash doğrulama ve raporlama |
+| **Sub-GHz SDR Spectrum** | RTL-SDR ile frekans tarama ve spektrum analizi |
+| **GPS & Wardriving Map** | GPS verisiyle ağ konumlandırma ve harita üzerinde görselleştirme |
+| **NFC & RFID Cloner** | NFC kart okuma ve analiz |
+| **Realtime Audio FFT** | Mikrofon seçimi, FFT spektrum görüntüleme ve ses kaydı |
+| **Flipper Bridge** | Flipper Zero ile seri port üzerinden iki yönlü iletişim |
+
+### 🔧 Kurulum
+
+#### Gereksinimler
+
+- **İşletim Sistemi:** Linux (Debian / Ubuntu / Kali / Arch tabanlı)
+- **Python:** 3.9 veya üzeri
+- **Sistem Bağımlılıkları:**
+
+```bash
+sudo apt update
+sudo apt install -y \
+  bluetooth bluez bluez-tools \
+  aircrack-ng iw wireless-tools \
+  net-tools nmap arp-scan \
+  rtl-sdr sox ffmpeg \
+  xdotool python3-dbus \
+  libpcap-dev libbluetooth-dev
+```
+
+- **Python Bağımlılıkları:**
+
+```bash
+cd pc-dashboard
+pip3 install -r requirements.txt
+```
+
+#### Başlatma
+
+```bash
+cd pc-dashboard
+sudo python3 server.py
+```
+
+Tarayıcıdan `http://localhost:8080` adresine gidin.
+
+> **Not:** Bluetooth ve Wi-Fi izleme modüllerinin çalışması için `sudo` yetkisi gerekmektedir.
+
+### 📡 BLE Workstation Kullanımı
+
+1. **BLE Sniffer & Spam** sekmesini açın
+2. Adaptör seçin (`hci0` / `hci1`)
+3. **📡 Broadcast Name** → cihaz adını (örn. `SCR Keyboard`) ayarlayın ve yayınlayın
+4. **⌨️ Start HID Server** → PSM `0x11`/`0x13` üzerinde bağlantı bekleyin
+5. Hedef cihazı `SCR Keyboard` olarak bağlayın
+6. **🔍 Device Scan** → cihazı listede bulun → **⚡ BadBLE** → Ducky Script Studio
+7. Hazır şablon seçin ya da `.txt` dosyası yükleyin → **▶️ RUN PAYLOAD**
+
+### 🔒 Sorumluluk Reddi
+
+SCR Terminal yalnızca **eğitim, araştırma ve kendi sistemlerinizi test etme** amacıyla geliştirilmiştir. Üçüncü şahıslara ait sistemlerde kullanımı yerel mevzuata göre yasal sorumluluk doğurabilir. Kullanıcı tüm sorumluluğu kabul eder.
+
+---
+
 ## 📁 Project Structure
 
 ```
@@ -220,30 +205,12 @@ SCRterminal/
 
 ---
 
-### ⚠️ YASAL UYARI &nbsp;|&nbsp; LEGAL DISCLAIMER
+### ⚠️ LEGAL DISCLAIMER &nbsp;|&nbsp; YASAL UYARI
 
 ---
 
 <table>
 <tr>
-<td width="50%" align="center">
-
-**🇹🇷 Türkçe**
-
-Bu proje **yalnızca eğitim ve araştırma** amacıyla geliştirilmiştir.
-
-Burada yer alan tüm araçlar; ağ protokollerini anlamak,
-kendi sistemlerinizin güvenliğini değerlendirmek ve
-siber güvenlik alanında bilgi edinmek için tasarlanmıştır.
-
-> **İzin alınmamış sistemlere uygulanması**
-> yerel ve uluslararası yasalar kapsamında
-> **yasal sorumluluk doğurur.**
-
-Geliştirici, bu aracın kötüye kullanımından
-doğacak hiçbir sonuçtan **sorumlu tutulamaz.**
-
-</td>
 <td width="50%" align="center">
 
 **🇬🇧 English**
@@ -261,6 +228,24 @@ systems, and build knowledge in cybersecurity.
 
 The developer **assumes no responsibility** for any
 consequences arising from misuse of this software.
+
+</td>
+<td width="50%" align="center">
+
+**🇹🇷 Türkçe**
+
+Bu proje **yalnızca eğitim ve araştırma** amacıyla geliştirilmiştir.
+
+Burada yer alan tüm araçlar; ağ protokollerini anlamak,
+kendi sistemlerinizin güvenliğini değerlendirmek ve
+siber güvenlik alanında bilgi edinmek için tasarlanmıştır.
+
+> **İzin alınmamış sistemlere uygulanması**
+> yerel ve uluslararası yasalar kapsamında
+> **yasal sorumluluk doğurar.**
+
+Geliştirici, bu aracın kötüye kullanımından
+doğacak hiçbir sonuçtan **sorumlu tutulamaz.**
 
 </td>
 </tr>
