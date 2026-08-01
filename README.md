@@ -1,10 +1,6 @@
 # SCR Terminal — Linux Cyberpunk Dashboard
 
 <p align="center">
-  <img src="pc-dashboard/static/scr_logo.png" width="120" alt="SCR Terminal Logo"/>
-</p>
-
-<p align="center">
   <strong>Kapsamlı bir Linux ağ analiz ve donanım yönetim arayüzü</strong><br>
   <em>A comprehensive Linux network analysis and hardware management interface</em>
 </p>
