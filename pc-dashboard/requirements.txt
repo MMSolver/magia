@@ -5,3 +5,7 @@ psutil
 sounddevice
 numpy
 scipy
+meshtastic
+bleak
+pyserial
+pypubsub

@@ -1,15 +1,9 @@
 #!/usr/bin/env python3
-"""
-WDGWatch (SCR Terminal) - Linux PC Hardware Adapter & Web Dashboard Server v2
-Phase 2: Real wifi_engine + ble_engine integrated.
-Run with: sudo python3 server.py
-"""
 
 import os, sys, time, json, glob, subprocess, threading
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from socketserver import ThreadingMixIn
 
-# ─── Engine Imports ────────────────────────────────────────────────────────
 import wifi_engine
 import ble_engine
 import evil_twin_engine
@@ -25,8 +19,8 @@ import csi_engine
 import handshake_engine
 import ip_tracer_engine
 import forensics_engine
+import meshtastic_engine
 
-# ─── Global Bitgotchi State ────────────────────────────────────────────────
 BITGOTCHI = {
     "name":           "SCR-Pet",
     "level":          3,
@@ -49,7 +43,6 @@ TITLES = {
 
 START_TIME = time.time()
 
-# ─── Helper: XP Award ──────────────────────────────────────────────────────
 def award_xp(amount: int, event: str):
     BITGOTCHI["xp"] += amount
     BITGOTCHI["last_event"] = event
@@ -76,13 +69,13 @@ def mood_update():
     else:
         pet["mood"] = "PASSIVE"
 
-    # Dynamic achievements check
     if flipper_bridge.is_connected():
         unlock_achievement("🐬 Flipper Connected")
     if gps_engine.get_state()["total_mapped"] >= 5:
         unlock_achievement("🗺️ Wardrive Master")
+    if meshtastic_engine.ENGINE_STATE.get("connected"):
+        unlock_achievement("📡 Mesh Commander")
 
-# ─── Telemetry ─────────────────────────────────────────────────────────────
 def get_telemetry():
     tel = {
         "cpu_usage":   0.0,
@@ -117,11 +110,9 @@ def get_telemetry():
         pass
     return tel
 
-# ─── Hardware Detection ────────────────────────────────────────────────────
 def get_hardware():
     return hardware_detector.scan_all_hardware()
 
-# ─── HTTP Request Handler ─────────────────────────────────────────────────
 class SCRHandler(SimpleHTTPRequestHandler):
 
     def __init__(self, *args, **kwargs):
@@ -146,7 +137,6 @@ class SCRHandler(SimpleHTTPRequestHandler):
         try:    return json.loads(raw)
         except: return {}
 
-    # ── GET ─────────────────────────────────────────────────────────────────
     def do_GET(self):
         mood_update()
 
@@ -156,26 +146,46 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 "hardware":   get_hardware(),
                 "bitgotchi":  BITGOTCHI,
                 "wifi_state": wifi_engine.get_state(),
-                "ble_state":  ble_engine.get_state()
+                "ble_state":  ble_engine.get_state(),
+                "meshtastic_state": meshtastic_engine.get_state()
             })
 
-        elif self.path == "/api/wifi/scan":
-            result = wifi_engine.start_wifi_scan()
-            award_xp(20, "Wi-Fi scan initiated")
+        elif self.path.startswith("/api/wifi/scan"):
+            from urllib.parse import urlparse, parse_qs
+            qs = parse_qs(urlparse(self.path).query)
+            iface = qs.get("iface", ["wlan0"])[0]
+            result = wifi_engine.start_wifi_scan(iface)
+            award_xp(20, f"Wi-Fi scan initiated on {iface}")
             self._json(result)
+
+        elif self.path == "/api/wifi/interfaces":
+            ifaces = wifi_engine.get_wireless_interfaces()
+            self._json({"interfaces": ifaces})
 
         elif self.path == "/api/wifi/networks":
             nets = wifi_engine.get_networks()
             self._json({"count": len(nets), "networks": nets})
 
-        elif self.path == "/api/ble/scan":
-            result = ble_engine.start_ble_scan()
-            award_xp(15, "BLE scan initiated")
+        elif self.path.startswith("/api/ble/scan"):
+            from urllib.parse import urlparse, parse_qs
+            qs = parse_qs(urlparse(self.path).query)
+            adapter = qs.get("adapter", ["hci0"])[0]
+            result = ble_engine.start_ble_scan(adapter)
+            award_xp(15, f"BLE scan initiated on {adapter}")
             self._json(result)
+
+        elif self.path == "/api/ble/adapters":
+            self._json({"adapters": ble_engine.get_bt_adapters()})
+
+        elif self.path.startswith("/api/ble/conn_status"):
+            from urllib.parse import urlparse, parse_qs
+            qs = parse_qs(urlparse(self.path).query)
+            mac = qs.get("mac", [""])[0]
+            self._json(ble_engine.get_conn_status(mac))
 
         elif self.path == "/api/ble/devices":
             devs = ble_engine.get_devices()
-            self._json({"count": len(devs), "devices": devs})
+            self._json({"count": len(devs), "devices": devs, "scanning": ble_engine.is_scanning()})
 
         elif self.path == "/api/arp/scan":
             self._json(self._arp_scan())
@@ -239,7 +249,6 @@ class SCRHandler(SimpleHTTPRequestHandler):
             self.wfile.write(csv_data)
             return
 
-        # ── Forensics GET ──────────────────────────────────────────────────
         elif self.path == "/api/forensics/devices":
             self._json(forensics_engine.scan_devices())
 
@@ -337,7 +346,6 @@ class SCRHandler(SimpleHTTPRequestHandler):
             self._json({"templates": evil_twin_engine.list_portal_templates()})
 
         elif self.path == "/api/portal/preview":
-            # Serve a portal file as HTML for in-browser preview
             from urllib.parse import urlparse, parse_qs
             qs = parse_qs(urlparse(self.path).query)
             fname = qs.get("file", [""])[0]
@@ -403,10 +411,30 @@ class SCRHandler(SimpleHTTPRequestHandler):
             else:
                 self._json({"status": "error", "msg": "No capture file"}, 404)
 
+        elif self.path == "/api/meshtastic/status":
+            self._json(meshtastic_engine.get_state())
+
+        elif self.path == "/api/meshtastic/ports":
+            self._json({
+                "usb_ports": meshtastic_engine.get_available_ports(),
+                "ble_scan": meshtastic_engine.scan_ble_devices()
+            })
+
+        elif self.path == "/api/meshtastic/nodes":
+            self._json({"count": len(meshtastic_engine.get_nodes()), "nodes": meshtastic_engine.get_nodes()})
+
+        elif self.path == "/api/meshtastic/messages":
+            self._json({"count": len(meshtastic_engine.get_messages()), "messages": meshtastic_engine.get_messages()})
+
+        elif self.path == "/api/meshtastic/settings":
+            self._json(meshtastic_engine.get_settings())
+
+        elif self.path == "/api/hardware/scan":
+            self._json(get_hardware())
+
         else:
             super().do_GET()
 
-    # ── POST ────────────────────────────────────────────────────────────────
     def do_POST(self):
         data = self._read_body()
 
@@ -422,7 +450,6 @@ class SCRHandler(SimpleHTTPRequestHandler):
         elif self.path == "/api/recon/deauth/stop":
             self._json(wifi_engine.stop_deauth())
 
-        # ── Handshake Capture ──────────────────────────────────────────────
         elif self.path == "/api/handshake/start":
             bssid   = data.get("bssid",   "")
             channel = int(data.get("channel", 6))
@@ -443,7 +470,6 @@ class SCRHandler(SimpleHTTPRequestHandler):
             bssid = data.get("bssid", "")
             self._json(handshake_engine.save_handshake(bssid))
 
-        # ── Brute-Force ────────────────────────────────────────────────────
         elif self.path == "/api/bruteforce/start":
             bssid    = data.get("bssid",    "")
             wordlist = data.get("wordlist", "")
@@ -472,7 +498,6 @@ class SCRHandler(SimpleHTTPRequestHandler):
             ip_tracer_engine.clear_history()
             self._json({"status": "cleared"})
 
-        # ── Forensics POST ────────────────────────────────────────────────
         elif self.path == "/api/forensics/device_info":
             dev = data.get("device", "")
             self._json(forensics_engine.get_device_info(dev) if dev else {"error": "no device"})
@@ -532,13 +557,59 @@ class SCRHandler(SimpleHTTPRequestHandler):
             self._json(wifi_engine.stop_beacon_spam())
 
         elif self.path == "/api/ble/spam":
-            mode   = data.get("mode", "APPLE")
-            result = ble_engine.start_ble_spam(mode)
-            award_xp(40, f"BLE Spam [{mode}] activated")
+            mode    = data.get("mode", "APPLE")
+            adapter = data.get("adapter", "hci0")
+            result  = ble_engine.start_ble_spam(mode, adapter)
+            award_xp(40, f"BLE Spam [{mode}] activated on {adapter}")
             self._json({**result, "xp_gained": 40})
 
         elif self.path == "/api/ble/spam/stop":
             self._json(ble_engine.stop_ble_spam())
+
+        elif self.path == "/api/ble/broadcast_name":
+            name    = data.get("name", "SCR Keyboard")
+            adapter = data.get("adapter", "hci0")
+            res     = ble_engine.start_bad_keyboard(name, adapter)
+            award_xp(45, f"BLE Name Broadcast → [{name}]")
+            self._json({**res, "xp_gained": 45})
+
+        elif self.path == "/api/ble/broadcast_stop":
+            adapter = data.get("adapter", "hci0")
+            self._json(ble_engine.stop_bad_keyboard(adapter))
+
+        elif self.path == "/api/ble/hid_server":
+            res = ble_engine.start_hid_server()
+            self._json(res)
+
+        elif self.path == "/api/ble/connect":
+            mac     = data.get("mac", "")
+            adapter = data.get("adapter", "hci0")
+            if not mac:
+                self._json({"status": "error", "msg": "mac is required"})
+            else:
+                res = ble_engine.start_ble_connect(mac, adapter)
+                award_xp(30, f"BLE Connect → {mac}")
+                self._json(res)
+
+        elif self.path == "/api/ble/pair_pin":
+            mac = data.get("mac", "")
+            pin = data.get("pin", "")
+            self._json(ble_engine.submit_pair_pin(mac, pin))
+
+        elif self.path == "/api/ble/ducky/run":
+            mac      = data.get("mac", "")
+            script   = data.get("script", "")
+            delay_ms = int(data.get("delay", 50))
+            if not mac or not script:
+                self._json({"status": "error", "msg": "mac and script required"})
+            else:
+                res = ble_engine.run_ducky_script(mac, script, delay_ms)
+                award_xp(75, f"BadBLE Ducky Payload Executed → {mac}")
+                self._json({**res, "xp_gained": 75})
+
+        elif self.path == "/api/ble/ducky/stop":
+            mac = data.get("mac", "")
+            self._json(ble_engine.stop_ducky_script(mac))
 
         elif self.path == "/api/arp/mitm":
             victim  = data.get("victim_ip", "192.168.1.105")
@@ -594,21 +665,17 @@ class SCRHandler(SimpleHTTPRequestHandler):
         elif self.path == "/api/evil_twin/vif_check":
             iface    = data.get("iface",    "wlan0")
             mon_name = data.get("mon_name", "wlan0mon")
-            # Try creating a monitor VIF to test support
             try:
-                # Get driver name
                 drv_path = f"/sys/class/net/{iface}/device/driver"
                 driver = "unknown"
                 if os.path.exists(drv_path):
                     driver = os.path.basename(os.readlink(drv_path))
 
-                # Try: iw dev <iface> interface add <mon> type monitor
                 r1 = subprocess.run(
                     ["sudo", "iw", "dev", iface, "interface", "add", mon_name, "type", "monitor"],
                     capture_output=True, text=True, timeout=5
                 )
                 if r1.returncode == 0:
-                    # Success — clean up the VIF
                     subprocess.run(["sudo", "iw", "dev", mon_name, "del"],
                                    capture_output=True, timeout=3)
                     self._json({"supported": True, "driver": driver, "iface": iface, "mon": mon_name})
@@ -620,7 +687,6 @@ class SCRHandler(SimpleHTTPRequestHandler):
             except Exception as e:
                 self._json({"supported": False, "reason": str(e)})
 
-        # ── Portal Template Management ────────────────────────────────────
         elif self.path == "/api/portal/select":
             fname  = data.get("file", "")
             self._json(evil_twin_engine.set_active_portal(fname))
@@ -638,7 +704,6 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 self._json({"status": "error", "msg": "No content provided"}, 400)
 
         elif self.path == "/api/portal/upload":
-            # Multipart-free raw upload: POST JSON {"file": name, "content": base64_or_utf8}
             fname   = data.get("file", "uploaded_portal.html")
             content = data.get("content", "")
             if content:
@@ -683,7 +748,6 @@ class SCRHandler(SimpleHTTPRequestHandler):
         elif self.path == "/api/sdr/rtl433/stop":
             self._json(sdr_engine.stop_rtl433())
 
-        # ── Flipper Zero USB Bridge ──────────────────────────────────────
         elif self.path == "/api/flipper/connect":
             port = data.get("port", None)
             result = flipper_bridge.connect(port)
@@ -717,7 +781,6 @@ class SCRHandler(SimpleHTTPRequestHandler):
             else:
                 self._json({"status": "error", "msg": "No command"})
 
-        # ── GPS & Wardriving ──────────────────────────────────────────────
         elif self.path == "/api/gps/start":
             port   = data.get("port", "")
             result = gps_engine.start_gps(port)
@@ -727,7 +790,6 @@ class SCRHandler(SimpleHTTPRequestHandler):
         elif self.path == "/api/gps/stop":
             self._json(gps_engine.stop_gps())
 
-        # ── NFC / RFID Bridge ─────────────────────────────────────────────
         elif self.path == "/api/nfc/read":
             card_type = data.get("type", "NFC")
             result = nfc_engine.read_card_flipper(card_type)
@@ -741,7 +803,6 @@ class SCRHandler(SimpleHTTPRequestHandler):
             award_xp(50, f"Emulating {card_type} UID {uid}")
             self._json(result)
 
-        # ── Bitgotchi Actions ─────────────────────────────────────────────
         elif self.path == "/api/pet/feed":
             award_xp(25, "Fed SCR-Pet! ⚡ +25 XP")
             self._json({"status": "fed", "pet": BITGOTCHI})
@@ -782,14 +843,49 @@ class SCRHandler(SimpleHTTPRequestHandler):
             res = csi_engine.stop_csi_radar()
             self._json(res)
 
+        elif self.path == "/api/meshtastic/connect":
+            mode   = data.get("mode", "USB")
+            target = data.get("target", "")
+            res    = meshtastic_engine.connect(mode=mode, target=target)
+            if res.get("status") == "connected":
+                award_xp(50, f"Meshtastic LoRa Link Established [{mode}]")
+                unlock_achievement("📡 Mesh Commander")
+            self._json(res)
+
+        elif self.path == "/api/meshtastic/disconnect":
+            res = meshtastic_engine.disconnect()
+            self._json(res)
+
+        elif self.path == "/api/meshtastic/send":
+            text    = data.get("text", "")
+            channel = data.get("channel", 0)
+            dest_id = data.get("dest_id", None)
+            res     = meshtastic_engine.send_message(text, channel_index=channel, dest_id=dest_id)
+            if res.get("status") == "ok":
+                award_xp(25, f"LoRa Mesh Message Transmitted: {text[:20]}")
+            self._json(res)
+
+        elif self.path == "/api/meshtastic/settings/save":
+            res = meshtastic_engine.update_settings(data)
+            if res.get("status") == "ok":
+                award_xp(30, "Meshtastic Node Config Updated")
+            self._json(res)
+
+        elif self.path == "/api/meshtastic/reboot":
+            res = meshtastic_engine.reboot_device()
+            self._json(res)
+
+        elif self.path == "/api/meshtastic/simulate_rx":
+            res = meshtastic_engine.simulate_rx_message(data.get("text"), data.get("sender"))
+            award_xp(20, "Mesh Packet Received & Decoded")
+            self._json(res)
+
         else:
             self._json({"status": "error", "msg": "Unknown endpoint"}, 404)
 
-    # ── ARP Scan ─────────────────────────────────────────────────────────────
     def _arp_scan(self):
         return arp_engine.scan_network_all_interfaces()
 
-# ─── Threaded Server ──────────────────────────────────────────────────────
 class ThreadedHTTP(ThreadingMixIn, HTTPServer):
     daemon_threads = True
 

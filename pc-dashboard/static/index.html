@@ -50,12 +50,13 @@
                 <button class="nav-btn" id="nav-sniff" onclick="switchTab('tab-sniffer', this)">🔎 Packet Sniffer & Deauth Detect</button>
                 <button class="nav-btn" id="nav-csi" onclick="switchTab('tab-csi', this)">🛰️ Wi-Fi CSI Motion Radar</button>
                 <button class="nav-btn" id="nav-iptracer" onclick="switchTab('tab-iptracer', this)">🌐 IP Tracer</button>
+                <button class="nav-btn" id="nav-meshtastic" onclick="switchTab('tab-meshtastic', this)">📡 Meshtastic LoRa Mesh</button>
+                <button class="nav-btn" id="nav-forensics" onclick="switchTab('tab-forensics', this)">🔬 Digital Forensics</button>
                 <button class="nav-btn" id="nav-sdr" onclick="switchTab('tab-sdr', this)">📻 Sub-GHz SDR Spectrum</button>
                 <button class="nav-btn" id="nav-gps" onclick="switchTab('tab-gps', this)">🗺️ GPS & Wardriving Map</button>
                 <button class="nav-btn" id="nav-nfc" onclick="switchTab('tab-nfc', this)">💳 NFC & RFID Cloner</button>
                 <button class="nav-btn" id="nav-audio" onclick="switchTab('tab-audio', this)">🎙️ Realtime Audio FFT</button>
                 <button class="nav-btn" id="nav-hw" onclick="switchTab('tab-hardware', this)">⚙️ Linux Hardware Info</button>
-                <button class="nav-btn" id="nav-forensics" onclick="switchTab('tab-forensics', this)">🔬 Digital Forensics</button>
                 <button class="nav-btn" id="nav-flasher" onclick="switchTab('tab-flasher', this)" style="border-color:var(--border-cyan);color:var(--border-cyan);font-weight:bold;margin-top:6px">⚡ Web Flasher & Matrix</button>
             </nav>
         </aside>
@@ -306,6 +307,256 @@ Select a device on the left and start imaging or recovery.</span>
                 </div>
             </section>
 
+            <!-- ══════════ LINUX HARDWARE INFO ══════════ -->
+            <section id="tab-hardware" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>⚙️ LINUX HARDWARE INFO &amp; RF ENUMERATION</span>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn-cyber" onclick="fetchHardwareInfo()" style="border-color:var(--border-cyan);color:var(--border-cyan)">🔍 Rescan Hardware</button>
+                    </div>
+                </div>
+
+                <!-- Top Telemetry & System Cards -->
+                <div style="display:grid;grid-template-columns: repeat(4, 1fr);gap:10px;margin-bottom:12px">
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.25);border-radius:6px;padding:10px">
+                        <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">SYSTEM OS &amp; KERNEL</div>
+                        <div id="hw-sys-os" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--border-cyan);font-weight:bold">Linux --</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.25);border-radius:6px;padding:10px">
+                        <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">HOSTNAME / ARCH</div>
+                        <div id="hw-sys-host" style="font-family:var(--font-mono);font-size:0.85rem;color:#fff">-- / x86_64</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,255,102,0.25);border-radius:6px;padding:10px">
+                        <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">RF TOOLS ONLINE</div>
+                        <div id="hw-rf-online-count" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--border-green);font-weight:bold">0 Active</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(255,170,0,0.25);border-radius:6px;padding:10px">
+                        <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">SERIAL / USB PORTS</div>
+                        <div id="hw-serial-count" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--neon-orange);font-weight:bold">0 Ports</div>
+                    </div>
+                </div>
+
+                <!-- Detected RF & Pentest Hardware Grid -->
+                <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:12px;margin-bottom:12px">
+                    <div style="font-family:var(--font-mono);font-size:0.82rem;color:var(--border-cyan);font-weight:bold;margin-bottom:8px">
+                        📡 KNOWN RF &amp; HARDWARE TOOLS DETECTED
+                    </div>
+                    <div id="hw-rf-grid" style="display:grid;grid-template-columns: repeat(2, 1fr);gap:10px">
+                        <div style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.75rem">Scanning USB devices...</div>
+                    </div>
+                </div>
+
+                <!-- Wi-Fi & Bluetooth & Serial Cards -->
+                <div style="display:grid;grid-template-columns: 1fr 1fr;gap:12px;margin-bottom:12px">
+                    <!-- Wi-Fi & Bluetooth Interfaces -->
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
+                        <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold;margin-bottom:6px">
+                            📶 WI-FI &amp; BLUETOOTH ADAPTERS
+                        </div>
+                        <div id="hw-ifaces-list" style="font-family:var(--font-mono);font-size:0.75rem">
+                            <div style="color:var(--text-muted)">Loading interfaces...</div>
+                        </div>
+                    </div>
+
+                    <!-- Serial & USB Devices -->
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
+                        <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--neon-orange);font-weight:bold;margin-bottom:6px">
+                            🔌 SERIAL &amp; USB BUS ENUMERATION (lsusb)
+                        </div>
+                        <div id="hw-usb-list" style="font-family:var(--font-mono);font-size:0.72rem;max-height:180px;overflow-y:auto;background:#020810;padding:6px;border-radius:4px;border:1px solid rgba(0,243,255,0.15)">
+                            <div style="color:var(--text-muted)">Loading USB bus devices...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════ NEOFETCH SYSTEM TERMINAL ══════════ -->
+                <div style="background:rgba(0,0,0,0.55);border:1px solid rgba(0,255,102,0.3);border-radius:6px;padding:12px;margin-top:12px;box-shadow:0 0 15px rgba(0,255,102,0.08)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid rgba(0,255,102,0.2);padding-bottom:6px">
+                        <div style="display:flex;align-items:center;gap:8px">
+                            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff5f56"></span>
+                            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ffbd2e"></span>
+                            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#27c93f"></span>
+                            <span style="font-family:var(--font-mono);font-size:0.82rem;color:var(--border-green);font-weight:bold;margin-left:6px">
+                                💻 SYSTEM TELEMETRY // NEOFETCH CLI
+                            </span>
+                        </div>
+                        <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted)">
+                            bash terminal output
+                        </span>
+                    </div>
+                    <pre id="hw-neofetch-output" style="font-family:'Courier New', Consolas, var(--font-mono);font-size:0.75rem;line-height:1.45;color:var(--border-cyan);background:#020710;padding:12px;border-radius:4px;border:1px solid rgba(0,243,255,0.2);overflow-x:auto;white-space:pre;margin:0;max-height:280px">Loading system neofetch...</pre>
+                </div>
+            </section>
+
+            <!-- ══════════ MESHTASTIC LORA MESH ══════════ -->
+            <section id="tab-meshtastic" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>📡 MESHTASTIC LORA MESH // DUAL USB &amp; BLE CONTROL</span>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn-cyber" onclick="meshRefreshPorts()" style="border-color:var(--border-cyan);color:var(--border-cyan)">🔄 Scan Ports &amp; BLE</button>
+                        <button class="btn-cyber" id="btn-mesh-connect" onclick="meshToggleConnect()" style="border-color:var(--border-green);color:var(--border-green)">🔌 Connect</button>
+                        <button class="btn-cyber" onclick="meshToggleSettingsModal()" style="border-color:var(--neon-orange);color:var(--neon-orange)">⚙️ Node Config</button>
+                    </div>
+                </div>
+
+                <!-- Connection Control & Hardware Telemetry Bar -->
+                <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.25);border-radius:6px;padding:10px;margin-bottom:12px">
+                    <div style="display:grid;grid-template-columns: 1fr 1.2fr 1fr;gap:12px;align-items:center">
+                        <div>
+                            <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">Connection Mode</label>
+                            <select id="mesh-conn-mode" onchange="meshOnModeChange()" style="width:100%;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:6px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem;margin-top:4px">
+                                <option value="USB">🔌 USB Serial Port (/dev/ttyACM*)</option>
+                                <option value="BLE">📶 Bluetooth BLE Wireless</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">Target Device Port / BLE Address</label>
+                            <select id="mesh-target-select" style="width:100%;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:var(--border-cyan);padding:6px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem;margin-top:4px">
+                                <option value="">— Select Target Device —</option>
+                            </select>
+                        </div>
+                        <div style="font-family:var(--font-mono);font-size:0.78rem;background:rgba(0,10,20,0.6);border:1px solid rgba(0,243,255,0.2);padding:8px;border-radius:4px">
+                            <div>Status: <span id="mesh-status-badge" style="color:var(--border-red);font-weight:bold">DISCONNECTED</span></div>
+                            <div>Local Callsign: <span id="mesh-local-callsign" style="color:var(--border-cyan)">--</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Config Modal/Drawer (hidden by default) -->
+                <div id="mesh-settings-modal" style="display:none;background:rgba(0,15,25,0.95);border:1px solid var(--neon-orange);border-radius:6px;padding:12px;margin-bottom:12px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                        <span style="font-family:var(--font-mono);font-size:0.85rem;color:var(--neon-orange);font-weight:bold">⚙️ MESHTASTIC NODE CONFIGURATION</span>
+                        <button class="btn-cyber" style="font-size:0.7rem;padding:2px 8px" onclick="meshToggleSettingsModal()">✕ Close</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns: 1fr 1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+                        <div>
+                            <label style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">Long Name (Callsign)</label>
+                            <input id="mesh-cfg-long" type="text" placeholder="e.g. SCR Cyber Node" style="width:100%;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:6px;border-radius:4px;font-family:var(--font-mono);font-size:0.78rem;margin-top:3px">
+                        </div>
+                        <div>
+                            <label style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">Short Name (4 Char)</label>
+                            <input id="mesh-cfg-short" type="text" maxlength="4" placeholder="SCR" style="width:100%;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:6px;border-radius:4px;font-family:var(--font-mono);font-size:0.78rem;margin-top:3px">
+                        </div>
+                        <div>
+                            <label style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">LoRa Region</label>
+                            <select id="mesh-cfg-region" style="width:100%;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:6px;border-radius:4px;font-family:var(--font-mono);font-size:0.78rem;margin-top:3px">
+                                <option value="EU_868">EU_868 (Europe 868 MHz)</option>
+                                <option value="US">US (United States 915 MHz)</option>
+                                <option value="ANZ">ANZ (Australia / NZ)</option>
+                                <option value="CN">CN (China 470 MHz)</option>
+                                <option value="JP">JP (Japan 920 MHz)</option>
+                                <option value="KR">KR (Korea 920 MHz)</option>
+                                <option value="UNSET">UNSET</option>
+                            </select>
+                        </div>
+                        <div style="display:flex;align-items:flex-end;gap:6px">
+                            <button class="btn-cyber" onclick="meshSaveSettings()" style="border-color:var(--border-green);color:var(--border-green);flex:1;padding:6px">💾 Save Config</button>
+                            <button class="btn-cyber" onclick="meshReboot()" style="border-color:var(--border-red);color:var(--border-red);padding:6px">🔄 Reboot</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Mesh View: Left (Discovered Mesh Nodes) & Right (Mesh Chat Terminal) -->
+                <div style="display:grid;grid-template-columns: 1fr 1.3fr;gap:12px;margin-bottom:12px">
+                    
+                    <!-- Left: Mesh Nodes List -->
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                            <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold">
+                                📡 DISCOVERED LORA MESH NODES (<span id="mesh-node-count">0</span>)
+                            </span>
+                            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">Live Mesh Topology</span>
+                        </div>
+                        <div style="max-height:360px;overflow-y:auto">
+                            <table class="cyber-table" style="font-size:0.73rem">
+                                <thead>
+                                    <tr>
+                                        <th>Node ID / Name</th>
+                                        <th>Hardware</th>
+                                        <th>SNR / RSSI</th>
+                                        <th>Hops</th>
+                                        <th>Bat / GPS</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mesh-nodes-body">
+                                    <tr><td colspan="6" style="text-align:center;color:var(--text-muted)">No connected device or nodes discovered yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right: Mesh Chat Terminal -->
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px;display:flex;flex-direction:column;justify-content:space-between">
+                        <div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                                <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-green);font-weight:bold">
+                                    💬 LORA MESH TERMINAL CHAT
+                                </span>
+                                <div style="display:flex;gap:6px;align-items:center">
+                                    <label style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">Channel:</label>
+                                    <select id="mesh-channel-select" style="background:#030a12;border:1px solid rgba(0,243,255,0.3);color:var(--border-cyan);padding:2px 6px;border-radius:3px;font-family:var(--font-mono);font-size:0.72rem">
+                                        <option value="0">Channel 0 (Primary)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Chat Terminal Box -->
+                            <div id="mesh-chat-box" style="font-family:var(--font-mono);font-size:0.72rem;line-height:1.6;height:270px;overflow-y:auto;background:#020810;border:1px solid rgba(0,243,255,0.2);border-left:3px solid var(--border-green);border-radius:4px;padding:8px;white-space:pre-wrap;box-shadow:inset 0 0 10px rgba(0,0,0,0.8);margin-bottom:8px">
+<span style="color:var(--text-muted)">[SYSTEM] Mesh chat terminal ready. Connect to a Meshtastic device to transmit or receive mesh packets.</span>
+                            </div>
+                        </div>
+
+                        <!-- Message Send Row -->
+                        <div style="display:flex;gap:8px">
+                            <input id="mesh-msg-input" type="text" placeholder="Type mesh packet message... (Press Enter to transmit)" onkeydown="if(event.key==='Enter') meshSendMessage()" style="flex:1;background:rgba(0,0,0,0.6);border:1px solid rgba(0,243,255,0.4);color:#fff;padding:8px 10px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem">
+                            <button class="btn-cyber" onclick="meshSendMessage()" style="border-color:var(--border-green);color:var(--border-green);padding:8px 16px">📡 Send</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════ LORA MESH TOPOLOGY & GEOSPATIAL MAP CARD ══════════ -->
+                <div style="background:rgba(0,0,0,0.45);border:1px solid rgba(0,243,255,0.3);border-radius:6px;padding:12px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <span style="font-family:var(--font-mono);font-size:0.85rem;color:var(--border-cyan);font-weight:bold">
+                                🗺️ LORA MESH GEOSPATIAL MAP &amp; TOPOLOGY VISUALIZER
+                            </span>
+                            <span style="font-family:var(--font-mono);font-size:0.7rem;padding:2px 8px;border-radius:3px;background:rgba(0,243,255,0.1);color:var(--border-green)" id="mesh-map-status">
+                                🟢 ACTIVE • <span id="mesh-map-node-count">0</span> Nodes Visualized
+                            </span>
+                        </div>
+                        <div style="display:flex;gap:6px">
+                            <button class="btn-cyber" id="btn-mesh-view-map" onclick="meshSwitchMapView('map')" style="font-size:0.72rem;padding:3px 10px;border-color:var(--border-cyan);color:var(--border-cyan)">
+                                🌐 Geospatial Map
+                            </button>
+                            <button class="btn-cyber" id="btn-mesh-view-graph" onclick="meshSwitchMapView('graph')" style="font-size:0.72rem;padding:3px 10px;border-color:var(--text-muted);color:var(--text-muted)">
+                                🕸️ Topology Graph
+                            </button>
+                            <button class="btn-cyber" onclick="meshSimulateRxMessage()" style="font-size:0.72rem;padding:3px 10px;border-color:var(--neon-orange);color:var(--neon-orange)">
+                                🧪 Test Rx Msg
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Container for Map & Topology Canvas -->
+                    <div style="position:relative;width:100%;height:380px;background:#02060a;border:1px solid rgba(0,243,255,0.2);border-radius:4px;overflow:hidden">
+                        <!-- 1. Leaflet Geospatial Map -->
+                        <div id="mesh-leaflet-map" style="width:100%;height:100%;z-index:1"></div>
+
+                        <!-- 2. Topology Canvas (hidden by default) -->
+                        <canvas id="mesh-topology-canvas" style="display:none;position:absolute;top:0;left:0;width:100%;height:100%;background:#020710;z-index:2"></canvas>
+                        
+                        <!-- Map Overlay Legend -->
+                        <div style="position:absolute;bottom:10px;right:10px;z-index:999;background:rgba(2,8,16,0.85);border:1px solid var(--border-cyan);padding:6px 12px;border-radius:4px;font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">
+                            <span style="color:var(--border-green)">● Local Node</span> | 
+                            <span style="color:var(--border-cyan)">● Mesh Node</span> | 
+                            <span style="color:var(--neon-orange)">--- RF Link</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- Web Flasher & Feature Matrix View (Embedded Web Flasher Concept) -->
             <section id="tab-flasher" class="tab-content" style="display:none">
 
@@ -396,7 +647,12 @@ Select a device on the left and start imaging or recovery.</span>
             <section id="tab-recon" class="tab-content">
                 <div class="panel-title">
                     <span>📡 Wi-Fi Network Analysis & Recon</span>
-                    <div style="display:flex;gap:8px;">
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold;">📡 Interface:</label>
+                        <select id="wifi-iface-select" style="background:#050b14;border:1px solid var(--border-cyan);color:#00f3ff;font-family:var(--font-mono);font-size:0.8rem;padding:4px 8px;border-radius:4px;outline:none;">
+                            <option value="wlan0" selected>wlan0 (Default)</option>
+                            <option value="wlan1">wlan1</option>
+                        </select>
                         <button class="btn-cyber" onclick="triggerWifiScan()">🔍 Scan</button>
                         <button class="btn-cyber" id="btn-beacon" onclick="toggleBeaconSpam()" style="border-color:var(--neon-orange);color:var(--neon-orange)">📡 Beacon Spam</button>
                     </div>
@@ -439,13 +695,30 @@ Select a device on the left and start imaging or recovery.</span>
             <!-- BLE Sniffer View -->
             <section id="tab-ble" class="tab-content" style="display: none;">
                 <div class="panel-title">
-                    <span>📶 BLE Sniffer & Spamming</span>
-                    <button class="btn-cyber" onclick="triggerBleScan()">Device Scan</button>
+                    <span>📶 BLE Sniffer, BadBLE & Spamming Workstation</span>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold;">📡 Adapter:</label>
+                        <select id="ble-adapter-select" style="background:#050b14;border:1px solid var(--border-cyan);color:#00f3ff;font-family:var(--font-mono);font-size:0.8rem;padding:4px 8px;border-radius:4px;outline:none;">
+                            <option value="hci0" selected>hci0 (Default)</option>
+                            <option value="hci1">hci1</option>
+                        </select>
+                        <button class="btn-cyber" id="btn-ble-scan" onclick="triggerBleScan()">🔍 Device Scan</button>
+                    </div>
                 </div>
-                <div style="margin-bottom: 15px;">
+                <div style="margin-bottom: 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(0,243,255,0.05);padding:8px;border-radius:4px;border:1px solid rgba(0,243,255,0.2)">
+                    <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold;">🏷️ Broadcast BLE Name:</span>
+                    <input type="text" id="ble-broadcast-name" value="SCR Keyboard" style="background:#050b14;border:1px solid var(--border-cyan);color:#00f3ff;font-family:var(--font-mono);font-size:0.8rem;padding:4px 8px;border-radius:4px;width:160px" placeholder="e.g. SCR Keyboard">
+                    <button class="btn-cyber" id="btn-ble-broadcast" style="border-color:var(--border-green);color:var(--border-green);font-weight:bold" onclick="toggleBleNameBroadcast()">📡 Broadcast Name (Discoverable)</button>
+                    <div style="width:1px;height:20px;background:rgba(0,243,255,0.3)"></div>
+                    <button class="btn-cyber" id="btn-hid-server" style="border-color:#a855f7;color:#a855f7;font-weight:bold" onclick="startHidServer()" title="Start HID L2CAP Server — Phone connects TO US on PSM 0x11/0x13 after pairing">⌨️ Start HID Server</button>
+                    <span id="hid-server-status" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">HID: IDLE</span>
+                </div>
+                <div style="margin-bottom: 15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--neon-orange);font-weight:bold;">⚡ Spam Mode:</span>
                     <button class="btn-cyber" onclick="triggerBleSpam('APPLE')">Apple Pair Spam</button>
                     <button class="btn-cyber" onclick="triggerBleSpam('ANDROID')">Android FastPair Spam</button>
                     <button class="btn-cyber" onclick="triggerBleSpam('FLIPPER')">Flipper BLE Jam</button>
+                    <button class="btn-cyber" onclick="triggerBleSpam('SAMSUNG')">Samsung Buds Spam</button>
                 </div>
                 <table class="cyber-table">
                     <thead>
@@ -454,10 +727,11 @@ Select a device on the left and start imaging or recovery.</span>
                             <th>Device Name / Type</th>
                             <th>RSSI</th>
                             <th>Special Detection</th>
+                            <th>Actions & BadBLE</th>
                         </tr>
                     </thead>
                     <tbody id="ble-list">
-                        <tr><td colspan="4" style="text-align: center;">Waiting for BLE scan...</td></tr>
+                        <tr><td colspan="5" style="text-align: center;">Waiting for BLE scan...</td></tr>
                     </tbody>
                 </table>
             </section>
@@ -1039,15 +1313,111 @@ Select a device on the left and start imaging or recovery.</span>
         function switchTab(tabId, btn) {
             document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
             document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-            document.getElementById(tabId).style.display = 'block';
-            if (btn) btn.classList.add('active');
+            const target = document.getElementById(tabId);
+            if (target) target.style.display = 'block';
+            
+            const activeBtn = btn || (event && event.currentTarget);
+            if (activeBtn && activeBtn.classList) activeBtn.classList.add('active');
             playBeep(440, 0.05, 'sine', 0.08);
+
+            if (tabId === 'tab-hardware') {
+                fetchHardwareInfo();
+            }
         }
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-            document.getElementById(tabId).style.display = 'block';
-            event.currentTarget.classList.add('active');
+
+        async function fetchHardwareInfo() {
+            try {
+                const res = await fetch('/api/hardware/scan');
+                const data = await res.json();
+                
+                // System Info
+                if (data.system_info) {
+                    const sys = data.system_info;
+                    document.getElementById('hw-sys-os').innerText = sys.os || 'Linux';
+                    document.getElementById('hw-sys-host').innerText = `${sys.hostname || 'Host'} / ${sys.arch || 'x86_64'}`;
+                }
+
+                // Counts
+                document.getElementById('hw-rf-online-count').innerText = `${data.total_rf_online || 0} Online`;
+                document.getElementById('hw-serial-count').innerText = `${(data.serial_ports || []).length} Ports`;
+
+                // RF Devices Grid
+                const grid = document.getElementById('hw-rf-grid');
+                const rfDevs = data.rf_devices || [];
+                if (rfDevs.length === 0) {
+                    grid.innerHTML = `<div style="grid-column:span 2;color:var(--text-muted);font-family:var(--font-mono);font-size:0.78rem;padding:6px">No recognized RF hardware detected on USB bus right now. (Plug in HackRF, Flipper Zero, Meshtastic node, RTL-SDR, etc. and click Rescan).</div>`;
+                } else {
+                    grid.innerHTML = rfDevs.map(d => `
+                        <div style="background:rgba(0,10,20,0.6);border:1px solid rgba(0,255,102,0.3);border-radius:6px;padding:10px">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                                <span style="font-family:var(--font-mono);font-size:0.88rem;color:var(--border-green);font-weight:bold">${d.icon || '📻'} ${d.name}</span>
+                                <span style="font-family:var(--font-mono);font-size:0.7rem;padding:2px 6px;border-radius:3px;background:rgba(0,255,102,0.1);color:var(--border-green)">● ${d.status}</span>
+                            </div>
+                            <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--border-cyan);margin-bottom:2px">Category: ${d.category}</div>
+                            <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--neon-orange);margin-bottom:2px">Frequency: ${d.freq_range}</div>
+                            <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted)">${d.raw_info}</div>
+                        </div>
+                    `).join('');
+                }
+
+                // Wi-Fi & BLE Interfaces
+                const ifacesBox = document.getElementById('hw-ifaces-list');
+                let ifacesHtml = `<div style="margin-bottom:6px;color:var(--border-cyan);font-weight:bold">📶 Wi-Fi Interfaces:</div>`;
+                const wlan = data.wifi_interfaces || [];
+                if (wlan.length === 0) {
+                    ifacesHtml += `<div style="color:var(--text-muted);margin-bottom:8px">No iw dev interfaces detected.</div>`;
+                } else {
+                    wlan.forEach(w => {
+                        ifacesHtml += `<div style="margin-bottom:4px">● <b style="color:#fff">${w.name}</b> <span style="color:var(--text-muted)">[type: ${w.type}]</span></div>`;
+                    });
+                }
+
+                ifacesHtml += `<div style="margin-top:8px;margin-bottom:6px;color:var(--border-cyan);font-weight:bold">🛜 Bluetooth Adapters:</div>`;
+                const bt = data.bluetooth_adapters || [];
+                if (bt.length === 0) {
+                    ifacesHtml += `<div style="color:var(--text-muted)">No hciconfig adapters found.</div>`;
+                } else {
+                    bt.forEach(b => {
+                        ifacesHtml += `<div style="margin-bottom:4px">● <b style="color:#fff">${b.name}</b> <span style="color:${b.status==='UP'?'var(--border-green)':'var(--border-red)'}">[${b.status}]</span></div>`;
+                    });
+                }
+
+                ifacesHtml += `<div style="margin-top:8px;margin-bottom:6px;color:var(--neon-orange);font-weight:bold">🔌 TTY Serial Devices:</div>`;
+                const ports = data.serial_ports || [];
+                if (ports.length === 0) {
+                    ifacesHtml += `<div style="color:var(--text-muted)">No /dev/ttyACM* or /dev/ttyUSB* ports active.</div>`;
+                } else {
+                    ports.forEach(p => {
+                        ifacesHtml += `<div style="margin-bottom:4px">● <b style="color:var(--border-cyan)">${p}</b></div>`;
+                    });
+                }
+
+                ifacesBox.innerHTML = ifacesHtml;
+
+                // Raw USB List
+                const usbBox = document.getElementById('hw-usb-list');
+                const usbs = data.all_usb_devices || [];
+                if (usbs.length === 0) {
+                    usbBox.innerHTML = `<div style="color:var(--text-muted)">No USB devices listed.</div>`;
+                } else {
+                    usbBox.innerHTML = usbs.map(u => `<div style="margin-bottom:2px;color:var(--text-muted)">${u}</div>`).join('');
+                }
+
+                // Neofetch Output Terminal Window
+                const neoBox = document.getElementById('hw-neofetch-output');
+                if (neoBox) {
+                    if (data.neofetch_html) {
+                        neoBox.innerHTML = data.neofetch_html;
+                    } else if (data.neofetch) {
+                        neoBox.innerText = data.neofetch;
+                    } else {
+                        neoBox.innerText = "No system neofetch telemetry output available.";
+                    }
+                }
+
+            } catch(e) {
+                console.error("Hardware scan fetch error", e);
+            }
         }
 
         function logMessage(msg) {
@@ -1094,11 +1464,7 @@ Select a device on the left and start imaging or recovery.</span>
                         ${hw.rf_devices.map(dev => `
                             <div style="background:rgba(0,243,255,0.05);border:1px solid var(--border-cyan);padding:12px;border-radius:6px;">
                                 <div style="font-size:1.1rem;font-weight:bold;color:var(--neon-orange);display:flex;align-items:center;gap:8px;">
-                                    <span>${dev.icon}</span> <span>${dev.name}</span>
-                                </div>
-                                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Kategori: ${dev.category}</div>
-                                <div style="font-size:0.78rem;color:var(--border-cyan);margin-top:2px;">Frekans: ${dev.freq_range}</div>
-                                <div style="font-size:0.72rem;color:var(--border-green);margin-top:4px;word-break:break-all;">${dev.raw_info}</div>
+                                    <div style="font-size:0.72rem;color:var(--border-green);margin-top:4px;word-break:break-all;">${dev.raw_info}</div>
                                 <div style="font-size:0.72rem;color:var(--neon-orange);margin-top:2px;">${dev.cli_status}</div>
                             </div>
                         `).join('')}
@@ -1119,23 +1485,44 @@ Select a device on the left and start imaging or recovery.</span>
 
         // ── Wi-Fi ─────────────────────────────────────────────────────────
         let beaconActive = false;
+        async function loadWifiInterfaces() {
+            try {
+                const res = await fetch('/api/wifi/interfaces');
+                const data = await res.json();
+                const sel = document.getElementById('wifi-iface-select');
+                if (sel && data.interfaces && data.interfaces.length > 0) {
+                    sel.innerHTML = data.interfaces.map(iface =>
+                        `<option value="${iface}" ${iface === 'wlan0' ? 'selected' : ''}>${iface}${iface === 'wlan0' ? ' (Default)' : ''}</option>`
+                    ).join('');
+                }
+            } catch(e) {
+                console.warn("Could not load Wi-Fi interfaces", e);
+            }
+        }
+        window.addEventListener('DOMContentLoaded', loadWifiInterfaces);
+
         async function triggerWifiScan() {
-            logMessage('Wi-Fi scan initiated...');
+            const ifaceSel = document.getElementById('wifi-iface-select');
+            const selectedIface = ifaceSel ? ifaceSel.value : 'wlan0';
+            logMessage(`Wi-Fi scan initiated on ${selectedIface}...`);
             playBeep(660, 0.07, 'sine', 0.1);
-            await fetch('/api/wifi/scan');
+            await fetch(`/api/wifi/scan?iface=${encodeURIComponent(selectedIface)}`);
             setTimeout(pollWifiNetworks, 1500);
         }
+
         async function pollWifiNetworks() {
             const res = await fetch('/api/wifi/networks');
             const data = await res.json();
             renderWifiTable(data.networks);
             logMessage(`Wi-Fi: ${data.count} networks found.`);
         }
+
         function renderWifiTable(networks) {
             const tb = document.getElementById('wifi-list');
             if (!networks || !networks.length) { tb.innerHTML='<tr><td colspan="6" style="text-align:center">No networks found.</td></tr>'; return; }
             tb.innerHTML = networks.map(n => {
                 const safeB = n.bssid.replace(/:/g, '_');
+
                 return `
                 <tr>
                     <td style="color:var(--neon-orange)">${n.is_camera?'📷 ':''} ${n.ssid}</td>
@@ -1432,32 +1819,382 @@ Select a device on the left and start imaging or recovery.</span>
             }
         }
 
-        // ── BLE ───────────────────────────────────────────────────────────
+        // ── BLE & BadBLE Workstation ───────────────────────────────────────
+        let blePollInterval = null;
+        let bleScanDurationCount = 0;
+        const _bleConnActive = {};      // mac -> bool
+        const _bleConnIntervals = {};   // mac -> intervalId
+
+        async function loadBleAdapters() {
+            try {
+                const res = await fetch('/api/ble/adapters');
+                const data = await res.json();
+                const sel = document.getElementById('ble-adapter-select');
+                if (sel && data.adapters && data.adapters.length > 0) {
+                    sel.innerHTML = data.adapters.map(a =>
+                        `<option value="${a.name}" ${a.name === 'hci0' ? 'selected' : ''}>${a.name} (${a.address})</option>`
+                    ).join('');
+                }
+            } catch(e) { console.warn("Could not load BLE adapters", e); }
+        }
+        window.addEventListener('DOMContentLoaded', loadBleAdapters);
+
         async function triggerBleScan() {
-            logMessage('BLE scan initiated (8s)...');
+            const sel = document.getElementById('ble-adapter-select');
+            const adapter = sel ? sel.value : 'hci0';
+            logMessage(`BLE scan initiated on ${adapter} (8s)...`);
             playBleSound();
-            await fetch('/api/ble/scan');
-            setTimeout(pollBleDevices, 2000);
+
+            const scanBtn = document.getElementById('btn-ble-scan');
+            if (scanBtn) {
+                scanBtn.innerText = '⏳ Scanning (8s)...';
+                scanBtn.disabled = true;
+            }
+
+            await fetch(`/api/ble/scan?adapter=${encodeURIComponent(adapter)}`);
+
+            if (blePollInterval) clearInterval(blePollInterval);
+            bleScanDurationCount = 0;
+
+            blePollInterval = setInterval(async () => {
+                bleScanDurationCount++;
+                const isScanning = await pollBleDevices();
+                
+                if (!isScanning || bleScanDurationCount >= 9) {
+                    clearInterval(blePollInterval);
+                    if (scanBtn) {
+                        scanBtn.innerText = '🔍 Device Scan';
+                        scanBtn.disabled = false;
+                    }
+                    playBeep(880, 0.08, 'sine', 0.1);
+                }
+            }, 1000);
         }
+
         async function pollBleDevices() {
-            const res = await fetch('/api/ble/devices');
-            const data = await res.json();
-            const tb = document.getElementById('ble-list');
-            tb.innerHTML = data.devices.map(d => `
-                <tr>
-                    <td style="font-size:0.8rem">${d.mac}</td>
-                    <td style="color:var(--border-cyan)">${d.name}</td>
-                    <td style="color:${d.rssi>-60?'var(--border-green)':'var(--text-muted)'}">${d.rssi} dBm</td>
-                    <td>${d.is_airtag?'🏷️ AirTag':d.is_flipper?'🐬 Flipper Zero':'BLE Device'}</td>
-                </tr>`).join('') || '<tr><td colspan="4" style="text-align:center">No devices found.</td></tr>';
-            logMessage(`BLE: ${data.count} devices found.`);
+            try {
+                const res = await fetch('/api/ble/devices');
+                const data = await res.json();
+                const tb = document.getElementById('ble-list');
+                if (!tb) return false;
+
+                if (!data.devices || data.devices.length === 0) {
+                    tb.innerHTML = '<tr><td colspan="5" style="text-align:center">No devices found.</td></tr>';
+                    return data.scanning;
+                }
+
+                tb.innerHTML = data.devices.map(d => {
+                    const safeM = d.mac.replace(/:/g, '_');
+                    return `
+                    <tr>
+                        <td style="font-size:0.8rem;font-family:var(--font-mono)">${d.mac}</td>
+                        <td style="color:var(--border-cyan);font-weight:bold">${d.name}</td>
+                        <td style="color:${d.rssi>-60?'var(--border-green)':'var(--text-muted)'}">${d.rssi} dBm</td>
+                        <td>${d.is_airtag?'🏷️ AirTag':d.is_flipper?'🐬 Flipper Zero':d.is_meshtastic?'📡 Meshtastic Node':'BLE Device'}</td>
+                        <td style="display:flex;gap:4px;flex-wrap:wrap">
+                            <button class="btn-cyber" id="btn-ble-conn-${safeM}" style="font-size:0.72rem;padding:3px 8px;border-color:var(--border-cyan);color:var(--border-cyan)"
+                                onclick="toggleBleConnect('${d.mac}')">🔗 Connect</button>
+                            <button class="btn-cyber" id="btn-ble-bad-${safeM}" style="font-size:0.72rem;padding:3px 8px;border-color:var(--neon-orange);color:var(--neon-orange)"
+                                onclick="toggleBadBleStudio('${d.mac}','${d.name}')">⚡ BadBLE</button>
+                        </td>
+                    </tr>
+                    <tr id="ble-panel-${safeM}" style="display:none">
+                        <td colspan="5" style="padding:0">
+                            <div style="background:#020810;border:1px solid rgba(0,243,255,0.3);border-radius:0 0 6px 6px;padding:10px 12px;margin:0 4px 8px">
+                                <!-- Tabs Header -->
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid rgba(0,243,255,0.2);padding-bottom:6px">
+                                    <div style="display:flex;gap:8px">
+                                        <button class="btn-cyber" id="tab-btn-conn-${safeM}" style="font-size:0.72rem;padding:2px 8px;border-color:var(--border-cyan)" onclick="switchBleTab('${safeM}','conn')">🔐 1. Pairing & Connection</button>
+                                        <button class="btn-cyber" id="tab-btn-ducky-${safeM}" style="font-size:0.72rem;padding:2px 8px;border-color:var(--neon-orange);color:var(--neon-orange)" onclick="switchBleTab('${safeM}','ducky')">⌨️ 2. Ducky Script Studio</button>
+                                    </div>
+                                    <span id="ble-conn-status-${safeM}" style="font-family:var(--font-mono);font-size:0.75rem;padding:2px 6px;border-radius:3px;background:rgba(0,243,255,0.1);color:var(--border-cyan)">IDLE</span>
+                                </div>
+
+                                <!-- Tab 1: Connection & Pairing Log -->
+                                <div id="tab-view-conn-${safeM}">
+                                    <div id="ble-conn-log-${safeM}" style="font-family:var(--font-mono);font-size:0.72rem;color:#00f3ff;height:140px;overflow-y:auto;background:#020608;border:1px solid rgba(0,243,255,0.2);border-radius:4px;padding:8px;line-height:1.5;white-space:pre-wrap;margin-bottom:8px">Waiting to connect...</div>
+                                    <div id="ble-pin-box-${safeM}" style="display:none;background:rgba(255,119,0,0.15);border:1px solid var(--neon-orange);padding:8px;border-radius:4px;align-items:center;gap:8px">
+                                        <label style="font-family:var(--font-mono);font-size:0.78rem;color:var(--neon-orange);font-weight:bold">🔑 Enter Security Passkey/PIN:</label>
+                                        <input type="text" id="ble-pin-input-${safeM}" style="background:#050b14;border:1px solid var(--neon-orange);color:#fff;font-family:var(--font-mono);font-size:0.8rem;padding:3px 8px;border-radius:3px;width:120px" placeholder="e.g. 0000 / 123456">
+                                        <button class="btn-cyber" style="font-size:0.72rem;padding:3px 10px;border-color:var(--neon-orange);color:var(--neon-orange)" onclick="submitBlePin('${d.mac}')">Submit PIN</button>
+                                    </div>
+                                </div>
+
+                                <!-- Tab 2: BadBLE Ducky Script Studio -->
+                                <div id="tab-view-ducky-${safeM}" style="display:none">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap">
+                                        <div style="display:flex;gap:6px;align-items:center">
+                                            <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--neon-orange)">📜 Preset:</label>
+                                            <select id="ducky-preset-${safeM}" onchange="loadDuckyPreset('${safeM}')" style="background:#050b14;border:1px solid var(--neon-orange);color:#ff7700;font-family:var(--font-mono);font-size:0.75rem;padding:2px 6px;border-radius:3px">
+                                                <option value="test">Notepad Typer (Test)</option>
+                                                <option value="win_run">Windows GUI+R Launcher</option>
+                                                <option value="url">Open Browser URL</option>
+                                                <option value="linux_term">Linux Terminal Trigger</option>
+                                                <option value="custom">Custom Blank</option>
+                                            </select>
+                                            <input type="file" id="ducky-file-${safeM}" accept=".txt" style="display:none" onchange="loadDuckyFile('${safeM}', this)">
+                                            <button class="btn-cyber" style="font-size:0.7rem;padding:2px 6px" onclick="document.getElementById('ducky-file-${safeM}').click()">📂 Load .txt</button>
+                                        </div>
+                                        <div style="display:flex;gap:6px;align-items:center">
+                                            <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--border-cyan)">⏱️ Delay (ms):</label>
+                                            <input type="number" id="ducky-delay-${safeM}" value="50" min="10" max="1000" style="width:60px;background:#050b14;border:1px solid var(--border-cyan);color:#00f3ff;font-family:var(--font-mono);font-size:0.75rem;padding:2px 4px;border-radius:3px">
+                                        </div>
+                                    </div>
+
+                                    <!-- Quick Macros -->
+                                    <div style="display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap">
+                                        <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">Macros:</span>
+                                        <button class="btn-cyber" style="font-size:0.68rem;padding:1px 5px" onclick="injectDuckyMacro('${safeM}', 'GUI r\\nDELAY 500\\nSTRING ')">⚡ GUI+R</button>
+                                        <button class="btn-cyber" style="font-size:0.68rem;padding:1px 5px" onclick="injectDuckyMacro('${safeM}', 'CTRL ALT t\\nDELAY 500\\nSTRING ')">🐧 Terminal</button>
+                                        <button class="btn-cyber" style="font-size:0.68rem;padding:1px 5px" onclick="injectDuckyMacro('${safeM}', 'ENTER\\n')">↵ ENTER</button>
+                                        <button class="btn-cyber" style="font-size:0.68rem;padding:1px 5px" onclick="injectDuckyMacro('${safeM}', 'DELAY 1000\\n')">⏱️ 1s Pause</button>
+                                    </div>
+
+                                    <textarea id="ducky-code-${safeM}" rows="5" style="width:100%;background:#020608;border:1px solid rgba(255,119,0,0.3);color:#ff7700;font-family:var(--font-mono);font-size:0.75rem;padding:6px;border-radius:4px;resize:vertical;line-height:1.4" placeholder="Enter Ducky Script here..."></textarea>
+
+                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+                                        <div style="display:flex;gap:6px">
+                                            <button class="btn-cyber" style="border-color:var(--border-green);color:var(--border-green);font-weight:bold" onclick="runBadBleDucky('${d.mac}')">▶️ RUN PAYLOAD</button>
+                                            <button class="btn-cyber" style="border-color:var(--border-red);color:var(--border-red)" onclick="stopBadBleDucky('${d.mac}')">⏹ STOP</button>
+                                        </div>
+                                        <div id="ducky-status-${safeM}" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--border-green)">IDLE</div>
+                                    </div>
+                                    <div id="ducky-log-${safeM}" style="font-family:var(--font-mono);font-size:0.7rem;color:#7fffd4;height:70px;overflow-y:auto;background:#010408;border:1px solid rgba(0,255,102,0.15);border-radius:3px;padding:4px;margin-top:6px;white-space:pre-wrap">Execution log will appear here...</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>`;
+                }).join('');
+                logMessage(`BLE: ${data.count} devices active.`);
+                return data.scanning;
+            } catch(e) { return false; }
         }
+
+        function switchBleTab(safeM, tab) {
+            const connView  = document.getElementById(`tab-view-conn-${safeM}`);
+            const duckyView = document.getElementById(`tab-view-ducky-${safeM}`);
+            const btnConn   = document.getElementById(`tab-btn-conn-${safeM}`);
+            const btnDucky  = document.getElementById(`tab-btn-ducky-${safeM}`);
+
+            if (tab === 'conn') {
+                connView.style.display = 'block';
+                duckyView.style.display = 'none';
+                btnConn.style.background = 'rgba(0,243,255,0.2)';
+                btnDucky.style.background = 'transparent';
+            } else {
+                connView.style.display = 'none';
+                duckyView.style.display = 'block';
+                btnDucky.style.background = 'rgba(255,119,0,0.2)';
+                btnConn.style.background = 'transparent';
+                loadDuckyPreset(safeM);
+            }
+        }
+
+        async function toggleBleConnect(mac) {
+            const safeM = mac.replace(/:/g, '_');
+            const panel = document.getElementById(`ble-panel-${safeM}`);
+            const sel = document.getElementById('ble-adapter-select');
+            const adapter = sel ? sel.value : 'hci0';
+
+            if (panel) panel.style.display = 'table-row';
+            switchBleTab(safeM, 'conn');
+
+            if (!_bleConnActive[mac]) {
+                _bleConnActive[mac] = true;
+                logMessage(`🔗 Connecting to BLE device ${mac} on ${adapter}...`);
+                await fetch('/api/ble/connect', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({mac, adapter})
+                });
+                _bleConnIntervals[mac] = setInterval(() => pollBleConnStatus(mac, safeM), 1000);
+            }
+        }
+
+        let badBleBroadcasting = false;
+        async function toggleBleNameBroadcast() {
+            const btn = document.getElementById('btn-ble-broadcast');
+            const name = document.getElementById('ble-broadcast-name').value || 'SCR Keyboard';
+            const sel = document.getElementById('ble-adapter-select');
+            const adapter = sel ? sel.value : 'hci0';
+
+            if (!badBleBroadcasting) {
+                logMessage(`📡 Broadcasting BLE Name: "${name}" on ${adapter} (Discoverable)...`);
+                playBleSound();
+                const res = await fetch('/api/ble/broadcast_name', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({name, adapter})
+                });
+                const data = await res.json();
+                badBleBroadcasting = true;
+                btn.innerText = '🛑 Stop Broadcasting';
+                btn.style.borderColor = 'var(--border-red)';
+                btn.style.color = 'var(--border-red)';
+                logMessage(`✅ BLE Device is now discoverable as "${name}"! XP +${data.xp_gained||45}`);
+                fetchStatus();
+            } else {
+                await fetch('/api/ble/broadcast_stop', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({adapter})
+                });
+                badBleBroadcasting = false;
+                btn.innerText = '📡 Broadcast Name (Discoverable)';
+                btn.style.borderColor = 'var(--border-green)';
+                btn.style.color = 'var(--border-green)';
+                logMessage(`Stopped BLE name broadcast.`);
+            }
+        }
+
+        async function startHidServer() {
+            const btn = document.getElementById('btn-hid-server');
+            const st  = document.getElementById('hid-server-status');
+            if (btn) { btn.innerText = '⏳ HID Listening...'; btn.disabled = true; }
+            if (st)  { st.innerText = 'HID: LISTENING'; st.style.color = '#a855f7'; }
+            logMessage('⌨️ BLE HID L2CAP Server started — waiting for phone connection on PSM 0x11/0x13...');
+            try {
+                const res  = await fetch('/api/ble/hid_server', {
+                    method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'
+                });
+                const data = await res.json();
+                logMessage(`⌨️ HID Server: ${data.status} (Ctrl PSM: ${data.psm_ctrl}, Intr PSM: ${data.psm_intr})`);
+                // Poll for connection
+                let pollCount = 0;
+                const pollHid = setInterval(async () => {
+                    pollCount++;
+                    const s = await fetch('/api/status').then(r=>r.json()).catch(()=>({}));
+                    const connected = s?.ble_state?.hid_intr_connected;
+                    if (connected) {
+                        clearInterval(pollHid);
+                        if (btn) { btn.innerText = '✅ HID Connected'; btn.disabled = false; btn.style.color='var(--border-green)'; btn.style.borderColor='var(--border-green)'; }
+                        if (st)  { st.innerText = `HID: ${connected}`; st.style.color = 'var(--border-green)'; }
+                        logMessage(`✅ HID Keyboard channel open with ${connected} — Ducky Script ready!`);
+                    } else if (pollCount > 60) {
+                        clearInterval(pollHid);
+                        if (btn) { btn.innerText = '⌨️ Start HID Server'; btn.disabled = false; }
+                        if (st)  { st.innerText = 'HID: TIMEOUT'; st.style.color = 'var(--border-red)'; }
+                        logMessage('[~] HID Server: no connection after 60s. Try again.');
+                    }
+                }, 1000);
+            } catch(e) {
+                if (btn) { btn.innerText = '⌨️ Start HID Server'; btn.disabled = false; }
+                logMessage(`[!] HID Server error: ${e}`);
+            }
+        }
+
+        async function toggleBadBleStudio(mac, name) {
+            const safeM = mac.replace(/:/g, '_');
+            const panel = document.getElementById(`ble-panel-${safeM}`);
+            if (panel) panel.style.display = 'table-row';
+            switchBleTab(safeM, 'ducky');
+            logMessage(`⚡ BadBLE Ducky Studio opened for ${name} (${mac})`);
+        }
+
+        async function pollBleConnStatus(mac, safeM) {
+            try {
+                const res = await fetch(`/api/ble/conn_status?mac=${encodeURIComponent(mac)}`);
+                const data = await res.json();
+                const logBox = document.getElementById(`ble-conn-log-${safeM}`);
+                const stEl = document.getElementById(`ble-conn-status-${safeM}`);
+                const pinBox = document.getElementById(`ble-pin-box-${safeM}`);
+
+                if (logBox && data.log) {
+                    logBox.textContent = data.log.join('\n');
+                    logBox.scrollTop = logBox.scrollHeight;
+                }
+                if (stEl && data.status) {
+                    stEl.innerText = data.status;
+                    stEl.style.color = data.status === 'CONNECTED' ? 'var(--border-green)' : 'var(--neon-orange)';
+                }
+                if (pinBox) {
+                    pinBox.style.display = data.pin_req ? 'flex' : 'none';
+                }
+                const duckyLog = document.getElementById(`ducky-log-${safeM}`);
+                if (duckyLog && data.ducky_log) {
+                    duckyLog.textContent = data.ducky_log.join('\n');
+                    duckyLog.scrollTop = duckyLog.scrollHeight;
+                }
+                const duckySt = document.getElementById(`ducky-status-${safeM}`);
+                if (duckySt) {
+                    duckySt.innerText = data.ducky_active ? `RUNNING (${data.progress}%)` : 'IDLE';
+                }
+            } catch(e) {}
+        }
+
+        async function submitBlePin(mac) {
+            const safeM = mac.replace(/:/g, '_');
+            const pinVal = document.getElementById(`ble-pin-input-${safeM}`).value || '';
+            logMessage(`🔑 Submitting Passkey/PIN: ${pinVal}`);
+            await fetch('/api/ble/pair_pin', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({mac, pin: pinVal})
+            });
+        }
+
+        const DUCKY_PRESETS = {
+            test: "REM Notepad Typing Test\nDELAY 1000\nSTRING Hello world from SCR Terminal BadBLE Keyboard!\nENTER",
+            win_run: "REM Windows GUI+R Command Execution\nDELAY 1000\nGUI r\nDELAY 500\nSTRING notepad.exe\nENTER\nDELAY 750\nSTRING SCR Terminal BadBLE Connected Successfully!\nENTER",
+            url: "REM Open Browser URL\nDELAY 1000\nGUI r\nDELAY 500\nSTRING https://github.com\nENTER",
+            linux_term: "REM Open Linux Terminal & Command\nDELAY 1000\nCTRL ALT t\nDELAY 800\nSTRING echo 'SCR Terminal BadBLE active'; uname -a\nENTER",
+            custom: "REM Enter custom Ducky Script here...\n"
+        };
+
+        function loadDuckyPreset(safeM) {
+            const sel = document.getElementById(`ducky-preset-${safeM}`);
+            const codeBox = document.getElementById(`ducky-code-${safeM}`);
+            if (sel && codeBox && (!codeBox.value || sel.value !== 'custom')) {
+                codeBox.value = DUCKY_PRESETS[sel.value] || DUCKY_PRESETS.test;
+            }
+        }
+
+        function loadDuckyFile(safeM, inputEl) {
+            const file = inputEl.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const codeBox = document.getElementById(`ducky-code-${safeM}`);
+                if (codeBox) codeBox.value = e.target.result;
+                logMessage(`📂 Loaded Ducky Script: ${file.name}`);
+            };
+            reader.readAsText(file);
+        }
+
+        function injectDuckyMacro(safeM, macroText) {
+            const codeBox = document.getElementById(`ducky-code-${safeM}`);
+            if (codeBox) {
+                codeBox.value += (codeBox.value ? '\n' : '') + macroText;
+            }
+        }
+
+        async function runBadBleDucky(mac) {
+            const safeM = mac.replace(/:/g, '_');
+            const script = document.getElementById(`ducky-code-${safeM}`).value || '';
+            const delay  = document.getElementById(`ducky-delay-${safeM}`).value || 50;
+            logMessage(`▶️ Executing BadBLE Ducky Payload on ${mac}...`);
+            playBleSound();
+            const res = await fetch('/api/ble/ducky/run', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({mac, script, delay: parseInt(delay)})
+            });
+            const data = await res.json();
+            logMessage(`Ducky Payload running! XP +${data.xp_gained||75}`);
+            fetchStatus();
+        }
+
+        async function stopBadBleDucky(mac) {
+            logMessage(`⏹ Stopped Ducky Script execution for ${mac}`);
+            await fetch('/api/ble/ducky/stop', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({mac})
+            });
+        }
+
         async function triggerBleSpam(mode) {
-            logMessage(`BLE Spam [${mode}] initiated...`);
+            const sel = document.getElementById('ble-adapter-select');
+            const adapter = sel ? sel.value : 'hci0';
+            logMessage(`BLE Spam [${mode}] initiated on ${adapter}...`);
             playBleSound();
             const res = await fetch('/api/ble/spam', {
                 method:'POST', headers:{'Content-Type':'application/json'},
-                body: JSON.stringify({mode})
+                body: JSON.stringify({mode, adapter})
             });
             const data = await res.json();
             logMessage(`BLE Spam active! XP +${data.xp_gained}`);
@@ -3363,6 +4100,475 @@ Select a device on the left and start imaging or recovery.</span>
             document.getElementById('forensics-sha256-val').innerText = 'None';
             document.getElementById('forensics-file-count').innerText = '0';
         }
+
+        // ── MESHTASTIC LORA ENGINE FRONTEND JS ────────────────────────────
+        let meshPollInterval = null;
+        let meshIsConnected = false;
+
+        async function meshRefreshPorts() {
+            try {
+                const res = await fetch('/api/meshtastic/ports');
+                const data = await res.json();
+                const mode = document.getElementById('mesh-conn-mode').value;
+                const select = document.getElementById('mesh-target-select');
+                select.innerHTML = '';
+
+                if (mode === 'USB') {
+                    const ports = data.usb_ports || [];
+                    if (ports.length === 0) {
+                        select.innerHTML = '<option value="">No USB serial ports found</option>';
+                    } else {
+                        ports.forEach(p => {
+                            const opt = document.createElement('option');
+                            opt.value = p.port;
+                            opt.innerText = `${p.port} — ${p.description || 'Serial'}`;
+                            select.appendChild(opt);
+                        });
+                    }
+                } else {
+                    const devs = (data.ble_scan && data.ble_scan.devices) ? data.ble_scan.devices : [];
+                    if (devs.length === 0) {
+                        select.innerHTML = '<option value="">No BLE Meshtastic devices found</option>';
+                    } else {
+                        devs.forEach(d => {
+                            const opt = document.createElement('option');
+                            opt.value = d.address;
+                            opt.innerText = `${d.name} (${d.address}) [${d.rssi} dBm]`;
+                            select.appendChild(opt);
+                        });
+                    }
+                }
+            } catch(e) {
+                console.error("Mesh ports fetch error", e);
+            }
+        }
+
+        function meshOnModeChange() {
+            meshRefreshPorts();
+        }
+
+        async function meshToggleConnect() {
+            const btn = document.getElementById('btn-mesh-connect');
+            if (meshIsConnected) {
+                const res = await fetch('/api/meshtastic/disconnect', { method: 'POST' });
+                const d = await res.json();
+                meshIsConnected = false;
+                btn.innerText = "🔌 Connect";
+                btn.style.borderColor = "var(--border-green)";
+                btn.style.color = "var(--border-green)";
+                document.getElementById('mesh-status-badge').innerText = "DISCONNECTED";
+                document.getElementById('mesh-status-badge').style.color = "var(--border-red)";
+                logMessage("📡 Meshtastic disconnected.");
+                if (meshPollInterval) clearInterval(meshPollInterval);
+                meshPollInterval = null;
+            } else {
+                const mode = document.getElementById('mesh-conn-mode').value;
+                const target = document.getElementById('mesh-target-select').value;
+                logMessage(`📡 Connecting Meshtastic via ${mode} to ${target || 'default'}...`);
+                const res = await fetch('/api/meshtastic/connect', {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ mode, target })
+                });
+                const d = await res.json();
+                if (d.status === 'connected') {
+                    meshIsConnected = true;
+                    btn.innerText = "🛑 Disconnect";
+                    btn.style.borderColor = "var(--border-red)";
+                    btn.style.color = "var(--border-red)";
+                    document.getElementById('mesh-status-badge').innerText = `CONNECTED (${mode})`;
+                    document.getElementById('mesh-status-badge').style.color = "var(--border-green)";
+                    if (d.my_node && d.my_node.long_name) {
+                        document.getElementById('mesh-local-callsign').innerText = `${d.my_node.long_name} (${d.my_node.short_name})`;
+                    }
+                    logMessage(`✅ Meshtastic connected: ${d.target}`);
+                    meshStartPolling();
+                } else {
+                    alert("Connection failed: " + (d.msg || "Unknown error"));
+                    logMessage(`❌ Meshtastic connect error: ${d.msg}`);
+                }
+            }
+        }
+
+        function meshStartPolling() {
+            if (meshPollInterval) clearInterval(meshPollInterval);
+            meshPollInterval = setInterval(meshPollStatus, 2500);
+            meshPollStatus();
+        }
+
+        async function meshPollStatus() {
+            try {
+                const res = await fetch('/api/meshtastic/status');
+                const data = await res.json();
+                const eng = data.engine || {};
+                
+                if (eng.connected) {
+                    meshIsConnected = true;
+                    document.getElementById('mesh-status-badge').innerText = `CONNECTED (${eng.mode})`;
+                    document.getElementById('mesh-status-badge').style.color = "var(--border-green)";
+                    if (eng.my_node && eng.my_node.long_name) {
+                        document.getElementById('mesh-local-callsign').innerText = `${eng.my_node.long_name} (${eng.my_node.short_name})`;
+                    }
+                } else {
+                    document.getElementById('mesh-status-badge').innerText = "DISCONNECTED";
+                    document.getElementById('mesh-status-badge').style.color = "var(--border-red)";
+                }
+
+                const nodes = data.nodes || [];
+                meshRenderNodes(nodes);
+                meshRenderMap(nodes);
+                meshRenderTopologyGraph(nodes);
+                meshRenderMessages();
+
+                const chSelect = document.getElementById('mesh-channel-select');
+                if (data.channels && data.channels.length > 0 && chSelect) {
+                    chSelect.innerHTML = data.channels.map(c => `<option value="${c.index}">${c.name} (${c.role})</option>`).join('');
+                }
+            } catch(e) {
+                console.error("Mesh poll status error", e);
+            }
+        }
+
+        function meshRenderNodes(nodes) {
+            const tbody = document.getElementById('mesh-nodes-body');
+            const count = document.getElementById('mesh-node-count');
+            if (count) count.innerText = nodes.length;
+            if (!tbody) return;
+
+            if (nodes.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">No mesh nodes discovered yet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = nodes.map(n => {
+                const bat = n.battery_level !== null && n.battery_level !== undefined ? `${n.battery_level}%` : '--';
+                const snr = n.snr !== null && n.snr !== undefined ? `${n.snr} dB` : '--';
+                const pos = (n.position && n.position.latitude) ? `📍 ${n.position.latitude.toFixed(4)}, ${n.position.longitude.toFixed(4)}` : 'No GPS';
+                return `
+                    <tr>
+                        <td style="color:var(--border-cyan);font-family:var(--font-mono);font-weight:bold">
+                            ${n.long_name || n.id} <span style="font-size:0.68rem;color:var(--text-muted)">(${n.short_name || ''})</span>
+                        </td>
+                        <td style="color:var(--text-muted)">${n.hw_model || 'UNKNOWN'}</td>
+                        <td style="color:var(--border-green);font-family:var(--font-mono)">${snr}</td>
+                        <td style="color:var(--neon-orange);font-family:var(--font-mono)">${n.hops || 0}</td>
+                        <td style="font-size:0.68rem;color:var(--text-muted)">🔋 ${bat} | ${pos}</td>
+                        <td>
+                            <button class="btn-cyber" style="font-size:0.65rem;padding:2px 6px" onclick="meshSelectDM('${n.id}')">💬 DM</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function meshRenderMessages() {
+            try {
+                const res = await fetch('/api/meshtastic/messages');
+                const d = await res.json();
+                const msgs = d.messages || [];
+                const box = document.getElementById('mesh-chat-box');
+                if (!box) return;
+
+                if (msgs.length > meshLastMsgCount) {
+                    if (meshLastMsgCount > 0) {
+                        playBeep(980, 0.08, 'triangle', 0.15);
+                    }
+                    meshLastMsgCount = msgs.length;
+                }
+
+                if (msgs.length === 0) {
+                    box.innerHTML = `<span style="color:var(--text-muted)">[SYSTEM] No mesh messages yet. Type below to send a message.</span>`;
+                    return;
+                }
+
+                box.innerHTML = msgs.map(m => {
+                    const timeStr = m.time_str || '--:--:--';
+                    const fromStr = m.from_name || m.from_id;
+                    const statusBadge = m.status === 'ACKED' ? ' <span style="color:var(--border-green)">[ACKED]</span>' : (m.status === 'SENT' ? ' <span style="color:var(--neon-orange)">[SENT]</span>' : '');
+                    const snrStr = m.snr !== undefined && m.snr !== null ? ` <span style="color:var(--text-muted);font-size:0.68rem">(${m.snr}dB)</span>` : '';
+                    return `<div style="margin-bottom:4px"><span style="color:var(--text-muted)">[${timeStr}]</span> <b style="color:var(--border-cyan)">&lt;${fromStr}&gt;${snrStr}:</b> ${m.text}${statusBadge}</div>`;
+                }).join('');
+                box.scrollTop = box.scrollHeight;
+            } catch(e) {}
+        }
+
+        async function meshSendMessage() {
+            const input = document.getElementById('mesh-msg-input');
+            const text = input.value.trim();
+            if (!text) return;
+            const channel = document.getElementById('mesh-channel-select').value;
+
+            const res = await fetch('/api/meshtastic/send', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ text, channel: parseInt(channel) })
+            });
+            const d = await res.json();
+            if (d.status === 'ok') {
+                input.value = '';
+                playBeep(880, 0.06, 'sine', 0.1);
+                meshRenderMessages();
+            } else {
+                alert("Failed to send: " + (d.msg || "Unknown error"));
+            }
+        }
+
+        // ── MESHTASTIC MAP & TOPOLOGY GRAPH JS ─────────────────────────────
+        let meshMap = null;
+        let meshMapMode = 'map';
+        let meshMarkers = {};
+        let meshPolylines = [];
+        let meshLastMsgCount = 0;
+
+        function meshInitMap() {
+            if (meshMap) return;
+            const container = document.getElementById('mesh-leaflet-map');
+            if (!container) return;
+
+            try {
+                meshMap = L.map('mesh-leaflet-map').setView([41.0082, 28.9784], 13);
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                    maxZoom: 19,
+                    attribution: '© OpenStreetMap, © CARTO'
+                }).addTo(meshMap);
+            } catch(e) {
+                console.warn("Leaflet map init warning:", e);
+            }
+        }
+
+        function meshSwitchMapView(mode) {
+            meshMapMode = mode;
+            const mapDiv = document.getElementById('mesh-leaflet-map');
+            const graphCanvas = document.getElementById('mesh-topology-canvas');
+            const btnMap = document.getElementById('btn-mesh-view-map');
+            const btnGraph = document.getElementById('btn-mesh-view-graph');
+
+            if (mode === 'map') {
+                mapDiv.style.display = 'block';
+                graphCanvas.style.display = 'none';
+                btnMap.style.borderColor = 'var(--border-cyan)';
+                btnMap.style.color = 'var(--border-cyan)';
+                btnGraph.style.borderColor = 'var(--text-muted)';
+                btnGraph.style.color = 'var(--text-muted)';
+                if (meshMap) {
+                    setTimeout(() => meshMap.invalidateSize(), 200);
+                }
+            } else {
+                mapDiv.style.display = 'none';
+                graphCanvas.style.display = 'block';
+                btnGraph.style.borderColor = 'var(--border-cyan)';
+                btnGraph.style.color = 'var(--border-cyan)';
+                btnMap.style.borderColor = 'var(--text-muted)';
+                btnMap.style.color = 'var(--text-muted)';
+            }
+        }
+
+        async function meshSimulateRxMessage() {
+            try {
+                const res = await fetch('/api/meshtastic/simulate_rx', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({})
+                });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    logMessage(`📡 Rx Packet simulated from ${data.message.from_name}`);
+                    playBeep(980, 0.08, 'triangle', 0.15);
+                    meshPollStatus();
+                }
+            } catch(e) { console.error("Simulate Rx error", e); }
+        }
+
+        function meshRenderMap(nodes) {
+            meshInitMap();
+            if (!meshMap) return;
+
+            const mapCountEl = document.getElementById('mesh-map-node-count');
+            if (mapCountEl) mapCountEl.innerText = nodes.length;
+
+            // Clear old polylines
+            meshPolylines.forEach(p => meshMap.removeLayer(p));
+            meshPolylines = [];
+
+            let localCoords = [41.0082, 28.9784];
+            const localNode = nodes.find(n => n.is_local);
+            if (localNode && localNode.position && localNode.position.latitude) {
+                localCoords = [localNode.position.latitude, localNode.position.longitude];
+            }
+
+            nodes.forEach((n, idx) => {
+                let lat = (n.position && n.position.latitude) ? n.position.latitude : localCoords[0] + (idx * 0.003 - 0.003);
+                let lon = (n.position && n.position.longitude) ? n.position.longitude : localCoords[1] + (idx * 0.004 - 0.002);
+                const pos = [lat, lon];
+
+                const color = n.is_local ? '#00ff66' : '#00f3ff';
+                const iconHtml = `<div style="background:${color};width:16px;height:16px;border-radius:50%;border:2px solid #000;box-shadow:0 0 12px ${color}"></div>`;
+                const customIcon = L.divIcon({ html: iconHtml, className: 'mesh-node-marker', iconSize: [16, 16] });
+
+                if (!meshMarkers[n.id]) {
+                    meshMarkers[n.id] = L.marker(pos, { icon: customIcon }).addTo(meshMap);
+                } else {
+                    meshMarkers[n.id].setLatLng(pos);
+                }
+
+                const snrText = n.snr !== null && n.snr !== undefined ? `${n.snr} dB` : '--';
+                const batText = n.battery_level !== null && n.battery_level !== undefined ? `${n.battery_level}%` : '--';
+
+                meshMarkers[n.id].bindPopup(`
+                    <div style="font-family:monospace;font-size:0.8rem;background:#030a14;color:#fff;padding:8px;border-radius:4px;border:1px solid ${color}">
+                        <b style="color:${color}">${n.long_name || n.id}</b> (${n.short_name || ''})<br>
+                        Hardware: ${n.hw_model || 'UNKNOWN'}<br>
+                        Signal SNR: ${snrText} | RSSI: ${n.rssi || '--'} dBm<br>
+                        Battery: 🔋 ${batText}<br>
+                        Hops: ${n.hops || 0}<br>
+                        <button class="btn-cyber" style="font-size:0.68rem;padding:2px 6px;margin-top:4px" onclick="meshSelectDM('${n.id}')">💬 Send DM</button>
+                    </div>
+                `);
+
+                if (!n.is_local) {
+                    const line = L.polyline([localCoords, pos], {
+                        color: '#ff9900',
+                        weight: 2,
+                        dashArray: '5, 8',
+                        opacity: 0.85
+                    }).addTo(meshMap).bindTooltip(`RF Link: SNR ${snrText}`, { permanent: false });
+                    meshPolylines.push(line);
+                }
+            });
+        }
+
+        function meshRenderTopologyGraph(nodes) {
+            const canvas = document.getElementById('mesh-topology-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth || 700;
+            canvas.height = canvas.offsetHeight || 360;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            // Grid background
+            ctx.strokeStyle = 'rgba(0, 243, 255, 0.08)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < canvas.width; x += 40) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += 40) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            }
+
+            // Central Local Node
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 24, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 255, 102, 0.2)';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#00ff66';
+            ctx.stroke();
+
+            ctx.font = '10px monospace';
+            ctx.fillStyle = '#00ff66';
+            ctx.textAlign = 'center';
+            ctx.fillText('LOCAL NODE', centerX, centerY + 4);
+
+            const remoteNodes = nodes.filter(n => !n.is_local);
+            const total = Math.max(1, remoteNodes.length);
+            const radius = Math.min(canvas.width, canvas.height) * 0.35;
+
+            remoteNodes.forEach((n, idx) => {
+                const angle = (idx / total) * Math.PI * 2;
+                const nx = centerX + radius * Math.cos(angle);
+                const ny = centerY + radius * Math.sin(angle);
+
+                // Draw link line
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(nx, ny);
+                ctx.strokeStyle = 'rgba(255, 153, 0, 0.6)';
+                ctx.setLineDash([6, 6]);
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Draw Node Circle
+                ctx.beginPath();
+                ctx.arc(nx, ny, 16, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 243, 255, 0.25)';
+                ctx.fill();
+                ctx.strokeStyle = '#00f3ff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.font = '10px monospace';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(n.short_name || n.long_name || n.id, nx, ny + 3);
+
+                const snrStr = n.snr !== null && n.snr !== undefined ? `${n.snr}dB` : 'RF';
+                ctx.fillStyle = '#ff9900';
+                ctx.fillText(snrStr, (centerX + nx) / 2, (centerY + ny) / 2 - 4);
+            });
+        }
+
+        function meshSelectDM(nodeId) {
+            const input = document.getElementById('mesh-msg-input');
+            input.value = `@${nodeId} `;
+            input.focus();
+        }
+
+        function meshToggleSettingsModal() {
+            const modal = document.getElementById('mesh-settings-modal');
+            if (modal.style.display === 'none') {
+                modal.style.display = 'block';
+                meshLoadSettings();
+            } else {
+                modal.style.display = 'none';
+            }
+        }
+
+        async function meshLoadSettings() {
+            try {
+                const res = await fetch('/api/meshtastic/settings');
+                const d = await res.json();
+                if (d.status === 'ok' && d.settings) {
+                    const s = d.settings;
+                    if (s.long_name) document.getElementById('mesh-cfg-long').value = s.long_name;
+                    if (s.short_name) document.getElementById('mesh-cfg-short').value = s.short_name;
+                    if (s.region) document.getElementById('mesh-cfg-region').value = s.region;
+                }
+            } catch(e) {}
+        }
+
+        async function meshSaveSettings() {
+            const long_name = document.getElementById('mesh-cfg-long').value.trim();
+            const short_name = document.getElementById('mesh-cfg-short').value.trim();
+            const region = document.getElementById('mesh-cfg-region').value;
+
+            const res = await fetch('/api/meshtastic/settings/save', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ long_name, short_name, region })
+            });
+            const d = await res.json();
+            if (d.status === 'ok') {
+                logMessage("✅ Meshtastic configuration saved.");
+                meshToggleSettingsModal();
+            } else {
+                alert("Save error: " + (d.msg || "Failed"));
+            }
+        }
+
+        async function meshReboot() {
+            if (!confirm("Reboot connected Meshtastic device?")) return;
+            const res = await fetch('/api/meshtastic/reboot', { method: 'POST' });
+            const d = await res.json();
+            logMessage("🔄 Reboot command sent to Meshtastic device.");
+            meshToggleSettingsModal();
+        }
+
+        // Auto-refresh ports on page load
+        setTimeout(meshRefreshPorts, 1000);
     </script>
 
 
