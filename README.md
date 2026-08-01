@@ -218,4 +218,68 @@ SCRterminal/
 
 ---
 
-<p align="center">Built with ❤️ for Linux — SCR Terminal</p>
+<br>
+
+<div align="center">
+
+---
+
+### ⚠️ YASAL UYARI &nbsp;|&nbsp; LEGAL DISCLAIMER
+
+---
+
+<table>
+<tr>
+<td width="50%" align="center">
+
+**🇹🇷 Türkçe**
+
+Bu proje **yalnızca eğitim ve araştırma** amacıyla geliştirilmiştir.
+
+Burada yer alan tüm araçlar; ağ protokollerini anlamak,
+kendi sistemlerinizin güvenliğini değerlendirmek ve
+siber güvenlik alanında bilgi edinmek için tasarlanmıştır.
+
+> **İzin alınmamış sistemlere uygulanması**
+> yerel ve uluslararası yasalar kapsamında
+> **yasal sorumluluk doğurur.**
+
+Geliştirici, bu aracın kötüye kullanımından
+doğacak hiçbir sonuçtan **sorumlu tutulamaz.**
+
+</td>
+<td width="50%" align="center">
+
+**🇬🇧 English**
+
+This project is developed **solely for educational
+and research purposes.**
+
+All tools included here are designed to understand
+network protocols, evaluate the security of your own
+systems, and build knowledge in cybersecurity.
+
+> **Applying these tools to systems without
+> explicit permission may be illegal** under local
+> and international law.
+
+The developer **assumes no responsibility** for any
+consequences arising from misuse of this software.
+
+</td>
+</tr>
+</table>
+
+---
+
+<img src="https://img.shields.io/badge/⚠️%20Educational%20Use%20Only-FF4444?style=for-the-badge"/>
+&nbsp;
+<img src="https://img.shields.io/badge/🔬%20Research%20Purpose-FF7700?style=for-the-badge"/>
+&nbsp;
+<img src="https://img.shields.io/badge/✅%20Own%20Systems%20Only-00AA44?style=for-the-badge"/>
+
+---
+
+<sub>Built with ❤️ for Linux — <strong>SCR Terminal</strong></sub>
+
+</div>
