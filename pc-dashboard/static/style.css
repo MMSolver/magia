@@ -333,3 +333,24 @@ canvas {
     border: 1px solid rgba(0, 243, 255, 0.2);
     border-radius: 6px;
 }
+
+/* ══════════ WATCHDOGSGO CYBERPUNK CONNECTED GLOW STYLING ══════════ */
+.nav-btn-wdg-connected {
+    background: linear-gradient(135deg, rgba(255, 0, 127, 0.25), rgba(255, 170, 0, 0.25)) !important;
+    border: 1px solid #ff007f !important;
+    color: #ffaa00 !important;
+    box-shadow: 0 0 15px rgba(255, 0, 127, 0.6), inset 0 0 10px rgba(255, 170, 0, 0.3) !important;
+    font-weight: bold !important;
+    animation: wdg-cyber-pulse 2s infinite alternate !important;
+}
+
+@keyframes wdg-cyber-pulse {
+    0% {
+        border-color: #ff007f;
+        box-shadow: 0 0 12px rgba(255, 0, 127, 0.7), inset 0 0 8px rgba(255, 170, 0, 0.3);
+    }
+    100% {
+        border-color: #ffaa00;
+        box-shadow: 0 0 22px rgba(255, 170, 0, 0.9), 0 0 10px rgba(255, 0, 127, 0.8), inset 0 0 12px rgba(255, 0, 127, 0.5);
+    }
+}

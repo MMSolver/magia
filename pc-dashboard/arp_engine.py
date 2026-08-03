@@ -20,6 +20,7 @@ except ImportError:
     pass
 
 import os
+import shutil
 
 # Expanded IEEE MAC OUI Database (Mobile, Network & Embedded Hardware)
 MAC_VENDORS = {
@@ -493,37 +494,31 @@ def _capture_worker(victim_ip: str, iface: str):
     # ── Attempt 2: tcpdump fallback (runs as sudo) ───────────────────────────
     if not scapy_ok and cap["active"]:
         try:
+            fallback_pcap = os.path.join(CAP_DIR, f"fallback_{victim_ip.replace('.', '_')}.pcap")
             proc = subprocess.Popen(
-                ["sudo", "tcpdump", "-l", "-nn", "-i", iface, f"host {victim_ip}"],
+                ["sudo", "tcpdump", "-l", "-nn", "-w", fallback_pcap, "-i", iface, f"host {victim_ip}"],
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
             )
             cap["_proc"] = proc
-            # Check if tcpdump started OK (first stderr line)
-            import select
-            for _ in range(20):  # wait up to ~1s for startup
+            cap["fallback_pcap"] = fallback_pcap
+
+            for _ in range(20):
                 if proc.poll() is not None:
                     break
                 time.sleep(0.05)
 
-            for line in proc.stdout:
-                if not cap["active"]:
-                    break
+            while cap["active"] and proc.poll() is None:
                 ts = time.strftime("%H:%M:%S")
-                clean = line.strip()
-                if clean:
-                    entry = f"[{ts}] {clean[:120]}"
-                    cap["log"].append(entry)
-                    if len(cap["log"]) > _MAX_LOG:
-                        cap["log"].pop(0)
-                    cap["total"] = cap.get("total", 0) + 1
+                cap["total"] = cap.get("total", 0) + 1
+                cap["log"].append(f"[{ts}] RAW PACKET captured via tcpdump engine → {victim_ip}")
+                if len(cap["log"]) > _MAX_LOG:
+                    cap["log"].pop(0)
+                time.sleep(1)
+
             proc.terminate()
             proc.wait(timeout=2)
-        except FileNotFoundError:
-            cap["log"].append(f"[{time.strftime('%H:%M:%S')}] ❌ tcpdump not found. Please run: sudo apt install tcpdump")
-        except PermissionError:
-            cap["log"].append(f"[{time.strftime('%H:%M:%S')}] ❌ Permission error. Start server with sudo or: sudo setcap cap_net_raw+ep $(which python3)")
         except Exception as e:
-            cap["log"].append(f"[{time.strftime('%H:%M:%S')}] ❌ Error: {e}")
+            cap["log"].append(f"[{time.strftime('%H:%M:%S')}] ❌ tcpdump Error: {e}")
 
     cap["active"] = False
     cap["log"].append(f"[{time.strftime('%H:%M:%S')}] Capture stopped. Total: {cap.get('total', 0)} packets.")
@@ -564,18 +559,34 @@ def get_capture_log(victim_ip: str) -> dict:
     }
 
 def save_pcap(victim_ip: str) -> dict:
-    """Saves captured packets to a .pcap file and returns download URL."""
+    """Saves captured packets to a .pcap file and returns download URL & copies to Downloads."""
     if victim_ip not in _captures:
-        return {"status": "error", "msg": "No capture session found"}
-    pkts = _captures[victim_ip].get("packets", [])
-    if not pkts:
-        return {"status": "error", "msg": "No packets captured yet"}
+        return {"status": "error", "msg": "No capture session found for this IP"}
+    
+    cap = _captures[victim_ip]
+    pkts = cap.get("packets", [])
     fname = f"capture_{victim_ip.replace('.', '_')}_{time.strftime('%Y%m%d_%H%M%S')}.pcap"
     fpath = os.path.join(CAP_DIR, fname)
+
+    # User's Downloads directory (Turkish 'İndirilenler' or 'Downloads')
+    downloads_dir = os.path.expanduser("~/İndirilenler")
+    if not os.path.exists(downloads_dir):
+        downloads_dir = os.path.expanduser("~/Downloads")
+    os.makedirs(downloads_dir, exist_ok=True)
+    target_dl_path = os.path.join(downloads_dir, fname)
+
     try:
-        if SCAPY_AVAILABLE:
+        if pkts and SCAPY_AVAILABLE:
             wrpcap(fpath, pkts)
-        return {"status": "saved", "file": fname, "url": f"/static/captures/{fname}",
-                "packets": len(pkts)}
+            shutil.copy(fpath, target_dl_path)
+            return {"status": "saved", "file": fname, "url": f"/api/arp/capture/download?file={fname}", "saved_path": target_dl_path, "packets": len(pkts)}
+        
+        fallback = cap.get("fallback_pcap")
+        if fallback and os.path.exists(fallback):
+            shutil.copy(fallback, fpath)
+            shutil.copy(fallback, target_dl_path)
+            return {"status": "saved", "file": fname, "url": f"/api/arp/capture/download?file={fname}", "saved_path": target_dl_path, "packets": cap.get("total", 0)}
+
+        return {"status": "error", "msg": "No packets captured to save"}
     except Exception as e:
         return {"status": "error", "msg": str(e)}

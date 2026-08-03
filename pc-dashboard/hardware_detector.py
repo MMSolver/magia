@@ -274,7 +274,14 @@ def scan_all_hardware() -> dict:
         for line in r.stdout.splitlines():
             if "hci" in line and ":" in line:
                 name = line.split(":")[0].strip()
-                bt_adapters.append({"name": name, "status": "UP" if "UP RUNNING" in line else "DOWN"})
+                is_up = "UP RUNNING" in line
+                if not is_up:
+                    try:
+                        subprocess.run(["hciconfig", name, "up"], capture_output=True, timeout=2)
+                        is_up = True
+                    except Exception:
+                        pass
+                bt_adapters.append({"name": name, "status": "UP" if is_up else "DOWN"})
     except Exception:
         pass
 

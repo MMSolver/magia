@@ -49,6 +49,7 @@
                 <button class="nav-btn" id="nav-et" onclick="switchTab('tab-evil-twin', this)">👿 Evil Twin & Captive Portal</button>
                 <button class="nav-btn" id="nav-sniff" onclick="switchTab('tab-sniffer', this)">🔎 Packet Sniffer & Deauth Detect</button>
                 <button class="nav-btn" id="nav-csi" onclick="switchTab('tab-csi', this)">🛰️ Wi-Fi CSI Motion Radar</button>
+                <button class="nav-btn" id="nav-adsb" onclick="switchTab('tab-adsb', this)">✈️ ADS-B Flight Radar & 1090MHz</button>
                 <button class="nav-btn" id="nav-iptracer" onclick="switchTab('tab-iptracer', this)">🌐 IP Tracer</button>
                 <button class="nav-btn" id="nav-meshtastic" onclick="switchTab('tab-meshtastic', this)">📡 Meshtastic LoRa Mesh</button>
                 <button class="nav-btn" id="nav-forensics" onclick="switchTab('tab-forensics', this)">🔬 Digital Forensics</button>
@@ -58,12 +59,107 @@
                 <button class="nav-btn" id="nav-audio" onclick="switchTab('tab-audio', this)">🎙️ Realtime Audio FFT</button>
                 <button class="nav-btn" id="nav-hw" onclick="switchTab('tab-hardware', this)">⚙️ Linux Hardware Info</button>
                 <button class="nav-btn" id="nav-flasher" onclick="switchTab('tab-flasher', this)" style="border-color:var(--border-cyan);color:var(--border-cyan);font-weight:bold;margin-top:6px">⚡ Web Flasher & Matrix</button>
+                <button class="nav-btn" id="nav-watchdogs" onclick="switchTab('tab-watchdogs', this)" style="border-color:var(--neon-magenta);color:var(--neon-magenta);font-weight:bold;margin-top:6px">🎮 WatchDogsGo Hub</button>
             </nav>
         </aside>
 
         <!-- Center Dynamic View Panel -->
         <main class="panel">
             
+            <!-- ══════════ WATCHDOGSGO HUB & QUESTS ══════════ -->
+            <section id="tab-watchdogs" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>🎮 WATCHDOGSGO // GAME HUB &amp; QUEST SYSTEM</span>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <span id="wdg-user-badge" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">OFFLINE</span>
+                        <button class="btn-cyber" id="btn-wdg-sync" onclick="triggerWdgCloudSync()" style="border-color:var(--neon-blue);color:var(--neon-blue)">
+                            ☁️ Sync Cloud
+                        </button>
+                        <button class="btn-cyber" id="btn-wdg-connect" onclick="handleWdgConnect()" style="border-color:var(--neon-magenta);color:var(--neon-magenta)">
+                            🔌 Connect Profile
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Top Profile & XP Telemetry Card -->
+                <div style="background:rgba(0,0,0,0.5);border:1px solid var(--neon-magenta);border-radius:6px;padding:14px;margin-bottom:12px;box-shadow:0 0 15px rgba(255,0,127,0.15)">
+                    <div style="display:grid;grid-template-columns: 1.2fr 2fr 1fr;gap:15px;align-items:center">
+                        <!-- Level & Title -->
+                        <div>
+                            <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">PLAYER RANK / LEVEL</div>
+                            <div id="wdg-lvl-title" style="font-family:var(--font-mono);font-size:1.1rem;color:var(--neon-yellow);font-weight:bold">Lv.1 NOOB</div>
+                            <div id="wdg-status-text" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);margin-top:2px">Status: Standby</div>
+                        </div>
+
+                        <!-- XP Progress Bar -->
+                        <div>
+                            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.75rem;margin-bottom:4px">
+                                <span style="color:var(--border-cyan)">EXPERIENCE (XP)</span>
+                                <span id="wdg-xp-val" style="color:var(--neon-orange)">0 / 100 XP</span>
+                            </div>
+                            <div style="width:100%;height:10px;background:rgba(0,0,0,0.6);border:1px solid rgba(0,243,255,0.3);border-radius:5px;overflow:hidden">
+                                <div id="wdg-xp-bar" style="width:0%;height:100%;background:linear-gradient(90deg, #ff007f, #ffaa00);transition:width 0.4s"></div>
+                            </div>
+                        </div>
+
+                        <!-- Connection Badge -->
+                        <div style="text-align:right">
+                            <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">SERVER SYNC</div>
+                            <div id="wdg-conn-status" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--border-red);font-weight:bold">NOT CONNECTED</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Badges & Stats Grid -->
+                <div style="display:grid;grid-template-columns: 1fr 1fr;gap:12px;margin-bottom:12px">
+                    <!-- Badges -->
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
+                        <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold;margin-bottom:6px">
+                            🏆 EARNED BADGES &amp; ACHIEVEMENTS
+                        </div>
+                        <div id="wdg-badges-container" style="display:flex;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:0.75rem">
+                            <span style="color:var(--text-muted);font-size:0.75rem">No badges synchronized yet.</span>
+                        </div>
+                    </div>
+
+                    <!-- Loot Stats -->
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(255,170,0,0.2);border-radius:6px;padding:10px">
+                        <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--neon-orange);font-weight:bold;margin-bottom:6px">
+                            📊 LOOT DATABASE TOTALS
+                        </div>
+                        <div id="wdg-totals-container" style="display:grid;grid-template-columns: 1fr 1fr;gap:6px;font-family:var(--font-mono);font-size:0.73rem;color:#fff">
+                            <div>📡 WiFi Nets: <span id="wdg-tot-wifi" style="color:var(--border-cyan)">0</span></div>
+                            <div>📶 BLE Devices: <span id="wdg-tot-ble" style="color:var(--border-cyan)">0</span></div>
+                            <div>⚡ Handshakes: <span id="wdg-tot-hs" style="color:var(--border-green)">0</span></div>
+                            <div>💬 Mesh Nodes: <span id="wdg-tot-mesh" style="color:var(--neon-yellow)">0</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quests Table -->
+                <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                        <span style="font-family:var(--font-mono);font-size:0.82rem;color:var(--border-green);font-weight:bold">
+                            🎯 ACTIVE MISSIONS &amp; XP REWARDS
+                        </span>
+                        <button class="btn-cyber" onclick="fetchWdgState()" style="font-size:0.7rem;padding:3px 8px">🔄 Refresh Quests</button>
+                    </div>
+                    <table class="cyber-table" style="font-size:0.75rem">
+                        <thead>
+                            <tr>
+                                <th>Mission Title</th>
+                                <th>Description</th>
+                                <th>Reward</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wdg-quests-body">
+                            <tr><td colspan="4" style="text-align:center;color:var(--text-muted)">Loading game quests...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
             <!-- ══════════ IP TRACER ══════════ -->
             <section id="tab-iptracer" class="tab-content" style="display:none">
                 <div class="panel-title">
@@ -709,9 +805,6 @@ Select a device on the left and start imaging or recovery.</span>
                     <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold;">🏷️ Broadcast BLE Name:</span>
                     <input type="text" id="ble-broadcast-name" value="SCR Keyboard" style="background:#050b14;border:1px solid var(--border-cyan);color:#00f3ff;font-family:var(--font-mono);font-size:0.8rem;padding:4px 8px;border-radius:4px;width:160px" placeholder="e.g. SCR Keyboard">
                     <button class="btn-cyber" id="btn-ble-broadcast" style="border-color:var(--border-green);color:var(--border-green);font-weight:bold" onclick="toggleBleNameBroadcast()">📡 Broadcast Name (Discoverable)</button>
-                    <div style="width:1px;height:20px;background:rgba(0,243,255,0.3)"></div>
-                    <button class="btn-cyber" id="btn-hid-server" style="border-color:#a855f7;color:#a855f7;font-weight:bold" onclick="startHidServer()" title="Start HID L2CAP Server — Phone connects TO US on PSM 0x11/0x13 after pairing">⌨️ Start HID Server</button>
-                    <span id="hid-server-status" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">HID: IDLE</span>
                 </div>
                 <div style="margin-bottom: 15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                     <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--neon-orange);font-weight:bold;">⚡ Spam Mode:</span>
@@ -1230,6 +1323,103 @@ Select a device on the left and start imaging or recovery.</span>
                     <div>
                         <div style="font-size:0.8rem;color:var(--neon-orange);margin-bottom:4px;font-family:var(--font-mono)">📊 64 SUBCARRIER SIGNAL VARIANCE</div>
                         <canvas id="csi-heatmap-canvas" style="width:100%;height:320px;background:#03060d;border:1px solid rgba(0,243,255,0.3);border-radius:6px"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ══════════ ADS-B FLIGHT RADAR & 1090MHz ══════════ -->
+            <section id="tab-adsb" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>✈️ ADS-B FLIGHT RADAR &amp; 1090MHz MODE-S TRACKER</span>
+                    <div style="display:flex;gap:8px;align-items:center">
+                        <span id="adsb-mode-badge" style="font-family:var(--font-mono);font-size:0.75rem;padding:4px 10px;border-radius:4px;background:rgba(255,170,0,0.15);border:1px solid #ffaa00;color:#ffaa00;font-weight:bold">
+                            🌐 ONLINE MODE
+                        </span>
+                        <button class="btn-cyber" id="btn-adsb-refresh" onclick="toggleAdsbTracking()" style="border-color:#ff3366;color:#ff3366;font-weight:bold">
+                            🛑 Stop Radar Tracking
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ONLINE MODE Coordinates Input Bar -->
+                <div id="adsb-online-coords-bar" style="background:rgba(0,10,20,0.6);border:1px solid rgba(255,170,0,0.3);border-radius:6px;padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                    <div style="display:flex;align-items:center;gap:12px">
+                        <span style="font-family:var(--font-mono);font-size:0.8rem;color:#ffaa00;font-weight:bold">
+                            🌐 ONLINE MODE RADAR LOCATION:
+                        </span>
+                        <div style="display:flex;align-items:center;gap:6px">
+                            <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">Latitude:</label>
+                            <input id="adsb-lat-input" type="number" step="0.0001" value="41.0082" style="width:100px;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:4px 8px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem">
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px">
+                            <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">Longitude:</label>
+                            <input id="adsb-lon-input" type="number" step="0.0001" value="28.9784" style="width:100px;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:4px 8px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem">
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn-cyber" onclick="fetchAdsbFlights()" style="border-color:#ffaa00;color:#ffaa00;font-weight:bold;font-size:0.75rem;padding:4px 14px">
+                            🔍 Track Coordinates
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Metrics -->
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);padding:8px;border-radius:4px;font-family:var(--font-mono)">
+                        <div style="font-size:0.72rem;color:var(--text-muted)">TRACKED AIRCRAFT</div>
+                        <div id="adsb-stat-count" style="font-size:1.1rem;color:var(--border-cyan);font-weight:bold">0 Flights</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);padding:8px;border-radius:4px;font-family:var(--font-mono)">
+                        <div style="font-size:0.72rem;color:var(--text-muted)">MAX ALTITUDE</div>
+                        <div id="adsb-stat-alt" style="font-size:1.1rem;color:var(--border-green);font-weight:bold">0 ft</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);padding:8px;border-radius:4px;font-family:var(--font-mono)">
+                        <div style="font-size:0.72rem;color:var(--text-muted)">TOP SPEED</div>
+                        <div id="adsb-stat-speed" style="font-size:1.1rem;color:var(--neon-orange);font-weight:bold">0 kts</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);padding:8px;border-radius:4px;font-family:var(--font-mono)">
+                        <div style="font-size:0.72rem;color:var(--text-muted)">TRANSPONDER FREQ</div>
+                        <div style="font-size:1.1rem;color:#ff007f;font-weight:bold">1090.00 MHz</div>
+                    </div>
+                </div>
+
+                <!-- Polar Radar Sweep & Aircraft Table Split View -->
+                <div style="display:grid;grid-template-columns:320px 1fr;gap:12px;margin-bottom:14px">
+                    <!-- Left: Radar Sweep Scope -->
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.25);border-radius:6px;padding:10px;text-align:center">
+                        <div style="font-size:0.8rem;color:var(--border-cyan);margin-bottom:6px;font-family:var(--font-mono);font-weight:bold">
+                            📡 POLAR FLIGHT SCOPE (1090 MHz)
+                        </div>
+                        <canvas id="adsb-radar-canvas" width="300" height="300" style="width:300px;height:300px;background:#020710;border:1px solid var(--border-cyan);border-radius:50%;box-shadow:0 0 15px rgba(0,243,255,0.15)"></canvas>
+                    </div>
+
+                    <!-- Right: Flight Telemetry Table -->
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.25);border-radius:6px;padding:10px">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                            <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-green);font-weight:bold">
+                                ✈️ LIVE FLIGHT TELEMETRY
+                            </span>
+                            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">Auto Refresh 5s</span>
+                        </div>
+                        <div style="max-height:300px;overflow-y:auto">
+                            <table class="cyber-table" style="font-size:0.73rem">
+                                <thead>
+                                    <tr>
+                                        <th>ICAO</th>
+                                        <th>Callsign</th>
+                                        <th>Country</th>
+                                        <th>Altitude</th>
+                                        <th>Speed</th>
+                                        <th>Heading</th>
+                                        <th>Squawk</th>
+                                        <th>Source</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adsb-table-body">
+                                    <tr><td colspan="8" style="text-align:center;color:var(--text-muted)">Click 'Fetch Live Flights' or enter coordinates to display aircraft telemetry.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -2047,15 +2237,18 @@ Select a device on the left and start imaging or recovery.</span>
         async function startHidServer() {
             const btn = document.getElementById('btn-hid-server');
             const st  = document.getElementById('hid-server-status');
+            const sel = document.getElementById('ble-adapter-select');
+            const adapter = sel ? sel.value : 'hci0';
             if (btn) { btn.innerText = '⏳ HID Listening...'; btn.disabled = true; }
-            if (st)  { st.innerText = 'HID: LISTENING'; st.style.color = '#a855f7'; }
-            logMessage('⌨️ BLE HID L2CAP Server started — waiting for phone connection on PSM 0x11/0x13...');
+            if (st)  { st.innerText = `HID: LISTENING (${adapter})`; st.style.color = '#a855f7'; }
+            logMessage(`⌨️ BLE HID L2CAP Server started on ${adapter} — waiting for phone on PSM 0x11/0x13...`);
             try {
                 const res  = await fetch('/api/ble/hid_server', {
-                    method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({adapter})
                 });
                 const data = await res.json();
-                logMessage(`⌨️ HID Server: ${data.status} (Ctrl PSM: ${data.psm_ctrl}, Intr PSM: ${data.psm_intr})`);
+                logMessage(`⌨️ HID Server: ${data.status} | adapter: ${data.adapter||adapter} | MAC: ${data.mac||'?'} | Ctrl PSM: ${data.psm_ctrl}, Intr PSM: ${data.psm_intr}`);
                 // Poll for connection
                 let pollCount = 0;
                 const pollHid = setInterval(async () => {
@@ -2067,11 +2260,11 @@ Select a device on the left and start imaging or recovery.</span>
                         if (btn) { btn.innerText = '✅ HID Connected'; btn.disabled = false; btn.style.color='var(--border-green)'; btn.style.borderColor='var(--border-green)'; }
                         if (st)  { st.innerText = `HID: ${connected}`; st.style.color = 'var(--border-green)'; }
                         logMessage(`✅ HID Keyboard channel open with ${connected} — Ducky Script ready!`);
-                    } else if (pollCount > 60) {
+                    } else if (pollCount > 90) {
                         clearInterval(pollHid);
                         if (btn) { btn.innerText = '⌨️ Start HID Server'; btn.disabled = false; }
                         if (st)  { st.innerText = 'HID: TIMEOUT'; st.style.color = 'var(--border-red)'; }
-                        logMessage('[~] HID Server: no connection after 60s. Try again.');
+                        logMessage('[~] HID Server: no connection after 90s. Try again.');
                     }
                 }, 1000);
             } catch(e) {
@@ -2165,14 +2358,16 @@ Select a device on the left and start imaging or recovery.</span>
         }
 
         async function runBadBleDucky(mac) {
-            const safeM = mac.replace(/:/g, '_');
+            const safeM  = mac.replace(/:/g, '_');
             const script = document.getElementById(`ducky-code-${safeM}`).value || '';
             const delay  = document.getElementById(`ducky-delay-${safeM}`).value || 50;
-            logMessage(`▶️ Executing BadBLE Ducky Payload on ${mac}...`);
+            const sel    = document.getElementById('ble-adapter-select');
+            const adapter= sel ? sel.value : 'hci0';
+            logMessage(`▶️ Executing BadBLE Ducky Payload on ${mac} via ${adapter}...`);
             playBleSound();
             const res = await fetch('/api/ble/ducky/run', {
                 method:'POST', headers:{'Content-Type':'application/json'},
-                body: JSON.stringify({mac, script, delay: parseInt(delay)})
+                body: JSON.stringify({mac, script, delay: parseInt(delay), adapter})
             });
             const data = await res.json();
             logMessage(`Ducky Payload running! XP +${data.xp_gained||75}`);
@@ -4571,6 +4766,443 @@ Select a device on the left and start imaging or recovery.</span>
         setTimeout(meshRefreshPorts, 1000);
     </script>
 
+    <!-- Cyberpunk API Key Modal Pop-up -->
+    <div id="wdg-api-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:9999;justify-content:center;align-items:center">
+        <div style="background:#020a12;border:1px solid #ff007f;box-shadow:0 0 25px rgba(255,0,127,0.4);padding:25px;border-radius:8px;width:450px;text-align:center">
+            <h3 style="font-family:var(--font-mono);color:#ffaa00;margin-bottom:10px">🔑 ENTER WDGWARS.PL API KEY</h3>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:15px">Register on wdgwars.pl to get your 64-character hex key.</p>
+            <input id="wdg-api-input" type="password" placeholder="e.g. 64-character hex key..." style="width:100%;background:#000;border:1px solid #ff007f;color:#ffaa00;padding:10px;font-family:var(--font-mono);font-size:0.85rem;border-radius:4px;margin-bottom:15px">
+            <div style="display:flex;gap:10px;justify-content:center">
+                <button class="btn-cyber" onclick="submitWdgApiKey()" style="border-color:#00ff66;color:#00ff66">⚡ Save &amp; Link Profile</button>
+                <button class="btn-cyber" onclick="closeWdgModal()" style="border-color:var(--border-red);color:var(--border-red)">✕ Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ══════════ WATCHDOGSGO INTEGRATION ENGINE JS ══════════ */
+        let wdgConnected = false;
+
+        function fetchWdgState() {
+            fetch('/api/watchdogs/state')
+                .then(r => r.json())
+                .then(data => {
+                    updateWdgUI(data);
+                })
+                .catch(err => console.error("WatchDogs state error:", err));
+        }
+
+        function updateWdgUI(data) {
+            if (!data) return;
+            
+            // Level & XP
+            const lvlInfo = data.level_info || {};
+            document.getElementById('wdg-lvl-title').innerText = `Lv.${lvlInfo.level || 1} ${lvlInfo.title || 'NOOB'}`;
+            document.getElementById('wdg-xp-val').innerText = `${lvlInfo.xp || 0} / ${lvlInfo.next_xp || 100} XP`;
+            document.getElementById('wdg-xp-bar').style.width = `${lvlInfo.progress_pct || 0}%`;
+
+            // Totals
+            const t = data.totals || {};
+            document.getElementById('wdg-tot-wifi').innerText = t.wardriving || 0;
+            document.getElementById('wdg-tot-ble').innerText = t.bt_devices || 0;
+            document.getElementById('wdg-tot-hs').innerText = t.pcap || 0;
+            document.getElementById('wdg-tot-mesh').innerText = t.mc_nodes || 0;
+
+            // Badges
+            const badgesDiv = document.getElementById('wdg-badges-container');
+            if (data.badges && data.badges.length > 0) {
+                badgesDiv.innerHTML = data.badges.map(b => 
+                    `<span style="padding:2px 8px;border-radius:3px;background:rgba(255,0,127,0.15);border:1px solid #ff007f;color:#ffaa00">🏅 ${b}</span>`
+                ).join('');
+            } else {
+                badgesDiv.innerHTML = `<span style="color:var(--text-muted)">No badges synchronized yet.</span>`;
+            }
+
+            // Quests
+            const questsBody = document.getElementById('wdg-quests-body');
+            if (data.quests && data.quests.length > 0) {
+                questsBody.innerHTML = data.quests.map(q => {
+                    let actionHtml = '';
+                    if (q.claimed) {
+                        actionHtml = `<span style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.75rem">✔ CLAIMED</span>`;
+                    } else if (q.completed) {
+                        actionHtml = `<button class="btn-cyber" style="font-size:0.7rem;padding:3px 10px;border-color:#00ff66;color:#00ff66;font-weight:bold" onclick="claimWdgQuest('${q.id}')">
+                                        ⚡ Claim Reward
+                                    </button>`;
+                    } else {
+                        actionHtml = `<span style="color:var(--neon-orange);font-family:var(--font-mono);font-size:0.75rem">⏳ ${q.progress} / ${q.goal}</span>`;
+                    }
+
+                    return `
+                        <tr>
+                            <td style="font-weight:bold;color:var(--border-cyan)">${q.title}</td>
+                            <td style="color:var(--text-muted)">${q.desc}</td>
+                            <td style="color:var(--neon-orange);font-weight:bold">${q.reward}</td>
+                            <td>${actionHtml}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Connected state & Profile
+            if (data.has_api_key) {
+                setWdgConnectedState(true, data.username, data.gang, data.api_key_masked);
+            } else {
+                setWdgConnectedState(false);
+            }
+        }
+
+        function handleWdgConnect() {
+            if (wdgConnected) {
+                if (confirm("Profile is currently connected. Do you want to disconnect or change your API key?")) {
+                    disconnectWdgProfile();
+                } else {
+                    fetchWdgState();
+                }
+            } else {
+                document.getElementById('wdg-api-modal').style.display = 'flex';
+            }
+        }
+
+        function disconnectWdgProfile() {
+            fetch('/api/watchdogs/disconnect', { method: 'POST' })
+                .then(r => r.json())
+                .then(res => {
+                    updateWdgUI(res.state);
+                });
+        }
+
+        function triggerWdgCloudSync() {
+            const btn = document.getElementById('btn-wdg-sync');
+            btn.innerText = '⏳ Syncing...';
+            btn.disabled = true;
+
+            fetch('/api/watchdogs/sync', { method: 'POST' })
+                .then(r => r.json())
+                .then(res => {
+                    btn.innerText = '☁️ Sync Cloud';
+                    btn.disabled = false;
+                    if (res.msg) {
+                        alert(res.msg);
+                    }
+                    if (res.state) {
+                        updateWdgUI(res.state);
+                    }
+                })
+                .catch(err => {
+                    btn.innerText = '☁️ Sync Cloud';
+                    btn.disabled = false;
+                    alert("Cloud sync failed: " + err);
+                });
+        }
+
+        function submitWdgApiKey() {
+            const key = document.getElementById('wdg-api-input').value.trim();
+            if (key.length >= 8) {
+                fetch('/api/watchdogs/connect', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ api_key: key })
+                })
+                .then(r => r.json())
+                .then(res => {
+                    closeWdgModal();
+                    if (res.status === 'connected') {
+                        updateWdgUI(res.state);
+                    } else {
+                        alert("Failed to connect: " + (res.msg || "Unknown error"));
+                    }
+                })
+                .catch(err => {
+                    closeWdgModal();
+                    alert("Error connecting to server.");
+                });
+            } else {
+                alert("Please enter a valid API key.");
+            }
+        }
+
+        function closeWdgModal() {
+            document.getElementById('wdg-api-modal').style.display = 'none';
+        }
+
+        function setWdgConnectedState(connected, username = "", gang = "", keyMasked = "") {
+            wdgConnected = connected;
+            const navBtn = document.getElementById('nav-watchdogs');
+            const connectBtn = document.getElementById('btn-wdg-connect');
+            const userBadge = document.getElementById('wdg-user-badge');
+            const connStatus = document.getElementById('wdg-conn-status');
+            const statusText = document.getElementById('wdg-status-text');
+
+            if (connected) {
+                navBtn.classList.add('nav-btn-wdg-connected');
+                connectBtn.innerHTML = '🟢 CONNECTED';
+                connectBtn.style.borderColor = '#00ff66';
+                connectBtn.style.color = '#00ff66';
+
+                const nickDisplay = username ? `👤 NICK: ${username.toUpperCase()}${gang ? ' [' + gang + ']' : ''}` : `⚡ LINKED (${keyMasked || 'KEY'})`;
+                userBadge.innerHTML = nickDisplay;
+                userBadge.style.color = '#ffaa00';
+                userBadge.style.fontWeight = 'bold';
+                userBadge.style.fontSize = '0.85rem';
+
+                connStatus.innerText = 'SYNCED (wdgwars.pl)';
+                connStatus.style.color = 'var(--border-green)';
+                if (statusText) statusText.innerText = `Operator: ${username || 'Connected'}`;
+            } else {
+                navBtn.classList.remove('nav-btn-wdg-connected');
+                connectBtn.innerHTML = '🔌 Connect Profile';
+                connectBtn.style.borderColor = 'var(--neon-magenta)';
+                connectBtn.style.color = 'var(--neon-magenta)';
+
+                userBadge.innerHTML = 'OFFLINE';
+                userBadge.style.color = 'var(--text-muted)';
+                userBadge.style.fontWeight = 'normal';
+                userBadge.style.fontSize = '0.75rem';
+
+                connStatus.innerText = 'NOT CONNECTED';
+                connStatus.style.color = 'var(--border-red)';
+                if (statusText) statusText.innerText = 'Status: Standby';
+            }
+        }
+
+        function claimWdgQuest(qid) {
+            fetch('/api/watchdogs/claim_quest', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ quest_id: qid })
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.msg) {
+                    alert(res.msg);
+                }
+                if (res.state) {
+                    updateWdgUI(res.state);
+                }
+            })
+            .catch(err => {
+                alert("Claim failed: " + err);
+            });
+        }
+
+        // ── ADS-B Flight Radar ────────────────────────────────────────────────
+        let adsbTimer = null;
+        let adsbAnimId = null;
+        let adsbSweepAngle = 0;
+        let adsbAircraftList = [];
+        let adsbCenterLat = 41.0082;
+        let adsbCenterLon = 28.9784;
+        let adsbIsTracking = false;
+
+        function toggleAdsbTracking() {
+            if (adsbIsTracking) {
+                stopAdsbTracking();
+            } else {
+                startAdsbTracking();
+            }
+        }
+
+        function startAdsbTracking() {
+            adsbIsTracking = true;
+            const btn = document.getElementById('btn-adsb-refresh');
+            if (btn) {
+                btn.innerHTML = '🛑 Stop Radar Tracking';
+                btn.style.borderColor = '#ff3366';
+                btn.style.color = '#ff3366';
+            }
+            fetchAdsbFlights();
+            if (!adsbTimer) {
+                adsbTimer = setInterval(fetchAdsbFlights, 6000);
+            }
+            if (!adsbAnimId) {
+                adsbAnimId = requestAnimationFrame(drawAdsbRadarLoop);
+            }
+            logMessage('✈️ ADS-B Radar Tracking STARTED.');
+        }
+
+        function stopAdsbTracking() {
+            adsbIsTracking = false;
+            if (adsbTimer) {
+                clearInterval(adsbTimer);
+                adsbTimer = null;
+            }
+            if (adsbAnimId) {
+                cancelAnimationFrame(adsbAnimId);
+                adsbAnimId = null;
+            }
+            const btn = document.getElementById('btn-adsb-refresh');
+            if (btn) {
+                btn.innerHTML = '📡 Start Radar Tracking';
+                btn.style.borderColor = '#00ff66';
+                btn.style.color = '#00ff66';
+            }
+            logMessage('✈️ ADS-B Radar Tracking STOPPED.');
+        }
+
+        async function fetchAdsbFlights() {
+            const lat = parseFloat(document.getElementById('adsb-lat-input').value || 41.0082);
+            const lon = parseFloat(document.getElementById('adsb-lon-input').value || 28.9784);
+            adsbCenterLat = lat;
+            adsbCenterLon = lon;
+
+            try {
+                const res = await fetch(`/api/adsb/aircraft?lat=${lat}&lon=${lon}`);
+                const data = await res.json();
+
+                // Update Hardware / Mode badge
+                const badge = document.getElementById('adsb-mode-badge');
+                if (badge) {
+                    if (data.info && data.info.hardware_present) {
+                        badge.innerText = `🟢 ${data.info.hardware_name}`;
+                        badge.style.borderColor = '#00ff66';
+                        badge.style.color = '#00ff66';
+                        badge.style.background = 'rgba(0,255,102,0.15)';
+                    } else {
+                        badge.innerText = `🌐 ONLINE MODE (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
+                        badge.style.borderColor = '#ffaa00';
+                        badge.style.color = '#ffaa00';
+                        badge.style.background = 'rgba(255,170,0,0.15)';
+                    }
+                }
+
+                adsbAircraftList = data.aircraft || [];
+                document.getElementById('adsb-stat-count').innerText = `${adsbAircraftList.length} Flights`;
+
+                let maxAlt = 0;
+                let topSpeed = 0;
+                adsbAircraftList.forEach(a => {
+                    if (a.altitude > maxAlt) maxAlt = a.altitude;
+                    if (a.speed > topSpeed) topSpeed = a.speed;
+                });
+                document.getElementById('adsb-stat-alt').innerText = `${maxAlt.toLocaleString()} ft`;
+                document.getElementById('adsb-stat-speed').innerText = `${topSpeed} kts`;
+
+                // Render Table
+                const tbody = document.getElementById('adsb-table-body');
+                if (tbody) {
+                    if (adsbAircraftList.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">No flights tracked in this sector right now.</td></tr>`;
+                    } else {
+                        tbody.innerHTML = adsbAircraftList.map(a => `
+                            <tr>
+                                <td style="font-weight:bold;color:var(--border-cyan);font-family:var(--font-mono)">${a.icao}</td>
+                                <td style="color:#fff;font-weight:bold;font-family:var(--font-mono)">${a.callsign}</td>
+                                <td style="color:var(--text-muted)">${a.country || 'International'}</td>
+                                <td style="color:var(--border-green);font-weight:bold">${a.altitude.toLocaleString()} ft</td>
+                                <td style="color:var(--neon-orange);font-weight:bold">${a.speed} kts</td>
+                                <td style="color:var(--text-muted)">${a.heading}°</td>
+                                <td style="color:#ff007f;font-weight:bold">${a.squawk}</td>
+                                <td><span style="font-size:0.68rem;padding:2px 6px;border-radius:3px;background:rgba(0,243,255,0.15);color:var(--border-cyan)">${a.mode}</span></td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+
+            } catch (err) {
+                logMessage('ADS-B: Failed to fetch flight telemetry.');
+            }
+        }
+
+        function drawAdsbRadarLoop() {
+            const cvs = document.getElementById('adsb-radar-canvas');
+            if (!cvs) return;
+            const ctx = cvs.getContext('2d');
+            const w = cvs.width;
+            const h = cvs.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const maxR = w / 2 - 12;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // 1. Concentric Radar Rings
+            ctx.strokeStyle = 'rgba(0, 243, 255, 0.2)';
+            ctx.lineWidth = 1;
+            for (let r = 0.25; r <= 1.0; r += 0.25) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, maxR * r, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // 2. Crosshairs & Cardinal Directions
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - maxR); ctx.lineTo(cx, cy + maxR);
+            ctx.moveTo(cx - maxR, cy); ctx.lineTo(cx + maxR, cy);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(0, 243, 255, 0.6)';
+            ctx.font = '9px monospace';
+            ctx.fillText('N', cx - 3, cy - maxR + 10);
+            ctx.fillText('S', cx - 3, cy + maxR - 2);
+            ctx.fillText('E', cx + maxR - 10, cy + 3);
+            ctx.fillText('W', cx - maxR + 2, cy + 3);
+
+            // 3. Smooth Rotating Sonar Sweep Hand & Fading Cone Trail
+            adsbSweepAngle = (adsbSweepAngle + 0.03) % (Math.PI * 2);
+
+            // Leading Sweep Line
+            ctx.strokeStyle = '#00ff66';
+            ctx.shadowColor = '#00ff66';
+            ctx.shadowBlur = 12;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(adsbSweepAngle) * maxR, cy + Math.sin(adsbSweepAngle) * maxR);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // 4. Aircraft Blips
+            adsbAircraftList.forEach(a => {
+                let px = cx;
+                let py = cy;
+                if (a.lat && a.lon) {
+                    const dLat = (a.lat - adsbCenterLat) * 1.5;
+                    const dLon = (a.lon - adsbCenterLon) * 1.5;
+                    px = cx + dLon * maxR;
+                    py = cy - dLat * maxR;
+
+                    // Clamp to radar boundary
+                    const dist = Math.sqrt((px - cx) ** 2 + (py - cy) ** 2);
+                    if (dist > maxR - 8) {
+                        px = cx + ((px - cx) / dist) * (maxR - 8);
+                        py = cy + ((py - cy) / dist) * (maxR - 8);
+                    }
+                }
+
+                // Glowing Aircraft Blip
+                ctx.fillStyle = '#00ff66';
+                ctx.shadowColor = '#00ff66';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.arc(px, py, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // Callsign label
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '9px monospace';
+                ctx.fillText(a.callsign || a.icao, px + 6, py + 3);
+            });
+
+            if (adsbIsTracking) {
+                adsbAnimId = requestAnimationFrame(drawAdsbRadarLoop);
+            }
+        }
+
+        // Auto fetch and animate when tab-adsb is active
+        const origSwitchTab = switchTab;
+        switchTab = function(tabId, btn) {
+            origSwitchTab(tabId, btn);
+            if (tabId === 'tab-adsb') {
+                startAdsbTracking();
+            } else {
+                stopAdsbTracking();
+            }
+        };
+
+        setTimeout(fetchWdgState, 1500);
+    </script>
 
 </body>
 </html>

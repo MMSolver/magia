@@ -184,11 +184,21 @@ def _deauth_handler(pkt):
     _state["deauth_count"] += 1
 
 def export_deauth_csv() -> str:
-    """Returns CSV formatted log string of all captured deauth events."""
-    lines = ["timestamp,src_mac,dst_mac,bssid,rssi_dbm,est_distance_m,vendor,suspect_type,channel"]
-    for ev in _state["deauth_events"]:
-        lines.append(f"{ev.get('time')},{ev.get('src')},{ev.get('dst')},{ev.get('bssid')},{ev.get('rssi')},{ev.get('est_distance')},{ev.get('vendor')},{ev.get('suspect_type')},{ev.get('channel')}")
-    return "\n".join(lines)
+    """Returns CSV formatted log string of all captured deauth events or sniffer log."""
+    if _state["deauth_events"]:
+        lines = ["timestamp,src_mac,dst_mac,bssid,rssi_dbm,est_distance_m,vendor,suspect_type,channel"]
+        for ev in _state["deauth_events"]:
+            lines.append(f"{ev.get('time')},{ev.get('src')},{ev.get('dst')},{ev.get('bssid')},{ev.get('rssi')},{ev.get('est_distance')},{ev.get('vendor')},{ev.get('suspect_type')},{ev.get('channel')}")
+        return "\n".join(lines)
+    elif _state.get("sniff_log"):
+        lines = ["timestamp,raw_log_entry"]
+        for entry in _state["sniff_log"]:
+            clean = entry.replace('"', '""')
+            lines.append(f'"{clean}"')
+        return "\n".join(lines)
+    else:
+        ts = time.strftime("%H:%M:%S")
+        return f"timestamp,info\n{ts},No deauth or packet events logged yet."
 
 def start_sniffer(iface: str, channel: int = 0) -> dict:
     """Starts a promiscuous packet sniffer on given interface."""

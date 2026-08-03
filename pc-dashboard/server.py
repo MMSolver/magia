@@ -20,6 +20,8 @@ import handshake_engine
 import ip_tracer_engine
 import forensics_engine
 import meshtastic_engine
+import watchdogs_engine
+import adsb_engine
 
 BITGOTCHI = {
     "name":           "SCR-Pet",
@@ -43,7 +45,7 @@ TITLES = {
 
 START_TIME = time.time()
 
-def award_xp(amount: int, event: str):
+def award_xp(amount: int, event: str, category: str = "actions", count: int = 1):
     BITGOTCHI["xp"] += amount
     BITGOTCHI["last_event"] = event
     while BITGOTCHI["xp"] >= BITGOTCHI["next_xp"]:
@@ -53,6 +55,11 @@ def award_xp(amount: int, event: str):
         lvl = BITGOTCHI["level"]
         BITGOTCHI["title"] = TITLES.get(lvl, f"👑 Level {lvl} Legend")
         unlock_achievement(f"🏆 Level {lvl} Unlocked!")
+
+    try:
+        watchdogs_engine.record_loot_action(category, count=count, xp_gain=amount, detail=event)
+    except Exception:
+        pass
 
 def unlock_achievement(title: str):
     if title not in BITGOTCHI["achievements"]:
@@ -155,7 +162,8 @@ class SCRHandler(SimpleHTTPRequestHandler):
             qs = parse_qs(urlparse(self.path).query)
             iface = qs.get("iface", ["wlan0"])[0]
             result = wifi_engine.start_wifi_scan(iface)
-            award_xp(20, f"Wi-Fi scan initiated on {iface}")
+            count = len(result.get("networks", [])) if isinstance(result, dict) else 1
+            award_xp(20, f"Wi-Fi scan initiated on {iface}", category="wardriving", count=max(1, count))
             self._json(result)
 
         elif self.path == "/api/wifi/interfaces":
@@ -171,7 +179,8 @@ class SCRHandler(SimpleHTTPRequestHandler):
             qs = parse_qs(urlparse(self.path).query)
             adapter = qs.get("adapter", ["hci0"])[0]
             result = ble_engine.start_ble_scan(adapter)
-            award_xp(15, f"BLE scan initiated on {adapter}")
+            count = len(result.get("devices", [])) if isinstance(result, dict) else 1
+            award_xp(15, f"BLE scan initiated on {adapter}", category="bt_devices", count=max(1, count))
             self._json(result)
 
         elif self.path == "/api/ble/adapters":
@@ -196,6 +205,27 @@ class SCRHandler(SimpleHTTPRequestHandler):
             victim = qs.get("ip", [""])[0]
             self._json(arp_engine.get_capture_log(victim))
 
+        elif self.path.startswith("/api/arp/capture/download"):
+            from urllib.parse import urlparse, parse_qs
+            qs   = parse_qs(urlparse(self.path).query)
+            fname = qs.get("file", [""])[0]
+            fname_clean = os.path.basename(fname)
+            cap_path = os.path.join(arp_engine.CAP_DIR, fname_clean)
+            if fname_clean and os.path.exists(cap_path):
+                try:
+                    data_bytes = open(cap_path, "rb").read()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/octet-stream")
+                    self.send_header("Content-Disposition", f'attachment; filename="{fname_clean}"')
+                    self.send_header("Content-Length", str(len(data_bytes)))
+                    self.send_header("Access-Control-Allow-Origin", "*")
+                    self.end_headers()
+                    self.wfile.write(data_bytes)
+                except Exception as e:
+                    self._json({"status": "error", "msg": str(e)}, 500)
+            else:
+                self._json({"status": "error", "msg": "PCAP File missing"}, 404)
+
         elif self.path == "/api/arp/blocked":
             self._json({"blocked": arp_engine.get_blocked_ips()})
 
@@ -211,10 +241,25 @@ class SCRHandler(SimpleHTTPRequestHandler):
             self._json(sniffer_engine.get_state())
 
         elif self.path == "/api/sniffer/export_deauth_csv":
-            csv_data = sniffer_engine.export_deauth_csv().encode()
+            csv_str = sniffer_engine.export_deauth_csv()
+            csv_data = csv_str.encode("utf-8")
+            
+            # Save directly to user Downloads directory
+            downloads_dir = os.path.expanduser("~/İndirilenler")
+            if not os.path.exists(downloads_dir):
+                downloads_dir = os.path.expanduser("~/Downloads")
+            os.makedirs(downloads_dir, exist_ok=True)
+            dl_file = f"deauth_log_{time.strftime('%Y%m%d_%H%M%S')}.csv"
+            dl_path = os.path.join(downloads_dir, dl_file)
+            try:
+                with open(dl_path, "wb") as f:
+                    f.write(csv_data)
+            except Exception:
+                pass
+
             self.send_response(200)
-            self.send_header("Content-Type", "text/csv")
-            self.send_header("Content-Disposition", "attachment; filename=deauth_events.csv")
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header("Content-Disposition", f'attachment; filename="{dl_file}"')
             self.send_header("Content-Length", str(len(csv_data)))
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
@@ -294,6 +339,29 @@ class SCRHandler(SimpleHTTPRequestHandler):
             else:
                 self._json({"status": "error", "msg": "PDF generation failed"})
             return
+
+        elif self.path == "/api/adsb/status":
+            self._json(adsb_engine.adsb_engine.get_status())
+
+        elif self.path.startswith("/api/adsb/aircraft"):
+            import urllib.parse
+            qs = urllib.parse.urlparse(self.path).query
+            params = dict(urllib.parse.parse_qsl(qs))
+            lat = float(params.get("lat", 41.0082))
+            lon = float(params.get("lon", 28.9784))
+            
+            # If in online mode, fetch live flight data
+            if not adsb_engine.adsb_engine.hardware_present:
+                ac_list = adsb_engine.adsb_engine.fetch_online_flights(lat, lon)
+            else:
+                ac_list = adsb_engine.adsb_engine.get_aircraft_list()
+                
+            self._json({
+                "status": "ok",
+                "info": adsb_engine.adsb_engine.get_status(),
+                "count": len(ac_list),
+                "aircraft": ac_list
+            })
 
         elif self.path == "/api/sdr/status":
             self._json(sdr_engine.get_state())
@@ -432,19 +500,72 @@ class SCRHandler(SimpleHTTPRequestHandler):
         elif self.path == "/api/hardware/scan":
             self._json(get_hardware())
 
+        elif self.path.startswith("/api/watchdogs/state"):
+            self._json(watchdogs_engine.get_game_state())
+
         else:
             super().do_GET()
 
     def do_POST(self):
         data = self._read_body()
+        path = self.path.split('?')[0].rstrip('/')
 
-        if self.path == "/api/recon/deauth":
+        if path == "/api/adsb/fetch":
+            lat = float(data.get("lat", 41.0082))
+            lon = float(data.get("lon", 28.9784))
+            ac_list = adsb_engine.adsb_engine.fetch_online_flights(lat, lon)
+            self._json({
+                "status": "ok",
+                "info": adsb_engine.adsb_engine.get_status(),
+                "count": len(ac_list),
+                "aircraft": ac_list
+            })
+
+        elif path == "/api/adsb/start":
+            ok = adsb_engine.adsb_engine.start_hardware_dump1090()
+            self._json({"status": "started" if ok else "error", "info": adsb_engine.adsb_engine.get_status()})
+
+        elif path == "/api/adsb/stop":
+            adsb_engine.adsb_engine.stop_hardware()
+            self._json({"status": "stopped", "info": adsb_engine.adsb_engine.get_status()})
+
+        elif path == "/api/watchdogs/connect":
+            key = data.get("api_key", "").strip()
+            if not key:
+                self._json({"status": "error", "msg": "API Key is required"})
+            else:
+                success = watchdogs_engine.save_api_key_to_secrets(key)
+                if success:
+                    self._json({"status": "connected", "state": watchdogs_engine.get_game_state()})
+                else:
+                    self._json({"status": "error", "msg": "Failed to save API key"})
+
+        elif path == "/api/watchdogs/disconnect":
+            watchdogs_engine.clear_api_key_from_secrets()
+            self._json({"status": "disconnected", "state": watchdogs_engine.get_game_state()})
+
+        elif path == "/api/watchdogs/sync":
+            res = watchdogs_engine.sync_to_wdgwars_cloud()
+            self._json(res)
+
+        elif path == "/api/watchdogs/claim_quest":
+            qid = data.get("quest_id", "")
+            res = watchdogs_engine.claim_quest(qid)
+            self._json(res)
+
+        elif path == "/api/watchdogs/add_xp":
+            amount = int(data.get("amount", 0))
+            reason = data.get("reason", "SCRterminal Action")
+            success, new_xp = watchdogs_engine.add_xp(amount, reason)
+            self._json({"success": success, "new_xp": new_xp, "state": watchdogs_engine.get_game_state()})
+
+        elif self.path == "/api/recon/deauth" or path == "/api/recon/deauth":
             bssid   = data.get("bssid",   "ff:ff:ff:ff:ff:ff")
             channel = data.get("channel", 6)
             count   = data.get("count",   200)
             result  = wifi_engine.start_deauth(bssid, channel, count=count)
             BITGOTCHI["deauth_bursts"] += 1
-            award_xp(50, f"Deauth burst → {bssid}")
+            award_xp(50, f"Deauth burst → {bssid}", category="wardriving", count=1)
             self._json({**result, "xp_gained": 50})
 
         elif self.path == "/api/recon/deauth/stop":
@@ -459,7 +580,7 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 self._json({"status": "error", "msg": "bssid required"})
             else:
                 result = handshake_engine.start_handshake_capture(bssid, channel, ssid, iface)
-                award_xp(60, f"Handshake capture started → {bssid}")
+                award_xp(60, f"Handshake capture started → {bssid}", category="pcap", count=1)
                 self._json({**result, "xp_gained": 60})
 
         elif self.path == "/api/handshake/stop":
@@ -468,7 +589,9 @@ class SCRHandler(SimpleHTTPRequestHandler):
 
         elif self.path == "/api/handshake/save":
             bssid = data.get("bssid", "")
-            self._json(handshake_engine.save_handshake(bssid))
+            res = handshake_engine.save_handshake(bssid)
+            award_xp(200, f"WPA Handshake Captured & Saved → {bssid}", category="pcap", count=1)
+            self._json({**res, "xp_gained": 200})
 
         elif self.path == "/api/bruteforce/start":
             bssid    = data.get("bssid",    "")
@@ -478,7 +601,7 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 self._json({"status": "error", "msg": "bssid and wordlist required"})
             else:
                 result = handshake_engine.start_bruteforce(bssid, wordlist, cap_file)
-                award_xp(80, f"Bruteforce started → {bssid}")
+                award_xp(80, f"Bruteforce started → {bssid}", category="actions", count=1)
                 self._json({**result, "xp_gained": 80})
 
         elif self.path == "/api/bruteforce/stop":
@@ -578,7 +701,8 @@ class SCRHandler(SimpleHTTPRequestHandler):
             self._json(ble_engine.stop_bad_keyboard(adapter))
 
         elif self.path == "/api/ble/hid_server":
-            res = ble_engine.start_hid_server()
+            adapter = data.get("adapter", "hci0")
+            res = ble_engine.start_hid_server(adapter)
             self._json(res)
 
         elif self.path == "/api/ble/connect":
@@ -600,10 +724,11 @@ class SCRHandler(SimpleHTTPRequestHandler):
             mac      = data.get("mac", "")
             script   = data.get("script", "")
             delay_ms = int(data.get("delay", 50))
+            adapter  = data.get("adapter", "hci0")
             if not mac or not script:
                 self._json({"status": "error", "msg": "mac and script required"})
             else:
-                res = ble_engine.run_ducky_script(mac, script, delay_ms)
+                res = ble_engine.run_ducky_script(mac, script, delay_ms, adapter)
                 award_xp(75, f"BadBLE Ducky Payload Executed → {mac}")
                 self._json({**res, "xp_gained": 75})
 
@@ -893,6 +1018,7 @@ def run(port=8080):
     print(f"⚡ WDGWatch SCR Linux Dashboard v2  →  http://localhost:{port}")
     print(f"   Wi-Fi Engine : {'Scapy OK' if wifi_engine.SCAPY_AVAILABLE else 'nmcli fallback'}")
     print(f"   BLE Engine   : {'Bleak OK' if ble_engine.BLEAK_AVAILABLE  else 'HCI raw / fallback'}")
+    print(f"   HID (PyBluez): {'OK - L2CAP HID injection ready' if ble_engine.BLUETOOTH_AVAILABLE else 'NOT installed - run: pip install PyBluez'}")
     print(f"   Adapters     : {[a['name'] for a in ble_engine.get_bt_adapters()] or ['none detected']}")
     ThreadedHTTP(("", port), SCRHandler).serve_forever()
 
