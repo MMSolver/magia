@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hits.sh/gitlab.com/sacriphanius/scr-terminal/"><img src="https://hits.sh/gitlab.com/sacriphanius/scr-terminal.svg?label=Total%20Visitors&color=00e5ff&labelColor=00151c" alt="Total Visitors" /></a>
+  <a href="https://hits.sh/gitlab.com/sacriphanius/scrterminal-linux/"><img src="https://hits.sh/gitlab.com/sacriphanius/scrterminal-linux.svg?label=Total%20Visitors&color=00e5ff&labelColor=00151c" alt="Total Visitors" /></a>
   <img src="https://img.shields.io/badge/Platform-Linux-00f3ff?style=flat-square"/>
   <img src="https://img.shields.io/badge/Backend-Python%203-00f3ff?style=flat-square"/>
   <img src="https://img.shields.io/badge/Frontend-HTML%20%2F%20Vanilla%20JS-ff7700?style=flat-square"/>
