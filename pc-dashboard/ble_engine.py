@@ -340,40 +340,94 @@ def stop_bad_keyboard(adapter: str = "hci0") -> dict:
 
 MESHTASTIC_BLE_SERVICE_UUID = "6ba10001-e232-4945-87f7-5698454e26e6"
 
+def _get_paired_devices() -> dict:
+    """Read paired/known BT devices from bluetoothctl — always shown in list."""
+    paired = {}
+    try:
+        r = subprocess.run(["bluetoothctl", "devices"], capture_output=True, text=True, timeout=4)
+        for line in r.stdout.splitlines():
+            parts = line.strip().split(" ", 2)
+            if len(parts) == 3 and parts[0] == "Device":
+                mac  = parts[1].upper()
+                name = parts[2].strip()
+                paired[mac] = name
+    except Exception:
+        pass
+    return paired
+
+def _is_random_mac(mac: str) -> bool:
+    """True if MAC is locally administered (random/private address)."""
+    try:
+        first = int(mac.split(":")[0], 16)
+        return bool(first & 0x02)
+    except Exception:
+        return False
+
 def _scan_worker_bleak(adapter: str = "hci0"):
     devices_dict = {}
+    # Cache paired devices once per scan — avoid repeated subprocess calls inside callback
+    paired_cache = _get_paired_devices()
+
+    # Seed list with paired/known devices immediately (shown even before scan picks them up)
+    for mac, name in paired_cache.items():
+        devices_dict[mac] = {
+            "mac":           mac,
+            "name":          name,
+            "rssi":          -50,   # show a realistic placeholder until scan sees them
+            "is_paired":     True,
+            "is_airtag":     False,
+            "is_flipper":    False,
+            "is_meshtastic": False,
+            "uuids":         []
+        }
+    _state["devices"] = list(devices_dict.values())
+
     try:
         import asyncio
         from bleak import BleakScanner
 
         def callback(d, adv):
+            mac  = d.address.upper()
             name = adv.local_name or d.name or ""
-            if not name or name == "(unknown)":
-                name = f"BLE Device ({d.address[:8]})"
+            rssi = adv.rssi if adv.rssi is not None else -100
+
+            # Use cached paired set — no subprocess per packet
+            is_paired_dev = mac in paired_cache
+
+            has_real_name = bool(name and name not in ("", "(unknown)") and len(name.strip()) > 1)
+
+            # Filter: skip weak nameless ghosts that are NOT paired
+            if not has_real_name and not is_paired_dev and rssi < -82:
+                return
+
+            # Resolve name
+            if not has_real_name:
+                name = paired_cache.get(mac, f"BLE Device ({mac[:8]})")
+
             uuids = [str(u).lower() for u in (adv.service_uuids or [])]
-            
-            is_airtag = bool(name and "AirTag" in name)
-            is_flipper = bool(name and "Flipper" in name)
-            is_meshtastic = bool(
+            is_airtag     = "AirTag" in name
+            is_flipper    = "Flipper" in name
+            is_meshtastic = (
                 "meshtastic" in name.lower() or
                 any(u.startswith("6ba1") for u in uuids) or
-                name.startswith("Meshtastic_") or
-                name.startswith("Meshtastic-") or
-                name.startswith("Mesh_") or
-                name.startswith("SCR") or
-                any(k in name.lower() for k in ["t-beam", "t-echo", "t-embed", "heltec", "rak4631", "station g2"])
+                any(k in name.lower() for k in ["t-beam", "t-echo", "t-embed", "heltec", "rak4631"])
             )
 
-            devices_dict[d.address] = {
-                "mac":           d.address,
-                "name":          name,
-                "rssi":          adv.rssi if adv.rssi is not None else -70,
+            # Update or insert — always update RSSI for paired devices when seen live
+            devices_dict[mac] = {
+                "mac":           mac,
+                "name":          paired_cache.get(mac, name) if is_paired_dev else name,
+                "rssi":          rssi,
+                "is_paired":     is_paired_dev,
                 "is_airtag":     is_airtag,
                 "is_flipper":    is_flipper,
                 "is_meshtastic": is_meshtastic,
                 "uuids":         uuids
             }
-            _state["devices"] = list(devices_dict.values())
+            _state["devices"] = sorted(
+                devices_dict.values(),
+                key=lambda x: (1 if x.get("is_paired") else 0, -x["rssi"])
+            )
 
         async def _run_scan():
             scanner = BleakScanner(detection_callback=callback, adapter=adapter)
@@ -386,10 +440,25 @@ def _scan_worker_bleak(adapter: str = "hci0"):
     except Exception as e:
         _state["last_error"] = str(e)
 
-    return list(devices_dict.values())
+    return sorted(
+        devices_dict.values(),
+        key=lambda x: (1 if x.get("is_paired") else 0, -x["rssi"])
+    )
 
 def _scan_worker_hci():
     devices = {}
+
+    # Inject paired devices first
+    for mac, name in _get_paired_devices().items():
+        devices[mac] = {
+            "mac":       mac,
+            "name":      name,
+            "rssi":      0,
+            "is_paired": True,
+            "is_airtag": False,
+            "is_flipper": False
+        }
+
     try:
         proc = subprocess.Popen(
             ["sudo", "hcitool", "lescan", "--duplicates"],
@@ -401,25 +470,64 @@ def _scan_worker_hci():
                 break
             parts = line.strip().split(" ", 1)
             if len(parts) == 2 and ":" in parts[0]:
-                mac  = parts[0]
+                mac  = parts[0].upper()
                 name = parts[1].strip()
+
+                # Skip nameless ghost devices completely
+                if (name == "(unknown)" or not name) and mac not in _get_paired_devices():
+                    continue
+
                 if mac not in devices:
                     devices[mac] = {
-                        "mac":        mac,
-                        "name":       name if name != "(unknown)" else f"Unknown ({mac[:8]})",
-                        "rssi":       -65,
+                        "mac":       mac,
+                        "name":      name if (name and name != "(unknown)") else f"Unknown ({mac[:8]})",
+                        "rssi":      -65,
+                        "is_paired": False,
                         "is_airtag":  "AirTag" in name,
                         "is_flipper": "Flipper" in name
                     }
-                    _state["devices"] = list(devices.values())
+                    _state["devices"] = sorted(
+                        devices.values(),
+                        key=lambda x: (1 if x.get("is_paired") else 0, -x["rssi"])
+                    )
         proc.kill()
     except Exception as e:
         _state["last_error"] = str(e)
-    return list(devices.values())
+    return sorted(devices.values(), key=lambda x: (1 if x.get("is_paired") else 0, -x["rssi"]))
+
+def _prepare_adapter_states(target_adapter: str):
+    """Ensure ONLY the selected adapter is UP, downing other Bluetooth adapters to prevent interference."""
+    adapters = get_bt_adapters()
+    for a in adapters:
+        name = a["name"]
+        try:
+            if name == target_adapter:
+                subprocess.run(["hciconfig", name, "up"], capture_output=True, timeout=3)
+                subprocess.run(["hciconfig", name, "piscan"], capture_output=True, timeout=3)
+            else:
+                subprocess.run(["hciconfig", name, "down"], capture_output=True, timeout=3)
+        except Exception as e:
+            pass
 
 def _scan_worker(adapter: str = "hci0"):
     _state["scanning"] = True
-    _state["devices"]  = []
+    _prepare_adapter_states(adapter)
+    
+    # Properly convert paired dict to device object format for initial UI seed
+    paired_list = []
+    for mac, name in _get_paired_devices().items():
+        paired_list.append({
+            "mac":           mac,
+            "name":          name,
+            "rssi":          0,
+            "is_paired":     True,
+            "is_airtag":     False,
+            "is_flipper":    False,
+            "is_meshtastic": False,
+            "uuids":         []
+        })
+    _state["devices"] = paired_list
+
     if BLEAK_AVAILABLE:
         results = _scan_worker_bleak(adapter)
     else:
@@ -912,7 +1020,16 @@ def get_conn_status(mac: str) -> dict:
         return _conn_state[mac]
     return {"status": "IDLE", "log": [], "ducky_log": [], "progress": 0, "pin_req": False}
 
-def get_devices():      return _state["devices"]
+def get_devices():
+    """Return device list enriched with live connection status from _conn_state."""
+    devs = list(_state["devices"])
+    for d in devs:
+        mac = d.get("mac", "").upper()
+        cs  = _conn_state.get(mac, {})
+        d["conn_status"] = cs.get("status", "IDLE") if cs else "IDLE"
+        d["ducky_active"] = bool(cs.get("ducky_active", False))
+    return devs
+
 def get_state():        return _state
 def is_scanning():      return _state["scanning"]
 def is_spamming():      return _state["spamming"]

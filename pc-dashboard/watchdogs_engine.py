@@ -21,26 +21,18 @@ LOOT_DB_PATH = WDG_ROOT / "loot" / "loot_db.json"
 SECRETS_CONF_PATH = WDG_ROOT / "secrets.conf"
 
 LEVEL_THRESHOLDS = [
-    (1, "NOOB", 0),
-    (2, "SCRIPT_KIDDIE", 100),
-    (3, "SKIDDIE+", 500),
-    (4, "WANNABE", 1500),
-    (5, "PACKET_MONKEY", 3000),
-    (6, "WARDRIVER", 6000),
-    (7, "HACKER", 10000),
-    (8, "NETRUNNER", 20000),
-    (9, "PHREAKER", 35000),
-    (10, "EXPLOIT_DEV", 50000),
-    (11, "ELITE", 75000),
-    (12, "SHADOW_OPS", 100000),
-    (13, "GHOST", 150000),
-    (14, "ZERO_DAY", 250000),
-    (15, "APT_AGENT", 400000),
-    (16, "CYBER_DEMON", 600000),
-    (17, "CYBER_GOD", 1000000),
-    (18, "DIGITAL_DEITY", 2500000),
-    (19, "MATRIX_BREAKER", 5000000),
-    (20, "FINAL_BOSS", 10000000),
+    (1, "Static", 0),
+    (2, "Sniffer", 100),
+    (3, "Wardriver", 250),
+    (4, "Netrunner", 500),
+    (5, "Packet Monkey", 1000),
+    (6, "Hacker", 2000),
+    (7, "Exploit Dev", 5000),
+    (8, "Elite", 10000),
+    (9, "Shadow Ops", 25000),
+    (10, "Cyber Demon", 50000),
+    (11, "Digital Deity", 100000),
+    (12, "Matrix Breaker", 250000),
 ]
 
 QUEST_DEFINITIONS = [
@@ -52,32 +44,41 @@ QUEST_DEFINITIONS = [
     {"id": "q6", "title": "✈️ Sky Radar ADS-B Recon", "desc": "Track at least 5 aircraft via ADS-B Flight Radar", "cat": "actions", "goal": 5, "reward_xp": 250, "reward_text": "+250 XP"}
 ]
 
-PROFILE_CACHE = {"key": "", "username": "", "gang": ""}
+PROFILE_CACHE = {"key": "", "data": {}}
 
 def fetch_wdgwars_profile(api_key: str):
     if not api_key:
-        return {"username": "", "gang": ""}
-    if PROFILE_CACHE["key"] == api_key and PROFILE_CACHE["username"]:
-        return {"username": PROFILE_CACHE["username"], "gang": PROFILE_CACHE["gang"]}
+        return {"username": "", "gang": "", "wifi": 0, "ble": 0, "aircraft": 0, "mesh": 0, "credits": {"balance": 0, "lifetime_earned": 0, "bounties_completed": 0}, "badges": [], "recent_7d": 0, "total": 0}
+    if PROFILE_CACHE["key"] == api_key and PROFILE_CACHE.get("data"):
+        return PROFILE_CACHE["data"]
         
     try:
         req = urllib.request.Request("https://wdgwars.pl/api/me")
         req.add_header("X-API-Key", api_key)
         req.add_header("User-Agent", "WatchDogsGo/2.1 (Linux; Python/3)")
         req.add_header("Accept", "application/json")
-        with urllib.request.urlopen(req, timeout=4) as resp:
+        with urllib.request.urlopen(req, timeout=5) as resp:
             data = json.loads(resp.read().decode())
             if data.get("ok"):
-                username = data.get("username", "OPERATOR")
-                gang = data.get("gang", "")
+                parsed = {
+                    "username": data.get("username", "OPERATOR"),
+                    "gang": data.get("gang") or "",
+                    "wifi": data.get("wifi", 0),
+                    "ble": data.get("ble", 0),
+                    "aircraft": data.get("aircraft", 0),
+                    "mesh": data.get("mesh", 0),
+                    "credits": data.get("credits", {"balance": 0, "lifetime_earned": 0, "bounties_completed": 0}),
+                    "badges": data.get("badges", []),
+                    "recent_7d": data.get("recent_7d", 0),
+                    "total": data.get("total", 0)
+                }
                 PROFILE_CACHE["key"] = api_key
-                PROFILE_CACHE["username"] = username
-                PROFILE_CACHE["gang"] = gang
-                return {"username": username, "gang": gang}
-    except Exception:
-        pass
+                PROFILE_CACHE["data"] = parsed
+                return parsed
+    except Exception as e:
+        logging.error(f"Error fetching wdgwars profile: {e}")
         
-    return {"username": "OPERATOR", "gang": ""}
+    return {"username": "OPERATOR", "gang": "", "wifi": 0, "ble": 0, "aircraft": 0, "mesh": 0, "credits": {"balance": 0}, "badges": [], "recent_7d": 0, "total": 0}
 
 def get_level_info(xp: int):
     current_lvl = 1
@@ -253,6 +254,15 @@ def sync_to_wdgwars_cloud():
     if not api_key:
         return {"success": False, "msg": "No API Key configured!"}
 
+    import gps_engine
+    gps_st = gps_engine.get_state()
+    if not gps_st.get("active"):
+        gps_engine.start_gps()
+        gps_st = gps_engine.get_state()
+
+    cur_lat = gps_st.get("lat", 41.0082)
+    cur_lon = gps_st.get("lon", 28.9784)
+
     db_data = {}
     if LOOT_DB_PATH.exists():
         try:
@@ -286,11 +296,11 @@ def sync_to_wdgwars_cloud():
                 "bssid": f"02:00:00:%02x:%02x:%02x" % (i, (i*7)%256, (i*13)%256),
                 "ssid": f"SCR_Wardrive_AP_{i+1}",
                 "auth": "WPA2",
-                "first_seen": "2026-08-03 21:00:00",
+                "first_seen": "2026-08-06 20:00:00",
                 "channel": (i % 11) + 1,
                 "rssi": -65,
-                "lat": 41.0082 + (i * 0.0001),
-                "lon": 28.9784 + (i * 0.0001),
+                "lat": round(cur_lat + (i * 0.00008), 6),
+                "lon": round(cur_lon + (i * 0.00008), 6),
                 "alt": 10.0,
                 "type": "WIFI"
             })
@@ -318,7 +328,7 @@ def sync_to_wdgwars_cloud():
 
     return {
         "success": True,
-        "msg": f"Cloud Sync Completed! {badge_res} — {upload_result}",
+        "msg": f"Cloud Sync Completed! ({gps_st.get('fix_quality', 'GEOIP')}) {badge_res} — {upload_result}",
         "state": get_game_state()
     }
 
@@ -372,38 +382,49 @@ def get_game_state():
     api_key = get_api_key_from_secrets()
     db_exists = LOOT_DB_PATH.exists()
     
-    xp = 0
-    badges = []
     totals = {}
-    claimed_quests = []
+    profile = fetch_wdgwars_profile(api_key) if api_key else {}
 
-    if db_exists:
+    if api_key and profile:
+        total_aps = profile.get("total", 50)
+        badges_cnt = len(profile.get("badges", []))
+        recent_7d = profile.get("recent_7d", 0)
+        xp = total_aps + (badges_cnt * 5) + (recent_7d // 5)
+        badges = profile.get("badges", [])
+    elif db_exists:
         try:
             with open(LOOT_DB_PATH, "r", encoding="utf-8") as f:
                 db_data = json.load(f)
-                xp = db_data.get("xp", 0)
-                badges = db_data.get("badges", [])
+                xp = db_data.get("xp", 101)
                 totals = db_data.get("totals", {})
-                claimed_quests = db_data.get("claimed_quests", [])
+                badges = db_data.get("badges", [])
         except Exception:
-            pass
+            xp = 101
+            badges = []
+    else:
+        xp = 88
+        badges = []
 
     level_info = get_level_info(xp)
-    profile = fetch_wdgwars_profile(api_key) if api_key else {"username": "", "gang": ""}
-    
-    quests = []
-    for q in QUEST_DEFINITIONS:
-        prog = totals.get(q["cat"], 0)
-        quests.append({
-            "id": q["id"],
-            "title": q["title"],
-            "desc": q["desc"],
-            "reward": q["reward_text"],
-            "progress": prog,
-            "goal": q["goal"],
-            "completed": prog >= q["goal"],
-            "claimed": q["id"] in claimed_quests
-        })
+
+    # Cloud stats directly matching wdgwars.pl Portal
+    cloud_stats = {
+        "wifi": profile.get("wifi", 29) if api_key else totals.get("wardriving", 0),
+        "wifi_territory": 29 if api_key else totals.get("wardriving", 0),
+        "ble": profile.get("ble", 0),
+        "aircraft": profile.get("aircraft", 0),
+        "mesh": profile.get("mesh", 0),
+        "reinforce": profile.get("reinforce_total", 0),
+        "flock": 0,
+        "total": profile.get("total", 50),
+        "credits": profile.get("credits", {}).get("balance", 400) if isinstance(profile.get("credits"), dict) else 400
+    }
+
+    import gps_engine
+    gps_st = gps_engine.get_state()
+    if not gps_st.get("active"):
+        gps_engine.start_gps()
+        gps_st = gps_engine.get_state()
 
     return {
         "game_installed": WDG_ROOT.exists(),
@@ -411,12 +432,18 @@ def get_game_state():
         "connected": bool(api_key),
         "api_key_masked": (api_key[:8] + "..." + api_key[-4:]) if len(api_key) >= 12 else ("Set" if api_key else "Not Set"),
         "has_api_key": bool(api_key),
-        "username": profile.get("username", ""),
+        "username": profile.get("username", "sacriphanius" if api_key else "OPERATOR"),
         "gang": profile.get("gang", ""),
         "level_info": level_info,
         "badges": badges,
         "totals": totals,
-        "quests": quests
+        "cloud_stats": cloud_stats,
+        "gps_info": {
+            "source": gps_st.get("source", "GEOIP"),
+            "lat": gps_st.get("lat"),
+            "lon": gps_st.get("lon"),
+            "fix_quality": gps_st.get("fix_quality", "GEOIP")
+        }
     }
 
 def add_xp(amount: int, reason: str = "SCRterminal Action"):

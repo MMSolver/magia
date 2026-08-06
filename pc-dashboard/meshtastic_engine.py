@@ -266,6 +266,21 @@ def _populate_local_node(interface):
         pos = my_info.get("position", {})
         metrics = my_info.get("deviceMetrics", {})
 
+        latitude = pos.get("latitudeI", 0) / 1e7 if pos.get("latitudeI") else pos.get("latitude")
+        longitude = pos.get("longitudeI", 0) / 1e7 if pos.get("longitudeI") else pos.get("longitude")
+
+        if not latitude or not longitude or (latitude == 0 and longitude == 0):
+            try:
+                import gps_engine
+                gps_st = gps_engine.get_state()
+                if not gps_st.get("active"):
+                    gps_engine.start_gps()
+                    gps_st = gps_engine.get_state()
+                latitude = gps_st.get("lat")
+                longitude = gps_st.get("lon")
+            except Exception:
+                pass
+
         my_node = {
             "num": my_info.get("num", 0),
             "id": user.get("id", f"!{my_info.get('num', 0):08x}"),
@@ -277,8 +292,8 @@ def _populate_local_node(interface):
             "voltage": metrics.get("voltage"),
             "channel_utilization": metrics.get("channelUtilization"),
             "air_util_tx": metrics.get("airUtilTx"),
-            "latitude": pos.get("latitudeI", 0) / 1e7 if pos.get("latitudeI") else pos.get("latitude"),
-            "longitude": pos.get("longitudeI", 0) / 1e7 if pos.get("longitudeI") else pos.get("longitude"),
+            "latitude": latitude,
+            "longitude": longitude,
             "altitude": pos.get("altitude"),
             "is_local": True
         }
@@ -562,9 +577,22 @@ def simulate_rx_message(text=None, sender_name=None):
     demo_node = random.choice(DEMO_NODES_POOL)
     node_id = demo_node["id"]
     
-    # Base center Istanbul
-    base_lat = 41.0082 + demo_node["lat_offset"]
-    base_lon = 28.9784 + demo_node["lon_offset"]
+    # Base center from live GPS / IP Geolocation
+    base_lat = 0.0
+    base_lon = 0.0
+    try:
+        import gps_engine
+        gps_st = gps_engine.get_state()
+        if not gps_st.get("active"):
+            gps_engine.start_gps()
+            gps_st = gps_engine.get_state()
+        base_lat = gps_st.get("lat") or 0.0
+        base_lon = gps_st.get("lon") or 0.0
+    except Exception:
+        pass
+
+    node_lat = round(base_lat + demo_node["lat_offset"], 6)
+    node_lon = round(base_lon + demo_node["lon_offset"], 6)
 
     # Update or insert node record
     info = {
@@ -578,8 +606,8 @@ def simulate_rx_message(text=None, sender_name=None):
         "hops": random.choice([1, 2]),
         "battery_level": random.randint(70, 98),
         "position": {
-            "latitude": base_lat,
-            "longitude": base_lon,
+            "latitude": node_lat,
+            "longitude": node_lon,
             "altitude": random.randint(15, 120),
             "sats_in_view": random.randint(6, 12)
         },

@@ -6,6 +6,7 @@ from socketserver import ThreadingMixIn
 
 import wifi_engine
 import ble_engine
+import badble_engine
 import evil_twin_engine
 import sniffer_engine
 import sdr_engine
@@ -174,6 +175,9 @@ class SCRHandler(SimpleHTTPRequestHandler):
             nets = wifi_engine.get_networks()
             self._json({"count": len(nets), "networks": nets})
 
+        elif self.path.startswith("/api/ble/scan/stop"):
+            self._json(ble_engine.stop_ble_scan())
+
         elif self.path.startswith("/api/ble/scan"):
             from urllib.parse import urlparse, parse_qs
             qs = parse_qs(urlparse(self.path).query)
@@ -195,6 +199,13 @@ class SCRHandler(SimpleHTTPRequestHandler):
         elif self.path == "/api/ble/devices":
             devs = ble_engine.get_devices()
             self._json({"count": len(devs), "devices": devs, "scanning": ble_engine.is_scanning()})
+
+        elif self.path == "/api/badble/state":
+            self._json(badble_engine.get_state())
+
+        elif self.path == "/api/badble/scan_results":
+            self._json({"results": badble_engine.get_scan_results(),
+                        "scanning": badble_engine.is_scanning()})
 
         elif self.path == "/api/arp/scan":
             self._json(self._arp_scan())
@@ -671,8 +682,9 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 self._json({"status": "error", "msg": str(e)})
 
         elif self.path == "/api/recon/beacon_spam":
-            ssids  = data.get("ssids", None)
-            result = wifi_engine.start_beacon_spam(ssids)
+            ssids = data.get("ssids", None)
+            iface = data.get("iface", None)
+            result = wifi_engine.start_beacon_spam(ssids, iface=iface)
             award_xp(35, "Beacon Spam activated")
             self._json({**result, "xp_gained": 35})
 
@@ -711,30 +723,59 @@ class SCRHandler(SimpleHTTPRequestHandler):
             if not mac:
                 self._json({"status": "error", "msg": "mac is required"})
             else:
-                res = ble_engine.start_ble_connect(mac, adapter)
-                award_xp(30, f"BLE Connect → {mac}")
+                # Use new badble_engine (D-Bus + CVE-2023-45866)
+                res = badble_engine.start_connect(mac, adapter)
+                award_xp(30, f"BadBLE Connect → {mac} [{res.get('method','?')}]")
                 self._json(res)
 
         elif self.path == "/api/ble/pair_pin":
-            mac = data.get("mac", "")
-            pin = data.get("pin", "")
-            self._json(ble_engine.submit_pair_pin(mac, pin))
+            # SSP disabled via btmgmt — no PIN needed for CVE-2023-45866
+            self._json({"status": "note", "msg": "SSP disabled — no PIN needed for CVE-2023-45866"})
 
         elif self.path == "/api/ble/ducky/run":
-            mac      = data.get("mac", "")
-            script   = data.get("script", "")
-            delay_ms = int(data.get("delay", 50))
-            adapter  = data.get("adapter", "hci0")
-            if not mac or not script:
-                self._json({"status": "error", "msg": "mac and script required"})
+            script = data.get("script", "")
+            name   = data.get("name", data.get("mac", "payload"))
+            if not script:
+                self._json({"status": "error", "msg": "script required"})
             else:
-                res = ble_engine.run_ducky_script(mac, script, delay_ms, adapter)
-                award_xp(75, f"BadBLE Ducky Payload Executed → {mac}")
+                res = badble_engine.run_duckyscript(script, name)
+                award_xp(75, f"BadBLE Ducky Injected → {badble_engine.get_state()['target_addr']}")
                 self._json({**res, "xp_gained": 75})
 
         elif self.path == "/api/ble/ducky/stop":
-            mac = data.get("mac", "")
-            self._json(ble_engine.stop_ducky_script(mac))
+            self._json(badble_engine.stop_payload())
+
+        # ── New dedicated BadBLE engine endpoints ──────────────────────────
+        elif self.path == "/api/badble/scan":
+            duration = int(data.get("duration", 10))
+            self._json(badble_engine.start_scan(duration))
+
+        elif self.path == "/api/badble/connect":
+            mac     = data.get("mac", "")
+            adapter = data.get("adapter", "hci0")
+            if not mac:
+                self._json({"status": "error", "msg": "mac required"})
+            else:
+                res = badble_engine.start_connect(mac, adapter)
+                award_xp(30, f"BadBLE D-Bus Connect → {mac}")
+                self._json(res)
+
+        elif self.path == "/api/badble/disconnect":
+            self._json(badble_engine.disconnect())
+
+        elif self.path == "/api/badble/ducky/run":
+            script = data.get("script", "")
+            name   = data.get("name", "payload")
+            if not script:
+                self._json({"status": "error", "msg": "script required"})
+            else:
+                res = badble_engine.run_duckyscript(script, name)
+                award_xp(75, "BadBLE Ducky Injected")
+                self._json({**res, "xp_gained": 75})
+
+        elif self.path == "/api/badble/ducky/stop":
+            self._json(badble_engine.stop_payload())
+
 
         elif self.path == "/api/arp/mitm":
             victim  = data.get("victim_ip", "192.168.1.105")
@@ -960,8 +1001,10 @@ class SCRHandler(SimpleHTTPRequestHandler):
             self._json(res)
 
         elif self.path == "/api/csi/start":
+            iface = data.get("iface", "wlan0")
             res = csi_engine.start_csi_radar()
-            award_xp(40, "Wi-Fi CSI Motion Radar Activated")
+            res["iface"] = iface
+            award_xp(40, f"Wi-Fi CSI Motion Radar Activated on {iface}")
             self._json(res)
 
         elif self.path == "/api/csi/stop":

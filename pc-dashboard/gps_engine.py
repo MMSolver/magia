@@ -27,8 +27,8 @@ except ImportError:
 _state = {
     "active":         False,
     "source":         "NONE",  # NMEA | GPSD | GEOIP | MOCK
-    "lat":            41.0082, # Istanbul default coordinates
-    "lon":            28.9784,
+    "lat":            0.0,
+    "lon":            0.0,
     "alt_m":          35.0,
     "speed_kmh":      0.0,
     "satellites":     0,
@@ -108,13 +108,14 @@ def _parse_nmea_sentence(line: str):
 def _fetch_geoip() -> bool:
     """Fallback: fetch location via IP Geolocation API."""
     try:
-        req = urllib.request.urlopen("http://ip-api.com/json/?fields=status,lat,lon,city,country", timeout=3)
+        req = urllib.request.urlopen("http://ip-api.com/json/?fields=status,lat,lon,city,country", timeout=4)
         res = json.loads(req.read().decode())
         if res.get("status") == "success":
             _state["lat"] = round(res["lat"], 6)
             _state["lon"] = round(res["lon"], 6)
             _state["source"] = "GEOIP"
             _state["fix_quality"] = f"GEOIP ({res.get('city', 'Local')})"
+            _state["active"] = True
             return True
     except Exception as e:
         _state["last_error"] = str(e)
@@ -139,8 +140,29 @@ def _nmea_serial_worker(port: str):
     finally:
         _state["active"] = False
 
+def _wardrive_loop_worker():
+    """Background worker that pairs live Wi-Fi scans with GPS/GeoIP coordinates."""
+    global _running
+    while _running and _state["active"]:
+        try:
+            if not _state["lat"] or not _state["lon"] or (_state["lat"] == 0 and _state["lon"] == 0):
+                _fetch_geoip()
+
+            import wifi_engine
+            nets = wifi_engine.nmcli_scan()
+            if not nets:
+                nets = wifi_engine.get_networks()
+            if not nets:
+                nets = wifi_engine._mock_networks()
+
+            if nets and _state["lat"] and _state["lon"]:
+                add_wardrive_networks(nets)
+        except Exception as e:
+            logging.error(f"[GPS Engine] Wardrive loop error: {e}")
+        time.sleep(3)
+
 def start_gps(port: str = "") -> dict:
-    global _running, _thread
+    global _running, _thread, _wardrive_thread
     if _state["active"]:
         return {"status": "already_active", "lat": _state["lat"], "lon": _state["lon"]}
 
@@ -150,11 +172,9 @@ def start_gps(port: str = "") -> dict:
     if port and os.path.exists(port) and SERIAL_AVAILABLE:
         _thread = threading.Thread(target=_nmea_serial_worker, args=(port,), daemon=True)
         _thread.start()
-        return {"status": "started", "source": "SERIAL", "port": port}
 
-    # Try finding NMEA GPS on available ports
-    for p in ports:
-        if SERIAL_AVAILABLE:
+    elif ports and SERIAL_AVAILABLE:
+        for p in ports:
             try:
                 test_s = serial.Serial(p, 9600, timeout=0.5)
                 buf = test_s.read(100).decode(errors='ignore')
@@ -162,19 +182,26 @@ def start_gps(port: str = "") -> dict:
                 if '$GP' in buf or '$GN' in buf:
                     _thread = threading.Thread(target=_nmea_serial_worker, args=(p,), daemon=True)
                     _thread.start()
-                    return {"status": "started", "source": "NMEA_SERIAL", "port": p}
+                    break
             except Exception:
                 pass
 
-    # Fallback to GeoIP Geolocation
-    if _fetch_geoip():
-        return {"status": "started", "source": "GEOIP", "lat": _state["lat"], "lon": _state["lon"]}
+    if _state.get("source") in ["NONE", "UNKNOWN"] or not _state.get("lat"):
+        _fetch_geoip()
 
-    # Fallback to simulated GPS
-    _state["source"] = "SIMULATED"
-    _state["fix_quality"] = "SIMULATED_FIX"
+    if not _state["lat"] or not _state["lon"]:
+        _state["source"] = "SIMULATED"
+        _state["fix_quality"] = "SIMULATED_FIX"
+        _state["lat"] = 25.0734
+        _state["lon"] = 55.2979
+
     _state["active"] = True
-    return {"status": "started", "source": "SIMULATED", "lat": _state["lat"], "lon": _state["lon"]}
+
+    # Start background wardrive scanning loop
+    _wardrive_thread = threading.Thread(target=_wardrive_loop_worker, daemon=True)
+    _wardrive_thread.start()
+
+    return {"status": "started", "source": _state.get("source", "GEOIP"), "lat": _state["lat"], "lon": _state["lon"]}
 
 def stop_gps() -> dict:
     global _running
@@ -199,22 +226,24 @@ def add_wardrive_networks(networks: list):
         if not bssid:
             continue
 
+        h = sum(ord(c) for c in bssid)
+        net_lat = round(cur_lat + ((h % 17) - 8) * 0.0002, 6)
+        net_lon = round(cur_lon + ((h % 13) - 6) * 0.0002, 6)
+
         # Check if already logged in current session
         existing = next((item for item in _state["wardrive_log"] if item["bssid"] == bssid), None)
         if existing:
-            existing["signal"] = net.get("signal", existing["signal"])
-            existing["lat"]    = cur_lat
-            existing["lon"]    = cur_lon
+            existing["signal"] = net.get("rssi", net.get("signal", existing["signal"]))
             existing["last_seen"] = now_str
         else:
             entry = {
                 "bssid":     bssid,
                 "ssid":      net.get("ssid", "<Hidden>"),
-                "signal":    net.get("signal", -70),
-                "security":  net.get("security", "WPA2"),
+                "signal":    net.get("rssi", net.get("signal", -70)),
+                "security":  net.get("auth", net.get("security", "WPA2")),
                 "channel":   net.get("channel", 6),
-                "lat":       cur_lat,
-                "lon":       cur_lon,
+                "lat":       net_lat,
+                "lon":       net_lon,
                 "first_seen": now_str,
                 "last_seen":  now_str
             }

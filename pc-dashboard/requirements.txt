@@ -9,3 +9,5 @@ meshtastic
 bleak
 pyserial
 pypubsub
+dbus-python       # BadBLE D-Bus HID engine (CVE-2023-45866)
+PyBluez           # L2CAP HID socket (fallback + direct connect)

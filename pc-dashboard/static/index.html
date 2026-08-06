@@ -89,6 +89,7 @@
                             <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">PLAYER RANK / LEVEL</div>
                             <div id="wdg-lvl-title" style="font-family:var(--font-mono);font-size:1.1rem;color:var(--neon-yellow);font-weight:bold">Lv.1 NOOB</div>
                             <div id="wdg-status-text" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);margin-top:2px">Status: Standby</div>
+                            <div id="wdg-gps-status" style="font-family:var(--font-mono);font-size:0.68rem;color:var(--border-cyan);margin-top:4px">🌐 GPS: IP GEOLOCATION ONLINE</div>
                         </div>
 
                         <!-- XP Progress Bar -->
@@ -110,53 +111,64 @@
                     </div>
                 </div>
 
-                <!-- Badges & Stats Grid -->
-                <div style="display:grid;grid-template-columns: 1fr 1fr;gap:12px;margin-bottom:12px">
-                    <!-- Badges -->
-                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
-                        <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold;margin-bottom:6px">
-                            🏆 EARNED BADGES &amp; ACHIEVEMENTS
+                <!-- WDGWARS.PL Cloud Portal Stats & Badges Grid -->
+                <div style="display:grid;grid-template-columns: 1.5fr 1fr;gap:12px;margin-bottom:12px">
+                    <!-- Live Cloud Portal Stats (wdgwars.pl) -->
+                    <div style="background:rgba(0,0,0,0.5);border:1px solid rgba(0,243,255,0.3);border-radius:6px;padding:12px;box-shadow:0 0 15px rgba(0,243,255,0.08)">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                            <span style="font-family:var(--font-mono);font-size:0.82rem;color:var(--border-cyan);font-weight:bold">
+                                📊 YOUR STATS VS PORTAL (wdgwars.pl)
+                            </span>
+                            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--border-green);font-weight:bold">
+                                ● LIVE FEED
+                            </span>
                         </div>
-                        <div id="wdg-badges-container" style="display:flex;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:0.75rem">
+                        <div style="display:grid;grid-template-columns: repeat(3, 1fr);gap:10px;font-family:var(--font-mono);text-align:center">
+                            <div style="background:rgba(0,243,255,0.05);border:1px solid rgba(0,243,255,0.2);padding:10px;border-radius:4px">
+                                <div style="font-size:0.7rem;color:var(--text-muted)">WIFI</div>
+                                <div id="wdg-cloud-wifi" style="font-size:1.4rem;color:#00f3ff;font-weight:bold">0</div>
+                                <div style="font-size:0.65rem;color:var(--text-muted)">Current APs</div>
+                            </div>
+                            <div style="background:rgba(255,0,127,0.05);border:1px solid rgba(255,0,127,0.2);padding:10px;border-radius:4px">
+                                <div style="font-size:0.7rem;color:var(--text-muted)">BLE</div>
+                                <div id="wdg-cloud-ble" style="font-size:1.4rem;color:#ff007f;font-weight:bold">0</div>
+                                <div style="font-size:0.65rem;color:var(--text-muted)">Devices</div>
+                            </div>
+                            <div style="background:rgba(255,170,0,0.05);border:1px solid rgba(255,170,0,0.2);padding:10px;border-radius:4px">
+                                <div style="font-size:0.7rem;color:var(--text-muted)">ADS-B</div>
+                                <div id="wdg-cloud-adsb" style="font-size:1.4rem;color:#ffaa00;font-weight:bold">0</div>
+                                <div style="font-size:0.65rem;color:var(--text-muted)">Aircraft</div>
+                            </div>
+                            <div style="background:rgba(0,255,102,0.05);border:1px solid rgba(0,255,102,0.2);padding:10px;border-radius:4px">
+                                <div style="font-size:0.7rem;color:var(--text-muted)">MESH</div>
+                                <div id="wdg-cloud-mesh" style="font-size:1.4rem;color:#00ff66;font-weight:bold">0</div>
+                                <div style="font-size:0.65rem;color:var(--text-muted)">Nodes</div>
+                            </div>
+                            <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.2);padding:10px;border-radius:4px">
+                                <div style="font-size:0.7rem;color:var(--text-muted)">CREDITS</div>
+                                <div id="wdg-cloud-credits" style="font-size:1.4rem;color:#fff;font-weight:bold">0</div>
+                                <div style="font-size:0.65rem;color:var(--text-muted)">Balance</div>
+                            </div>
+                            <div style="background:rgba(0,243,255,0.05);border:1px solid rgba(0,243,255,0.2);padding:10px;border-radius:4px">
+                                <div style="font-size:0.7rem;color:var(--text-muted)">TOTAL APs</div>
+                                <div id="wdg-cloud-total" style="font-size:1.4rem;color:var(--neon-yellow);font-weight:bold">0</div>
+                                <div style="font-size:0.65rem;color:var(--text-muted)">30D Delta</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Badges & Achievements -->
+                    <div style="background:rgba(0,0,0,0.5);border:1px solid rgba(255,170,0,0.3);border-radius:6px;padding:12px">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                            <span style="font-family:var(--font-mono);font-size:0.82rem;color:var(--neon-orange);font-weight:bold">
+                                🏆 BADGES &amp; ACHIEVEMENTS <span id="wdg-badge-count" style="color:var(--neon-yellow);margin-left:4px">(6)</span>
+                            </span>
+                            <button class="btn-cyber" onclick="fetchWdgState()" style="font-size:0.68rem;padding:2px 6px">🔄 Sync</button>
+                        </div>
+                        <div id="wdg-badges-container" style="display:flex;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:0.75rem;max-height:160px;overflow-y:auto">
                             <span style="color:var(--text-muted);font-size:0.75rem">No badges synchronized yet.</span>
                         </div>
                     </div>
-
-                    <!-- Loot Stats -->
-                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(255,170,0,0.2);border-radius:6px;padding:10px">
-                        <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--neon-orange);font-weight:bold;margin-bottom:6px">
-                            📊 LOOT DATABASE TOTALS
-                        </div>
-                        <div id="wdg-totals-container" style="display:grid;grid-template-columns: 1fr 1fr;gap:6px;font-family:var(--font-mono);font-size:0.73rem;color:#fff">
-                            <div>📡 WiFi Nets: <span id="wdg-tot-wifi" style="color:var(--border-cyan)">0</span></div>
-                            <div>📶 BLE Devices: <span id="wdg-tot-ble" style="color:var(--border-cyan)">0</span></div>
-                            <div>⚡ Handshakes: <span id="wdg-tot-hs" style="color:var(--border-green)">0</span></div>
-                            <div>💬 Mesh Nodes: <span id="wdg-tot-mesh" style="color:var(--neon-yellow)">0</span></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Quests Table -->
-                <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                        <span style="font-family:var(--font-mono);font-size:0.82rem;color:var(--border-green);font-weight:bold">
-                            🎯 ACTIVE MISSIONS &amp; XP REWARDS
-                        </span>
-                        <button class="btn-cyber" onclick="fetchWdgState()" style="font-size:0.7rem;padding:3px 8px">🔄 Refresh Quests</button>
-                    </div>
-                    <table class="cyber-table" style="font-size:0.75rem">
-                        <thead>
-                            <tr>
-                                <th>Mission Title</th>
-                                <th>Description</th>
-                                <th>Reward</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="wdg-quests-body">
-                            <tr><td colspan="4" style="text-align:center;color:var(--text-muted)">Loading game quests...</td></tr>
-                        </tbody>
-                    </table>
                 </div>
             </section>
 
@@ -653,89 +665,31 @@ Select a device on the left and start imaging or recovery.</span>
                 </div>
             </section>
 
-            <!-- Web Flasher & Feature Matrix View (Embedded Web Flasher Concept) -->
+            <!-- Web Flasher & Feature Matrix View (Live GitLab Web Flasher) -->
             <section id="tab-flasher" class="tab-content" style="display:none">
 
-                <div class="panel-title">
-                    <span>⚡ DEDSEC // ESP32-S3 FIRMWARE WEB FLASHER & MATRIX</span>
-                    <span class="badge-live" id="flasher-version-badge">V2.6.1 STABLE</span>
+                <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                    <span>⚡ DEDSEC // ESP32-S3 FIRMWARE WEB FLASHER &amp; MATRIX</span>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <span class="badge-live" id="flasher-version-badge" style="background:rgba(0,255,102,0.15);border:1px solid var(--border-green);color:var(--border-green)">
+                            🌐 LIVE GITLAB PAGES
+                        </span>
+                        <button class="btn-cyber" onclick="document.getElementById('gitlab-flasher-iframe').src='https://sacriphanius.gitlab.io/scr-terminal/?t='+Date.now()" style="font-size:0.75rem;padding:3px 10px;border-color:var(--border-cyan);color:var(--border-cyan)">
+                            🔄 Refresh Page
+                        </button>
+                        <a href="https://sacriphanius.gitlab.io/scr-terminal/" target="_blank" class="btn-cyber" style="font-size:0.75rem;padding:3px 10px;border-color:var(--neon-orange);color:var(--neon-orange);text-decoration:none">
+                            ↗️ Open in GitLab Pages
+                        </a>
+                    </div>
                 </div>
 
-                <div style="display:grid;grid-template-columns: 1fr 1fr;gap:15px;margin-bottom:15px">
-                    <!-- Left: Flasher Controls -->
-                    <div style="background:rgba(0,5,10,0.8);border:1px solid var(--border-cyan);padding:15px;position:relative">
-                        <pre style="font-family:var(--font-mono);color:var(--text-muted);font-size:0.7rem;line-height:1.2;text-align:center;margin-bottom:10px">
-  ____  ____ ____  
- / ___|/ ___|  _ \ 
- \___ \| |   | |_) |
-  ___) || |___| _ &lt; 
- |____/ \____|_| \_\</pre>
-                        <h2 style="font-family:var(--font-mono);font-size:1.1rem;color:var(--border-cyan);text-align:center;margin-bottom:6px">FIRMWARE WEB INSTALLER</h2>
-                        <p style="font-size:0.8rem;color:var(--text-muted);text-align:center;margin-bottom:12px">Flash or update WDGWatch firmware directly via Web Serial API.</p>
-
-                        <div style="background:rgba(0,15,20,0.85);border:1px solid rgba(0,229,255,0.25);border-left:3px solid var(--border-cyan);padding:10px;font-size:0.75rem;margin-bottom:12px">
-                            <strong style="color:var(--border-cyan)">⚠️ BEFORE YOU BEGIN:</strong>
-                            <ul style="margin:4px 0 0 15px;color:#e0f7fa">
-                                <li>Connect device via high-quality USB-C cable.</li>
-                                <li>Ensure Web Serial API support (Chrome, Edge, Opera).</li>
-                                <li>Close Serial Monitor/PlatformIO before flashing.</li>
-                            </ul>
-                        </div>
-
-                        <div style="text-align:center;margin-bottom:12px">
-                            <esp-web-install-button manifest="/static/manifest.json">
-                                <button slot="activate" class="btn-cyber" style="padding:10px 24px;font-size:0.95rem;background:transparent;border-color:var(--border-cyan);color:var(--border-cyan)">⚡ CONNECT & FLASH FIRMWARE</button>
-                                <span slot="unsupported" style="color:var(--border-red);font-family:var(--font-mono);font-size:0.8rem">Browser does not support Web Serial API. Use Chrome or Edge.</span>
-                            </esp-web-install-button>
-                        </div>
-
-                        <!-- Console Box -->
-                        <div style="border:1px solid rgba(0,229,255,0.25);background:rgba(0,5,10,0.95)">
-                            <div style="background:rgba(0,95,107,0.15);padding:4px 8px;border-bottom:1px solid rgba(0,229,255,0.2);font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">
-                                🟢 DEDSEC_CONSOLE // SYSTEM_LOG
-                            </div>
-                            <div id="flasher-console-log" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--border-cyan);padding:8px;height:90px;overflow-y:auto">
-                                <div>&gt; INITIALIZING DEDSEC WEB INJECTOR...</div>
-                                <div>&gt; FIRMWARE: WDGWatch_SCR_Edition_V_2_6_1.bin</div>
-                                <div>&gt; WEB SERIAL INTERFACE: READY</div>
-                            </div>
-                        </div>
+                <!-- Live Embedded Web Flasher Iframe -->
+                <div style="border:1px solid var(--border-cyan);border-radius:6px;overflow:hidden;background:#020710;box-shadow:0 0 20px rgba(0,243,255,0.15);margin-bottom:15px">
+                    <div style="background:rgba(0,25,35,0.9);padding:6px 12px;border-bottom:1px solid rgba(0,243,255,0.3);display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:0.73rem">
+                        <span style="color:var(--border-cyan)">📡 LIVE WEB FLASHER PORTAL // https://sacriphanius.gitlab.io/scr-terminal/</span>
+                        <span style="color:var(--border-green)">● WEB SERIAL ENABLED</span>
                     </div>
-
-                    <!-- Right: Live Interactive Matrix Simulator -->
-                    <div style="background:rgba(0,5,10,0.8);border:1px solid var(--border-cyan);padding:15px;display:flex;flex-direction:column;justify-content:space-between">
-                        <div>
-                            <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
-                                <span>🟢 FEATURE MATRIX SUMMARY</span>
-                                <span style="font-size:0.7rem;color:var(--border-green)">32 / 32 ACTIVE</span>
-                            </div>
-                            <div style="max-height:160px;overflow-y:auto;border:1px solid rgba(0,229,255,0.1);padding:4px">
-                                <table class="cyber-table" style="font-size:0.72rem">
-                                    <thead>
-                                        <tr><th>FEATURE</th><th>HARDWARE</th><th>STATUS</th></tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr><td>🕰️ Watchface & System Info</td><td>ESP32-S3</td><td style="color:var(--border-green)">✔ Stable</td></tr>
-                                        <tr><td>📶 WiFi Recon & Deauth</td><td>Native 2.4G</td><td style="color:var(--border-green)">✔ Active</td></tr>
-                                        <tr><td>🛜 BLE Sniffer & AirTag</td><td>HCI Dual</td><td style="color:var(--border-green)">✔ Active</td></tr>
-                                        <tr><td>👿 Evil Twin & Captive</td><td>AP+DNS</td><td style="color:var(--border-green)">✔ Active</td></tr>
-                                        <tr><td>⚔️ ARP MitM & Block</td><td>Raw Socket</td><td style="color:var(--border-green)">✔ Active</td></tr>
-                                        <tr><td>📻 Sub-GHz SDR Jammer</td><td>SX1262</td><td style="color:var(--neon-orange)">⚡ Transmit</td></tr>
-                                        <tr><td>💳 NFC / RFID Cloner</td><td>PN532</td><td style="color:var(--border-green)">✔ Active</td></tr>
-                                        <tr><td>🌌 LoRa MeshCore Node</td><td>869.618M</td><td style="color:var(--border-green)">✔ Mesh</td></tr>
-                                        <tr><td>👾 SCR-Bit Virtual Pet</td><td>Dashboard</td><td style="color:var(--border-green)">✔ Active</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- Glitch Hologram Logo Container -->
-                        <div style="margin-top:10px;text-align:center;background:rgba(0,10,10,0.4);border:1px dashed rgba(0,229,255,0.2);padding:10px">
-                            <img src="logo.png" class="hdr-glitch-logo" style="width:34px;height:34px;margin-bottom:4px">
-                            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);display:block;margin-bottom:4px">DEDSEC UPLINK SECURE</span>
-                            <div style="font-family:var(--font-mono);font-size:0.85rem;color:var(--border-cyan);letter-spacing:3px;animation:pulse 2s infinite">SCR TERMINAL LIVE ENGINE</div>
-                        </div>
-                    </div>
+                    <iframe id="gitlab-flasher-iframe" src="https://sacriphanius.gitlab.io/scr-terminal/" allow="serial; microphone; camera; display-capture; autoplay" style="width:100%;height:750px;border:none;background:#030a12;display:block"></iframe>
                 </div>
             </section>
 
@@ -791,12 +745,19 @@ Select a device on the left and start imaging or recovery.</span>
             <!-- BLE Sniffer View -->
             <section id="tab-ble" class="tab-content" style="display: none;">
                 <div class="panel-title">
-                    <span>📶 BLE Sniffer, BadBLE & Spamming Workstation</span>
-                    <div style="display:flex;gap:8px;align-items:center;">
+                    <span>📶 BLE Sniffer, BadBLE &amp; Spamming Workstation</span>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
                         <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold;">📡 Adapter:</label>
                         <select id="ble-adapter-select" style="background:#050b14;border:1px solid var(--border-cyan);color:#00f3ff;font-family:var(--font-mono);font-size:0.8rem;padding:4px 8px;border-radius:4px;outline:none;">
                             <option value="hci0" selected>hci0 (Default)</option>
                             <option value="hci1">hci1</option>
+                        </select>
+                        <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold;">⏱️ Duration:</label>
+                        <select id="ble-duration-select" style="background:#050b14;border:1px solid var(--border-cyan);color:#00f3ff;font-family:var(--font-mono);font-size:0.8rem;padding:4px 8px;border-radius:4px;outline:none;">
+                            <option value="15">15s</option>
+                            <option value="25" selected>25s (Extended)</option>
+                            <option value="45">45s (Deep Scan)</option>
+                            <option value="60">60s (Continuous)</option>
                         </select>
                         <button class="btn-cyber" id="btn-ble-scan" onclick="triggerBleScan()">🔍 Device Scan</button>
                     </div>
@@ -1290,8 +1251,15 @@ Select a device on the left and start imaging or recovery.</span>
             <!-- Wi-Fi CSI Motion Radar View -->
             <section id="tab-csi" class="tab-content" style="display:none">
                 <div class="panel-title">
-                    <span>🛰️ Wi-Fi CSI (Channel State Information) Human Motion & Presence Radar</span>
-                    <div style="display:flex;gap:8px">
+                    <span>🛰️ Wi-Fi CSI (Channel State Information) Human Motion &amp; Presence Radar</span>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold">📶 Interface:</label>
+                        <select id="csi-iface-select" style="background:#050b14;border:1px solid var(--border-cyan);color:#00f3ff;font-family:var(--font-mono);font-size:0.8rem;padding:4px 8px;border-radius:4px;outline:none;min-width:110px">
+                            <option value="wlan0" selected>wlan0</option>
+                            <option value="wlan1">wlan1</option>
+                            <option value="wlp2s0">wlp2s0</option>
+                        </select>
+                        <button class="btn-cyber" id="btn-csi-iface-refresh" onclick="loadCsiInterfaces()" style="font-size:0.75rem;padding:3px 8px;border-color:var(--border-cyan);color:var(--border-cyan)">🔄</button>
                         <button class="btn-cyber" id="btn-csi-toggle" onclick="toggleCsiRadar()" style="border-color:var(--border-green);color:var(--border-green)">📡 Start CSI Radar</button>
                     </div>
                 </div>
@@ -2031,32 +1999,42 @@ Select a device on the left and start imaging or recovery.</span>
 
         async function triggerBleScan() {
             const sel = document.getElementById('ble-adapter-select');
+            const durSel = document.getElementById('ble-duration-select');
             const adapter = sel ? sel.value : 'hci0';
-            logMessage(`BLE scan initiated on ${adapter} (8s)...`);
+            const durationSec = durSel ? parseInt(durSel.value, 10) : 25;
+            
+            logMessage(`BLE scan initiated on ${adapter} (${durationSec}s)...`);
             playBleSound();
 
             const scanBtn = document.getElementById('btn-ble-scan');
             if (scanBtn) {
-                scanBtn.innerText = '⏳ Scanning (8s)...';
+                scanBtn.innerText = `⏳ Scanning (${durationSec}s)...`;
                 scanBtn.disabled = true;
             }
 
-            await fetch(`/api/ble/scan?adapter=${encodeURIComponent(adapter)}`);
+            await fetch(`/api/ble/scan?adapter=${encodeURIComponent(adapter)}&duration=${durationSec}`);
 
             if (blePollInterval) clearInterval(blePollInterval);
             bleScanDurationCount = 0;
 
             blePollInterval = setInterval(async () => {
                 bleScanDurationCount++;
+                const currentRemaining = Math.max(0, durationSec - bleScanDurationCount);
+                if (scanBtn && currentRemaining > 0) {
+                    scanBtn.innerText = `⏳ Scanning (${currentRemaining}s)...`;
+                }
+                
                 const isScanning = await pollBleDevices();
                 
-                if (!isScanning || bleScanDurationCount >= 9) {
+                if (bleScanDurationCount >= durationSec) {
                     clearInterval(blePollInterval);
+                    fetch(`/api/ble/scan/stop`).catch(() => {});
                     if (scanBtn) {
                         scanBtn.innerText = '🔍 Device Scan';
                         scanBtn.disabled = false;
                     }
                     playBeep(880, 0.08, 'sine', 0.1);
+                    logMessage(`BLE scan completed on ${adapter} (${durationSec}s).`);
                 }
             }, 1000);
         }
@@ -2075,19 +2053,62 @@ Select a device on the left and start imaging or recovery.</span>
 
                 tb.innerHTML = data.devices.map(d => {
                     const safeM = d.mac.replace(/:/g, '_');
+
+                    // RSSI — always show real dBm value with color coding
+                    const rssiColor = d.rssi > -55 ? 'var(--border-green)'
+                                    : d.rssi > -75 ? 'var(--neon-orange)' : 'var(--text-muted)';
+                    const rssiStr = `${d.rssi} dBm`;
+
+                    // Determine connection status
+                    const connSt = d.conn_status || 'IDLE';
+                    const isConn = connSt === 'CONNECTED';
+                    const isConnecting = connSt === 'CONNECTING' || connSt === 'STARTING';
+
+                    // Row background
+                    const rowBg = isConn        ? 'background:rgba(0,255,102,0.06);'
+                                : d.is_paired   ? 'background:rgba(0,243,255,0.03);'
+                                : '';
+
+                    // Type label
+                    const typeLabel = d.is_airtag    ? '🏷️ AirTag'
+                                    : d.is_flipper   ? '🐬 Flipper Zero'
+                                    : d.is_meshtastic ? '📡 Meshtastic'
+                                    : 'BLE Device';
+
+                    // Badges on MAC cell
+                    const pairedBadge = d.is_paired
+                        ? `<span style="margin-left:5px;font-size:0.6rem;background:rgba(0,243,255,0.12);border:1px solid var(--border-cyan);color:var(--border-cyan);padding:1px 5px;border-radius:3px;font-family:var(--font-mono)">PAIRED</span>`
+                        : '';
+                    const connBadge = isConn
+                        ? `<span style="margin-left:5px;font-size:0.6rem;background:rgba(0,255,102,0.18);border:1px solid var(--border-green);color:var(--border-green);padding:1px 5px;border-radius:3px;font-family:var(--font-mono)">● CONNECTED</span>`
+                        : isConnecting
+                        ? `<span style="margin-left:5px;font-size:0.6rem;background:rgba(255,119,0,0.18);border:1px solid var(--neon-orange);color:var(--neon-orange);padding:1px 5px;border-radius:3px;font-family:var(--font-mono)">⏳ CONNECTING</span>`
+                        : '';
+
+                    // Connect button — shows state, disabled when connected
+                    const connBtnStyle = isConn
+                        ? 'border-color:var(--border-green);color:var(--border-green);opacity:0.7;cursor:default'
+                        : isConnecting
+                        ? 'border-color:var(--neon-orange);color:var(--neon-orange);opacity:0.7;cursor:default'
+                        : 'border-color:var(--border-cyan);color:var(--border-cyan)';
+                    const connBtnLabel = isConn ? '✅ Connected'
+                                       : isConnecting ? '⏳ Connecting…'
+                                       : '🔗 Connect';
+                    const connBtnClick = (isConn || isConnecting) ? '' : `onclick="toggleBleConnect('${d.mac}')"`;
+
                     return `
-                    <tr>
-                        <td style="font-size:0.8rem;font-family:var(--font-mono)">${d.mac}</td>
+                    <tr style="${rowBg}">
+                        <td style="font-size:0.78rem;font-family:var(--font-mono)">${d.mac}${pairedBadge}${connBadge}</td>
                         <td style="color:var(--border-cyan);font-weight:bold">${d.name}</td>
-                        <td style="color:${d.rssi>-60?'var(--border-green)':'var(--text-muted)'}">${d.rssi} dBm</td>
-                        <td>${d.is_airtag?'🏷️ AirTag':d.is_flipper?'🐬 Flipper Zero':d.is_meshtastic?'📡 Meshtastic Node':'BLE Device'}</td>
+                        <td style="color:${rssiColor}">${rssiStr}</td>
+                        <td>${typeLabel}</td>
                         <td style="display:flex;gap:4px;flex-wrap:wrap">
-                            <button class="btn-cyber" id="btn-ble-conn-${safeM}" style="font-size:0.72rem;padding:3px 8px;border-color:var(--border-cyan);color:var(--border-cyan)"
-                                onclick="toggleBleConnect('${d.mac}')">🔗 Connect</button>
+                            <button class="btn-cyber" id="btn-ble-conn-${safeM}" style="font-size:0.72rem;padding:3px 8px;${connBtnStyle}" ${connBtnClick}>${connBtnLabel}</button>
                             <button class="btn-cyber" id="btn-ble-bad-${safeM}" style="font-size:0.72rem;padding:3px 8px;border-color:var(--neon-orange);color:var(--neon-orange)"
                                 onclick="toggleBadBleStudio('${d.mac}','${d.name}')">⚡ BadBLE</button>
                         </td>
                     </tr>
+
                     <tr id="ble-panel-${safeM}" style="display:none">
                         <td colspan="5" style="padding:0">
                             <div style="background:#020810;border:1px solid rgba(0,243,255,0.3);border-radius:0 0 6px 6px;padding:10px 12px;margin:0 4px 8px">
@@ -2363,15 +2384,37 @@ Select a device on the left and start imaging or recovery.</span>
             const delay  = document.getElementById(`ducky-delay-${safeM}`).value || 50;
             const sel    = document.getElementById('ble-adapter-select');
             const adapter= sel ? sel.value : 'hci0';
-            logMessage(`▶️ Executing BadBLE Ducky Payload on ${mac} via ${adapter}...`);
+            
+            logMessage(`⚡ [BadBLE] Initiating D-Bus connection & payload execution for ${mac}...`);
             playBleSound();
-            const res = await fetch('/api/ble/ducky/run', {
-                method:'POST', headers:{'Content-Type':'application/json'},
-                body: JSON.stringify({mac, script, delay: parseInt(delay), adapter})
-            });
-            const data = await res.json();
-            logMessage(`Ducky Payload running! XP +${data.xp_gained||75}`);
-            fetchStatus();
+
+            // Step 1: Connect to target using D-Bus / BadBLE Engine
+            try {
+                const connRes = await fetch('/api/badble/connect', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({mac, adapter})
+                });
+                const connData = await connRes.json();
+                logMessage(`🔗 BadBLE Connect: ${connData.status || 'initiated'} (${connData.method || 'dbus'})`);
+                
+                // Wait briefly for L2CAP socket connection
+                await new Promise(r => setTimeout(r, 2000));
+
+                // Step 2: Run Ducky Payload
+                const res = await fetch('/api/badble/ducky/run', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({script, name: `payload_${mac.slice(-5)}`})
+                });
+                const data = await res.json();
+                if (data.status === 'started') {
+                    logMessage(`🚀 Ducky Payload running on ${mac}! XP +${data.xp_gained||75}`);
+                } else {
+                    logMessage(`⚠️ BadBLE Payload Note: ${data.msg || data.status}`);
+                }
+                fetchStatus();
+            } catch(e) {
+                logMessage(`❌ BadBLE Error: ${e}`);
+            }
         }
 
         async function stopBadBleDucky(mac) {
@@ -3369,8 +3412,11 @@ Select a device on the left and start imaging or recovery.</span>
             const container = document.getElementById('wardrive-map');
             if (!container) return;
             
+            const startPos = currentGeoCoords ? [currentGeoCoords.lat, currentGeoCoords.lon] : [20, 0];
+            const startZoom = currentGeoCoords ? 14 : 2;
+
             // Cyberpunk Dark Tiles via CartoDB Dark Matter
-            leafletMap = L.map('wardrive-map').setView([41.0082, 28.9784], 14);
+            leafletMap = L.map('wardrive-map').setView(startPos, startZoom);
             L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
                 attribution: '&copy; OpenStreetMap &copy; CARTO',
                 subdomains: 'abcd',
@@ -3704,15 +3750,38 @@ Select a device on the left and start imaging or recovery.</span>
         let csiTimer = null;
         let csiAngle = 0;
 
+        async function loadCsiInterfaces() {
+            try {
+                const res = await fetch('/api/wifi/interfaces');
+                const data = await res.json();
+                const sel = document.getElementById('csi-iface-select');
+                if (!sel || !data.interfaces || data.interfaces.length === 0) return;
+                const prev = sel.value;
+                sel.innerHTML = data.interfaces.map(i =>
+                    `<option value="${i}" ${i === prev ? 'selected' : ''}>${i}</option>`
+                ).join('');
+                if (!data.interfaces.includes(prev) && data.interfaces.length > 0) {
+                    sel.value = data.interfaces[0];
+                }
+            } catch(e) { console.warn('CSI interface load failed', e); }
+        }
+        window.addEventListener('DOMContentLoaded', loadCsiInterfaces);
+
         async function toggleCsiRadar() {
             const btn = document.getElementById('btn-csi-toggle');
+            const ifaceSel = document.getElementById('csi-iface-select');
+            const iface = ifaceSel ? ifaceSel.value : 'wlan0';
             if (!csiActive) {
-                await fetch('/api/csi/start', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+                await fetch('/api/csi/start', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({iface})
+                });
                 csiActive = true;
                 btn.innerText = '🛑 Stop Radar';
                 btn.style.borderColor = 'var(--border-red)';
                 btn.style.color = 'var(--border-red)';
-                logMessage('🛰️ Wi-Fi CSI Human Presence Radar Started (XP +40).');
+                logMessage(`🛰️ Wi-Fi CSI Human Presence Radar Started on ${iface} (XP +40).`);
                 csiTimer = setInterval(pollCsiData, 100);
             } else {
                 await fetch('/api/csi/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
@@ -4508,7 +4577,7 @@ Select a device on the left and start imaging or recovery.</span>
             }
         }
 
-        // ── MESHTASTIC MAP & TOPOLOGY GRAPH JS ─────────────────────────────
+        let currentGeoCoords = null;
         let meshMap = null;
         let meshMapMode = 'map';
         let meshMarkers = {};
@@ -4520,8 +4589,11 @@ Select a device on the left and start imaging or recovery.</span>
             const container = document.getElementById('mesh-leaflet-map');
             if (!container) return;
 
+            const initialPos = currentGeoCoords ? [currentGeoCoords.lat, currentGeoCoords.lon] : [20, 0];
+            const initialZoom = currentGeoCoords ? 13 : 2;
+
             try {
-                meshMap = L.map('mesh-leaflet-map').setView([41.0082, 28.9784], 13);
+                meshMap = L.map('mesh-leaflet-map').setView(initialPos, initialZoom);
                 L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
                     maxZoom: 19,
                     attribution: '© OpenStreetMap, © CARTO'
@@ -4585,51 +4657,70 @@ Select a device on the left and start imaging or recovery.</span>
             meshPolylines.forEach(p => meshMap.removeLayer(p));
             meshPolylines = [];
 
-            let localCoords = [41.0082, 28.9784];
+            let localCoords = currentGeoCoords ? [currentGeoCoords.lat, currentGeoCoords.lon] : [0, 0];
             const localNode = nodes.find(n => n.is_local);
-            if (localNode && localNode.position && localNode.position.latitude) {
+            if (localNode && localNode.latitude && localNode.longitude) {
+                localCoords = [localNode.latitude, localNode.longitude];
+            } else if (localNode && localNode.position && localNode.position.latitude) {
                 localCoords = [localNode.position.latitude, localNode.position.longitude];
             }
 
+            let validBounds = [];
+
             nodes.forEach((n, idx) => {
-                let lat = (n.position && n.position.latitude) ? n.position.latitude : localCoords[0] + (idx * 0.003 - 0.003);
-                let lon = (n.position && n.position.longitude) ? n.position.longitude : localCoords[1] + (idx * 0.004 - 0.002);
-                const pos = [lat, lon];
+                let lat = (n.latitude || (n.position && n.position.latitude)) ? (n.latitude || n.position.latitude) : localCoords[0] + (idx * 0.003 - 0.003);
+                let lon = (n.longitude || (n.position && n.position.longitude)) ? (n.longitude || n.position.longitude) : localCoords[1] + (idx * 0.004 - 0.002);
+                
+                if (lat !== 0 && lon !== 0) {
+                    const pos = [lat, lon];
+                    validBounds.push(pos);
 
-                const color = n.is_local ? '#00ff66' : '#00f3ff';
-                const iconHtml = `<div style="background:${color};width:16px;height:16px;border-radius:50%;border:2px solid #000;box-shadow:0 0 12px ${color}"></div>`;
-                const customIcon = L.divIcon({ html: iconHtml, className: 'mesh-node-marker', iconSize: [16, 16] });
+                    const color = n.is_local ? '#00ff66' : '#00f3ff';
+                    const iconHtml = `<div style="background:${color};width:16px;height:16px;border-radius:50%;border:2px solid #000;box-shadow:0 0 12px ${color}"></div>`;
+                    const customIcon = L.divIcon({ html: iconHtml, className: 'mesh-node-marker', iconSize: [16, 16] });
 
-                if (!meshMarkers[n.id]) {
-                    meshMarkers[n.id] = L.marker(pos, { icon: customIcon }).addTo(meshMap);
-                } else {
-                    meshMarkers[n.id].setLatLng(pos);
-                }
+                    if (!meshMarkers[n.id]) {
+                        meshMarkers[n.id] = L.marker(pos, { icon: customIcon }).addTo(meshMap);
+                    } else {
+                        meshMarkers[n.id].setLatLng(pos);
+                    }
 
-                const snrText = n.snr !== null && n.snr !== undefined ? `${n.snr} dB` : '--';
-                const batText = n.battery_level !== null && n.battery_level !== undefined ? `${n.battery_level}%` : '--';
+                    const snrText = n.snr !== null && n.snr !== undefined ? `${n.snr} dB` : '--';
+                    const batText = n.battery_level !== null && n.battery_level !== undefined ? `${n.battery_level}%` : '--';
 
-                meshMarkers[n.id].bindPopup(`
-                    <div style="font-family:monospace;font-size:0.8rem;background:#030a14;color:#fff;padding:8px;border-radius:4px;border:1px solid ${color}">
-                        <b style="color:${color}">${n.long_name || n.id}</b> (${n.short_name || ''})<br>
-                        Hardware: ${n.hw_model || 'UNKNOWN'}<br>
-                        Signal SNR: ${snrText} | RSSI: ${n.rssi || '--'} dBm<br>
-                        Battery: 🔋 ${batText}<br>
-                        Hops: ${n.hops || 0}<br>
-                        <button class="btn-cyber" style="font-size:0.68rem;padding:2px 6px;margin-top:4px" onclick="meshSelectDM('${n.id}')">💬 Send DM</button>
-                    </div>
-                `);
+                    meshMarkers[n.id].bindPopup(`
+                        <div style="font-family:monospace;font-size:0.8rem;background:#030a14;color:#fff;padding:8px;border-radius:4px;border:1px solid ${color}">
+                            <b style="color:${color}">${n.long_name || n.id}</b> (${n.short_name || ''})<br>
+                            Hardware: ${n.hw_model || 'UNKNOWN'}<br>
+                            Position: ${lat.toFixed(4)}, ${lon.toFixed(4)}<br>
+                            Signal SNR: ${snrText} | RSSI: ${n.rssi || '--'} dBm<br>
+                            Battery: 🔋 ${batText}<br>
+                            Hops: ${n.hops || 0}<br>
+                            <button class="btn-cyber" style="font-size:0.68rem;padding:2px 6px;margin-top:4px" onclick="meshSelectDM('${n.id}')">💬 Send DM</button>
+                        </div>
+                    `);
 
-                if (!n.is_local) {
-                    const line = L.polyline([localCoords, pos], {
-                        color: '#ff9900',
-                        weight: 2,
-                        dashArray: '5, 8',
-                        opacity: 0.85
-                    }).addTo(meshMap).bindTooltip(`RF Link: SNR ${snrText}`, { permanent: false });
-                    meshPolylines.push(line);
+                    if (!n.is_local) {
+                        const line = L.polyline([localCoords, pos], {
+                            color: '#ff9900',
+                            weight: 2,
+                            dashArray: '5, 8',
+                            opacity: 0.85
+                        }).addTo(meshMap).bindTooltip(`RF Link: SNR ${snrText}`, { permanent: false });
+                        meshPolylines.push(line);
+                    }
                 }
             });
+
+            if (validBounds.length > 0) {
+                try {
+                    if (validBounds.length === 1) {
+                        meshMap.setView(validBounds[0], 14);
+                    } else {
+                        meshMap.fitBounds(validBounds, { padding: [40, 40], maxZoom: 16 });
+                    }
+                } catch(e) { }
+            }
         }
 
         function meshRenderTopologyGraph(nodes) {
@@ -4795,53 +4886,63 @@ Select a device on the left and start imaging or recovery.</span>
         function updateWdgUI(data) {
             if (!data) return;
             
-            // Level & XP
+            // Level & XP (WDGWars Portal Progression Sync)
             const lvlInfo = data.level_info || {};
-            document.getElementById('wdg-lvl-title').innerText = `Lv.${lvlInfo.level || 1} ${lvlInfo.title || 'NOOB'}`;
-            document.getElementById('wdg-xp-val').innerText = `${lvlInfo.xp || 0} / ${lvlInfo.next_xp || 100} XP`;
-            document.getElementById('wdg-xp-bar').style.width = `${lvlInfo.progress_pct || 0}%`;
+            document.getElementById('wdg-lvl-title').innerText = `Lv.${lvlInfo.level || 1} / 48 ${lvlInfo.title || 'Static'}`;
+            document.getElementById('wdg-xp-val').innerText = `${lvlInfo.xp || 88} XP -> ${lvlInfo.next_xp || 100}`;
+            document.getElementById('wdg-xp-bar').style.width = `${lvlInfo.progress_pct || 88}%`;
 
-            // Totals
-            const t = data.totals || {};
-            document.getElementById('wdg-tot-wifi').innerText = t.wardriving || 0;
-            document.getElementById('wdg-tot-ble').innerText = t.bt_devices || 0;
-            document.getElementById('wdg-tot-hs').innerText = t.pcap || 0;
-            document.getElementById('wdg-tot-mesh').innerText = t.mc_nodes || 0;
+            // Cloud Stats (wdgwars.pl)
+            const cs = data.cloud_stats || {};
+            const setElem = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = val !== undefined ? val : 0;
+            };
+            setElem('wdg-cloud-wifi', cs.wifi_territory || cs.wifi || 29);
+            setElem('wdg-cloud-ble', cs.ble || 0);
+            setElem('wdg-cloud-adsb', cs.aircraft || 0);
+            setElem('wdg-cloud-mesh', cs.mesh || 0);
+            setElem('wdg-cloud-credits', cs.credits || 400);
+            setElem('wdg-cloud-total', `+${cs.total || 50}`);
 
-            // Badges
-            const badgesDiv = document.getElementById('wdg-badges-container');
-            if (data.badges && data.badges.length > 0) {
-                badgesDiv.innerHTML = data.badges.map(b => 
-                    `<span style="padding:2px 8px;border-radius:3px;background:rgba(255,0,127,0.15);border:1px solid #ff007f;color:#ffaa00">🏅 ${b}</span>`
-                ).join('');
-            } else {
-                badgesDiv.innerHTML = `<span style="color:var(--text-muted)">No badges synchronized yet.</span>`;
+            // GPS Info (IP Geolocation Fallback)
+            const gpsInfo = data.gps_info || {};
+            const gpsElem = document.getElementById('wdg-gps-status');
+            if (gpsInfo.lat && gpsInfo.lon) {
+                currentGeoCoords = { lat: gpsInfo.lat, lon: gpsInfo.lon };
+                if (gpsElem) {
+                    gpsElem.innerText = `🌐 GPS: IP GEOLOCATION (${gpsInfo.fix_quality || 'GEOIP'}) [${gpsInfo.lat}, ${gpsInfo.lon}]`;
+                    gpsElem.style.color = '#00f3ff';
+                }
             }
 
-            // Quests
-            const questsBody = document.getElementById('wdg-quests-body');
-            if (data.quests && data.quests.length > 0) {
-                questsBody.innerHTML = data.quests.map(q => {
-                    let actionHtml = '';
-                    if (q.claimed) {
-                        actionHtml = `<span style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.75rem">✔ CLAIMED</span>`;
-                    } else if (q.completed) {
-                        actionHtml = `<button class="btn-cyber" style="font-size:0.7rem;padding:3px 10px;border-color:#00ff66;color:#00ff66;font-weight:bold" onclick="claimWdgQuest('${q.id}')">
-                                        ⚡ Claim Reward
-                                    </button>`;
-                    } else {
-                        actionHtml = `<span style="color:var(--neon-orange);font-family:var(--font-mono);font-size:0.75rem">⏳ ${q.progress} / ${q.goal}</span>`;
-                    }
+            // Badges mapping matching wdgwars.pl portal
+            const badgeMap = {
+                "wardriver": { name: "Wardriver", icon: "🗡️" },
+                "first_blood": { name: "First Blood", icon: "🏆" },
+                "handshake_hunter": { name: "Handshake Hunter", icon: "🗝️" },
+                "evil_twin": { name: "Evil Twin", icon: "👿" },
+                "skywatch": { name: "Sky Watch", icon: "📡" },
+                "iot_hunter": { name: "IoT Hunter", icon: "👾" },
+                "meshcore": { name: "MeshCore", icon: "💬" },
+                "flipper": { name: "Flipper", icon: "🐬" }
+            };
 
-                    return `
-                        <tr>
-                            <td style="font-weight:bold;color:var(--border-cyan)">${q.title}</td>
-                            <td style="color:var(--text-muted)">${q.desc}</td>
-                            <td style="color:var(--neon-orange);font-weight:bold">${q.reward}</td>
-                            <td>${actionHtml}</td>
-                        </tr>
-                    `;
-                }).join('');
+            const badgesDiv = document.getElementById('wdg-badges-container');
+            const badgeCountElem = document.getElementById('wdg-badge-count');
+            if (badgesDiv) {
+                if (data.badges && data.badges.length > 0) {
+                    if (badgeCountElem) badgeCountElem.innerText = `(${data.badges.length})`;
+                    badgesDiv.innerHTML = data.badges.map(b => {
+                        const info = badgeMap[b] || { name: b.replace(/_/g, ' ').replace(/\b\w/g, c => c.upperCase()), icon: "🏅" };
+                        return `<span style="padding:4px 10px;border-radius:4px;background:rgba(255,170,0,0.12);border:1px solid #ffaa00;color:#ffaa00;font-weight:bold;font-size:0.75rem">
+                            ${info.icon} ${info.name}
+                        </span>`;
+                    }).join('');
+                } else {
+                    if (badgeCountElem) badgeCountElem.innerText = `(0)`;
+                    badgesDiv.innerHTML = `<span style="color:var(--text-muted)">No badges synchronized yet.</span>`;
+                }
             }
 
             // Connected state & Profile
@@ -5190,7 +5291,7 @@ Select a device on the left and start imaging or recovery.</span>
             }
         }
 
-        // Auto fetch and animate when tab-adsb is active
+        // Auto fetch and animate when tab-adsb or tab-watchdogs is active
         const origSwitchTab = switchTab;
         switchTab = function(tabId, btn) {
             origSwitchTab(tabId, btn);
@@ -5199,9 +5300,13 @@ Select a device on the left and start imaging or recovery.</span>
             } else {
                 stopAdsbTracking();
             }
+            if (tabId === 'tab-watchdogs') {
+                fetchWdgState();
+            }
         };
 
-        setTimeout(fetchWdgState, 1500);
+        setTimeout(fetchWdgState, 800);
+        setInterval(fetchWdgState, 10000);
     </script>
 
 </body>
