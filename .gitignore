@@ -1,1 +1,6 @@
 pc-dashboard/__pycache__/
+*.pyc
+*.cap
+*.pcap
+pc-dashboard/captures/
+pc-dashboard/static/captures/

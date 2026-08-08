@@ -19,26 +19,28 @@
 
 ### 📖 What is it?
 
-SCR Terminal is an advanced Linux toolset that consolidates network analysis, Bluetooth research, SDR spectrum monitoring, digital forensics, and hardware management into a single cyberpunk-themed web interface. All operations run locally on your machine — no external connections are made.
+SCR Terminal is an advanced Linux toolset that consolidates network analysis, Bluetooth research, SDR spectrum monitoring, ADS-B aircraft tracking, digital forensics, gamification, and hardware management into a single cyberpunk-themed web interface. All operations run locally on your machine — no external connections are made unless explicitly requested (e.g. cloud sync or online APIs).
 
 ### 🧩 Modules
 
 | Module | Description |
 |---|---|
-| **Wi-Fi Recon** | Scans wireless networks, shows channel/RSSI info, supports WPA handshake capture |
-| **BLE Sniffer & BadBLE Workstation** | Scans BLE devices, connects to nearby devices, HID keyboard emulation and Ducky Script execution engine |
-| **Network ARP & MITM** | LAN scanning, ARP table analysis and traffic redirection testing |
-| **Evil Twin & Captive Portal** | Rogue access point and redirect portal test environment |
-| **Packet Sniffer & Deauth Detect** | Packet analysis in monitor mode and deauth frame detection |
-| **Wi-Fi CSI Motion Radar** | Motion detection using Channel State Information |
-| **IP Tracer** | IP address geolocation and routing trace |
-| **Meshtastic LoRa Mesh** | Bi-directional communication with LoRa mesh devices via USB or BLE |
-| **Digital Forensics** | Read-only disk imaging, file carving, hash verification and reporting |
-| **Sub-GHz SDR Spectrum** | Frequency scanning and spectrum analysis via RTL-SDR |
-| **GPS & Wardriving Map** | Network positioning with GPS and map visualization |
-| **NFC & RFID Cloner** | NFC card reading and analysis |
-| **Realtime Audio FFT** | Microphone selection, FFT spectrum display and audio recording |
-| **Flipper Bridge** | Bi-directional communication with Flipper Zero over serial |
+| **Wi-Fi Recon** | Scans wireless networks, shows channel/RSSI info, supports WPA handshake capture & cracking |
+| **BLE Sniffer & HOGP Workstation** | Scans BLE devices with manufacturer detection (Apple, Samsung, Google, etc.), real-time HCI traffic sniffer (`btmon`/`hcidump`), D-Bus HOGP HID keyboard emulation, and Ducky Script execution engine |
+| **ADS-B Sky Radar** | Live aircraft tracking via RTL-SDR (1090MHz `dump1090`) or OpenSky Network API with altitude, speed, squawk, and map positioning |
+| **WatchDogsGo Gamification** | Gamified XP progression system, cyberpunk quests, loot DB tracking, and cloud sync with `wdgwars.pl` |
+| **Network ARP & MITM** | LAN scanning, ARP table analysis, active spoofing detection, and traffic redirection testing |
+| **Evil Twin & Captive Portal** | Rogue access point creation and customizable HTML captive portal harvester environment |
+| **Packet Sniffer & Deauth Detect** | Real-time packet analysis in monitor mode, deauth frame detection, and CSV log export |
+| **Wi-Fi CSI Motion Radar** | Human motion detection using Channel State Information (CSI) patterns |
+| **IP Tracer** | IP address geolocation lookup, routing trace, and interactive map display |
+| **Meshtastic LoRa Mesh** | Bi-directional communication with LoRa mesh devices via USB serial or BLE |
+| **Digital Forensics** | Read-only disk imaging, file carving, hash verification, and automated reporting |
+| **Sub-GHz SDR Spectrum** | Frequency scanning, waterfall display, and spectrum analysis via RTL-SDR |
+| **GPS & Wardriving Map** | Network positioning with GPS device/GeoIP fallback and interactive map visualization |
+| **NFC & RFID Cloner** | NFC card reading, UID extraction, and tag analysis |
+| **Realtime Audio FFT** | Microphone selection, FFT spectrum display, and audio recording |
+| **Flipper Bridge** | Bi-directional communication and serial control with Flipper Zero |
 
 ### 🔧 Installation
 
@@ -54,8 +56,8 @@ sudo apt install -y \
   bluetooth bluez bluez-tools \
   aircrack-ng iw wireless-tools \
   net-tools nmap arp-scan \
-  rtl-sdr sox ffmpeg \
-  xdotool python3-dbus \
+  rtl-sdr dump1090-fa sox ffmpeg \
+  xdotool python3-dbus python3-gi \
   libpcap-dev libbluetooth-dev
 ```
 
@@ -75,21 +77,16 @@ sudo python3 server.py
 
 Then open `http://localhost:8080` in your browser.
 
-> **Note:** `sudo` is required for Bluetooth and Wi-Fi monitor mode operations.
+> **Note:** `sudo` is required for raw Bluetooth HCI sockets, D-Bus GATT service registration, and Wi-Fi monitor mode operations.
 
-### 📡 BLE Workstation Usage
+### 📡 BLE & HOGP Workstation Usage
 
 1. Open the **BLE Sniffer & Spam** tab
-2. Select your adapter (`hci0` / `hci1`)
-3. **📡 Broadcast Name** → set device name (e.g. `SCR Keyboard`) and start broadcasting
-4. **⌨️ Start HID Server** → listen for incoming connections on PSM `0x11`/`0x13`
-5. Connect to `SCR Keyboard` from the target device
-6. **🔍 Device Scan** → find the device → **⚡ BadBLE** → Ducky Script Studio
-7. Choose a preset or load a `.txt` file → **▶️ RUN PAYLOAD**
-
-### 🔒 Disclaimer
-
-SCR Terminal is developed solely for **educational purposes, research, and testing your own systems**. Use on third-party systems without explicit permission may be illegal under local law. The user assumes all responsibility.
+2. Select your Bluetooth adapter (`hci0` / `hci1`)
+3. **⌨️ Start HOGP Server** → registers BlueZ D-Bus GATT HID Keyboard service (`BLE Keyboard`)
+4. Pair target device to `BLE Keyboard` via OS Bluetooth settings
+5. **📡 BLE Traffic Sniffer** → click **Start Sniffer** or click **Sniff Traffic** next to any scanned device for real-time HCI log monitoring (`btmon`)
+6. **⚡ BadBLE / Ducky Studio** → choose a payload preset or upload a `.txt` file → **▶️ RUN PAYLOAD**
 
 ---
 
@@ -97,26 +94,28 @@ SCR Terminal is developed solely for **educational purposes, research, and testi
 
 ### 📖 Nedir?
 
-SCR Terminal, Linux sistemlerde ağ analizi, Bluetooth araştırması, SDR spektrum izleme, dijital adli analiz ve donanım yönetimini tek bir cyberpunk görünümlü web arayüzünde toplayan gelişmiş bir araç setidir. Tüm işlemler yerel makinenizde gerçekleşir; hiçbir dış sunucuya bağlantı kurulmaz.
+SCR Terminal, Linux sistemlerde ağ analizi, Bluetooth araştırması, SDR spektrum izleme, ADS-B uçuş takibi, dijital adli analiz, oyunlaştırılmış XP/görev sistemi ve donanım yönetimini tek bir cyberpunk görünümlü web arayüzünde toplayan gelişmiş bir araç setidir. Tüm işlemler yerel makinenizde gerçekleşir; açıkça talep edilmediği sürece dış sunuculara bağlantı kurulmaz.
 
 ### 🧩 Modüller
 
 | Modül | Açıklama |
 |---|---|
-| **Wi-Fi Recon** | Kablosuz ağları tarar, kanal bilgisi ve sinyal gücü gösterir, WPA el sıkışma yakalama desteği |
-| **BLE Sniffer & BadBLE Workstation** | Bluetooth LE cihazlarını tarar, yakındaki cihazlara bağlanır, HID klavye emülasyonu ve Ducky Script yürütme motoru |
-| **Network ARP & MITM** | LAN taraması, ARP tablosu analizi ve trafik yönlendirme testi |
-| **Evil Twin & Captive Portal** | Sahte erişim noktası ve yönlendirme portalı test ortamı |
-| **Packet Sniffer & Deauth Detect** | İzleme modunda paket analizi ve deauth çerçeve tespiti |
-| **Wi-Fi CSI Motion Radar** | CSI (Channel State Information) tabanlı hareket algılama |
-| **IP Tracer** | IP adresi coğrafi konum ve yönlendirme izleme |
-| **Meshtastic LoRa Mesh** | LoRa tabanlı mesh ağ cihazlarıyla USB veya BLE üzerinden iki yönlü iletişim |
-| **Digital Forensics** | Salt okunur disk görüntüleme, dosya kurtarma, hash doğrulama ve raporlama |
-| **Sub-GHz SDR Spectrum** | RTL-SDR ile frekans tarama ve spektrum analizi |
-| **GPS & Wardriving Map** | GPS verisiyle ağ konumlandırma ve harita üzerinde görselleştirme |
-| **NFC & RFID Cloner** | NFC kart okuma ve analiz |
+| **Wi-Fi Recon** | Kablosuz ağları tarar, kanal bilgisi ve sinyal gücü gösterir, WPA el sıkışma (handshake) yakalama ve kırma desteği |
+| **BLE Sniffer & HOGP Workstation** | Üretici tanımlamalı (Apple, Samsung, Google vb.) BLE tarama, canlı HCI trafik sniffer (`btmon`/`hcidump`), BlueZ D-Bus HOGP HID klavye emülasyonu ve Ducky Script yürütme motoru |
+| **ADS-B Sky Radar** | RTL-SDR (1090MHz `dump1090`) veya OpenSky Network API ile canlı uçak takibi, irtifa, hız, rota, squawk ve harita konumlandırması |
+| **WatchDogsGo Gamification** | Oyunlaştırılmış XP seviye ilerlemesi, cyberpunk görevleri, ganimet veritabanı takibi ve `wdgwars.pl` bulut senkronizasyonu |
+| **Network ARP & MITM** | LAN taraması, ARP tablosu analizi, aktif spoofing tespiti ve trafik yönlendirme testi |
+| **Evil Twin & Captive Portal** | Sahte erişim noktası oluşturma ve özelleştirilebilir HTML kimlik avı portalı test ortamı |
+| **Packet Sniffer & Deauth Detect** | İzleme modunda gerçek zamanlı paket analizi, deauth çerçeve tespiti ve CSV log aktarımı |
+| **Wi-Fi CSI Motion Radar** | CSI (Channel State Information) sinyal modelleriyle insan hareketi algılama |
+| **IP Tracer** | IP adresi coğrafi konum sorgulama, rota izleme ve etkileşimli harita gösterimi |
+| **Meshtastic LoRa Mesh** | LoRa tabanlı mesh ağ cihazlarıyla USB seri port veya BLE üzerinden iki yönlü iletişim |
+| **Digital Forensics** | Salt okunur disk görüntüleme, dosya kurtarma (carving), hash doğrulama ve otomatik raporlama |
+| **Sub-GHz SDR Spectrum** | RTL-SDR ile frekans tarama, şelale (waterfall) gösterimi ve spektrum analizi |
+| **GPS & Wardriving Map** | GPS donanımı veya GeoIP fallback ile ağ konumlandırma ve harita üzerinde görselleştirme |
+| **NFC & RFID Cloner** | NFC kart okuma, UID çıkarma ve etiket analizi |
 | **Realtime Audio FFT** | Mikrofon seçimi, FFT spektrum görüntüleme ve ses kaydı |
-| **Flipper Bridge** | Flipper Zero ile seri port üzerinden iki yönlü iletişim |
+| **Flipper Bridge** | Flipper Zero cihazı ile seri port üzerinden iki yönlü iletişim ve kontrol |
 
 ### 🔧 Kurulum
 
@@ -132,8 +131,8 @@ sudo apt install -y \
   bluetooth bluez bluez-tools \
   aircrack-ng iw wireless-tools \
   net-tools nmap arp-scan \
-  rtl-sdr sox ffmpeg \
-  xdotool python3-dbus \
+  rtl-sdr dump1090-fa sox ffmpeg \
+  xdotool python3-dbus python3-gi \
   libpcap-dev libbluetooth-dev
 ```
 
@@ -153,21 +152,16 @@ sudo python3 server.py
 
 Tarayıcıdan `http://localhost:8080` adresine gidin.
 
-> **Not:** Bluetooth ve Wi-Fi izleme modüllerinin çalışması için `sudo` yetkisi gerekmektedir.
+> **Not:** Ham Bluetooth HCI soketleri, D-Bus GATT servis kaydı ve Wi-Fi izleme modüllerinin çalışması için `sudo` yetkisi gerekmektedir.
 
-### 📡 BLE Workstation Kullanımı
+### 📡 BLE & HOGP Workstation Kullanımı
 
 1. **BLE Sniffer & Spam** sekmesini açın
 2. Adaptör seçin (`hci0` / `hci1`)
-3. **📡 Broadcast Name** → cihaz adını (örn. `SCR Keyboard`) ayarlayın ve yayınlayın
-4. **⌨️ Start HID Server** → PSM `0x11`/`0x13` üzerinde bağlantı bekleyin
-5. Hedef cihazı `SCR Keyboard` olarak bağlayın
-6. **🔍 Device Scan** → cihazı listede bulun → **⚡ BadBLE** → Ducky Script Studio
-7. Hazır şablon seçin ya da `.txt` dosyası yükleyin → **▶️ RUN PAYLOAD**
-
-### 🔒 Sorumluluk Reddi
-
-SCR Terminal yalnızca **eğitim, araştırma ve kendi sistemlerinizi test etme** amacıyla geliştirilmiştir. Üçüncü şahıslara ait sistemlerde kullanımı yerel mevzuata göre yasal sorumluluk doğurabilir. Kullanıcı tüm sorumluluğu kabul eder.
+3. **⌨️ Start HOGP Server** → BlueZ D-Bus GATT HID Klavye servisini (`BLE Keyboard`) başlatın
+4. Hedef cihazın Bluetooth ayarlarından `BLE Keyboard` cihazına bağlanın/eşleşin
+5. **📡 BLE Traffic Sniffer** → **Start Sniffer** butonuna veya taranan cihazların yanındaki **Sniff Traffic** butonuna basarak canlı HCI loglarını (`btmon`) izleyin
+6. **⚡ BadBLE / Ducky Studio** → hazır şablon seçin ya da `.txt` dosyası yükleyin → **▶️ RUN PAYLOAD**
 
 ---
 
@@ -176,26 +170,30 @@ SCR Terminal yalnızca **eğitim, araştırma ve kendi sistemlerinizi test etme*
 ```
 SCRterminal/
 └── pc-dashboard/
-    ├── server.py               # HTTP API server
-    ├── ble_engine.py           # BLE scan, advertisement, HID keyboard engine
-    ├── wifi_engine.py          # Wi-Fi scan, deauth, beacon spam, handshake
-    ├── handshake_engine.py     # WPA handshake capture and bruteforce
-    ├── arp_engine.py           # ARP scan and MITM
-    ├── sniffer_engine.py       # Packet sniffer and deauth detector
-    ├── forensics_engine.py     # Digital forensics (imaging, carving)
-    ├── sdr_engine.py           # RTL-SDR spectrum analysis
-    ├── gps_engine.py           # GPS wardriving
+    ├── server.py               # Main HTTP API server & routing
+    ├── ble_engine.py           # BLE scan & manufacturer parsing
+    ├── hogp_engine.py          # BlueZ D-Bus HOGP HID keyboard & Ducky executor
+    ├── ble_sniffer_engine.py   # HCI traffic sniffer (btmon/hcidump) & CSV export
+    ├── adsb_engine.py          # ADS-B 1090MHz flight radar (dump1090 & OpenSky API)
+    ├── watchdogs_engine.py     # WatchDogsGo loot DB, XP levels, quests & cloud sync
+    ├── wifi_engine.py          # Wi-Fi scan, deauth, beacon spam
+    ├── handshake_engine.py     # WPA handshake capture & bruteforce
+    ├── arp_engine.py           # ARP scan, spoofing & MITM
+    ├── sniffer_engine.py       # Monitor mode packet sniffer & deauth detector
+    ├── evil_twin_engine.py     # Rogue AP & captive portal manager
+    ├── forensics_engine.py     # Digital forensics (disk imaging, carving)
+    ├── sdr_engine.py           # RTL-SDR spectrum analyzer
+    ├── gps_engine.py           # GPS wardriving & mapping
     ├── meshtastic_engine.py    # LoRa mesh communication
-    ├── audio_engine.py         # Audio FFT and recording
-    ├── nfc_engine.py           # NFC card reader
+    ├── audio_engine.py         # Real-time audio FFT & recorder
+    ├── nfc_engine.py           # NFC/RFID card reader & cloner
     ├── flipper_bridge.py       # Flipper Zero serial bridge
-    ├── ip_tracer_engine.py     # IP geolocation tracer
+    ├── ip_tracer_engine.py     # IP geolocation & routing tracer
     ├── csi_engine.py           # Wi-Fi CSI motion radar
-    ├── evil_twin_engine.py     # Rogue AP and captive portal
-    ├── hardware_detector.py    # System hardware enumeration
+    ├── hardware_detector.py    # System hardware & adapter detector
     ├── requirements.txt
     └── static/
-        └── index.html          # Frontend dashboard
+        └── index.html          # Cyberpunk web application frontend
 ```
 
 ---
@@ -243,7 +241,7 @@ siber güvenlik alanında bilgi edinmek için tasarlanmıştır.
 
 > **İzin alınmamış sistemlere uygulanması**
 > yerel ve uluslararası yasalar kapsamında
-> **yasal sorumluluk doğurar.**
+> **yasal sorumluluk doğurur.**
 
 Geliştirici, bu aracın kötüye kullanımından
 doğacak hiçbir sonuçtan **sorumlu tutulamaz.**
@@ -265,3 +263,4 @@ doğacak hiçbir sonuçtan **sorumlu tutulamaz.**
 <sub>Built with ❤️ for Linux — <strong>SCR Terminal</strong></sub>
 
 </div>
+

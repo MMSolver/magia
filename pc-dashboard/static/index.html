@@ -781,13 +781,33 @@ Select a device on the left and start imaging or recovery.</span>
                             <th>Device Name / Type</th>
                             <th>RSSI</th>
                             <th>Special Detection</th>
-                            <th>Actions & BadBLE</th>
+                            <th>Actions (Sniffer)</th>
                         </tr>
                     </thead>
                     <tbody id="ble-list">
                         <tr><td colspan="5" style="text-align: center;">Waiting for BLE scan...</td></tr>
                     </tbody>
                 </table>
+
+                <!-- BLE Traffic Sniffer Panel -->
+                <div id="ble-sniffer-panel" style="margin-top:16px;background:#020812;border:1px solid rgba(0,243,255,0.3);border-radius:6px;padding:12px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+                        <div style="display:flex;align-items:center;gap:8px">
+                            <span style="font-family:var(--font-mono);font-size:0.85rem;color:var(--border-cyan);font-weight:bold">📡 BLE Traffic Sniffer (HCI Monitor)</span>
+                            <span id="ble-sniffer-status-badge" style="font-family:var(--font-mono);font-size:0.72rem;padding:2px 8px;border-radius:3px;background:rgba(255,119,0,0.15);color:var(--neon-orange);border:1px solid var(--neon-orange)">STOPPED</span>
+                        </div>
+                        <div style="display:flex;gap:6px">
+                            <button class="btn-cyber" id="btn-start-ble-sniffer" style="border-color:var(--border-green);color:var(--border-green);font-size:0.75rem;padding:3px 10px" onclick="startBleSniffer()">▶ Start Sniffing</button>
+                            <button class="btn-cyber" id="btn-stop-ble-sniffer" style="border-color:var(--border-red);color:var(--border-red);font-size:0.75rem;padding:3px 10px" onclick="stopBleSniffer()">⏹ Stop</button>
+                            <button class="btn-cyber" style="border-color:var(--border-cyan);color:var(--border-cyan);font-size:0.75rem;padding:3px 10px" onclick="exportBleSnifferLog()">💾 Export Log</button>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:16px;margin-bottom:6px;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">
+                        <span>Target: <strong id="ble-sniffer-target-label" style="color:#00f3ff">ALL DEVICES</strong></span>
+                        <span>Total Packets: <strong id="ble-sniffer-pkt-count" style="color:var(--border-green)">0</strong></span>
+                    </div>
+                    <div id="ble-sniffer-log-box" style="font-family:var(--font-mono);font-size:0.72rem;color:#7fffd4;height:160px;overflow-y:auto;background:#010408;border:1px solid rgba(0,243,255,0.2);border-radius:4px;padding:8px;white-space:pre-wrap;line-height:1.4">BLE HCI traffic log will appear here when sniffer is active...</div>
+                </div>
             </section>
 
             <!-- ARP MITM View -->
@@ -2054,125 +2074,26 @@ Select a device on the left and start imaging or recovery.</span>
                 tb.innerHTML = data.devices.map(d => {
                     const safeM = d.mac.replace(/:/g, '_');
 
-                    // RSSI — always show real dBm value with color coding
                     const rssiColor = d.rssi > -55 ? 'var(--border-green)'
                                     : d.rssi > -75 ? 'var(--neon-orange)' : 'var(--text-muted)';
-                    const rssiStr = `${d.rssi} dBm`;
 
-                    // Determine connection status
-                    const connSt = d.conn_status || 'IDLE';
-                    const isConn = connSt === 'CONNECTED';
-                    const isConnecting = connSt === 'CONNECTING' || connSt === 'STARTING';
-
-                    // Row background
-                    const rowBg = isConn        ? 'background:rgba(0,255,102,0.06);'
-                                : d.is_paired   ? 'background:rgba(0,243,255,0.03);'
-                                : '';
-
-                    // Type label
                     const typeLabel = d.is_airtag    ? '🏷️ AirTag'
                                     : d.is_flipper   ? '🐬 Flipper Zero'
                                     : d.is_meshtastic ? '📡 Meshtastic'
                                     : 'BLE Device';
 
-                    // Badges on MAC cell
                     const pairedBadge = d.is_paired
                         ? `<span style="margin-left:5px;font-size:0.6rem;background:rgba(0,243,255,0.12);border:1px solid var(--border-cyan);color:var(--border-cyan);padding:1px 5px;border-radius:3px;font-family:var(--font-mono)">PAIRED</span>`
                         : '';
-                    const connBadge = isConn
-                        ? `<span style="margin-left:5px;font-size:0.6rem;background:rgba(0,255,102,0.18);border:1px solid var(--border-green);color:var(--border-green);padding:1px 5px;border-radius:3px;font-family:var(--font-mono)">● CONNECTED</span>`
-                        : isConnecting
-                        ? `<span style="margin-left:5px;font-size:0.6rem;background:rgba(255,119,0,0.18);border:1px solid var(--neon-orange);color:var(--neon-orange);padding:1px 5px;border-radius:3px;font-family:var(--font-mono)">⏳ CONNECTING</span>`
-                        : '';
-
-                    // Connect button — shows state, disabled when connected
-                    const connBtnStyle = isConn
-                        ? 'border-color:var(--border-green);color:var(--border-green);opacity:0.7;cursor:default'
-                        : isConnecting
-                        ? 'border-color:var(--neon-orange);color:var(--neon-orange);opacity:0.7;cursor:default'
-                        : 'border-color:var(--border-cyan);color:var(--border-cyan)';
-                    const connBtnLabel = isConn ? '✅ Connected'
-                                       : isConnecting ? '⏳ Connecting…'
-                                       : '🔗 Connect';
-                    const connBtnClick = (isConn || isConnecting) ? '' : `onclick="toggleBleConnect('${d.mac}')"`;
 
                     return `
-                    <tr style="${rowBg}">
-                        <td style="font-size:0.78rem;font-family:var(--font-mono)">${d.mac}${pairedBadge}${connBadge}</td>
+                    <tr>
+                        <td style="font-size:0.78rem;font-family:var(--font-mono)">${d.mac}${pairedBadge}</td>
                         <td style="color:var(--border-cyan);font-weight:bold">${d.name}</td>
-                        <td style="color:${rssiColor}">${rssiStr}</td>
+                        <td style="color:${rssiColor}">${d.rssi} dBm</td>
                         <td>${typeLabel}</td>
-                        <td style="display:flex;gap:4px;flex-wrap:wrap">
-                            <button class="btn-cyber" id="btn-ble-conn-${safeM}" style="font-size:0.72rem;padding:3px 8px;${connBtnStyle}" ${connBtnClick}>${connBtnLabel}</button>
-                            <button class="btn-cyber" id="btn-ble-bad-${safeM}" style="font-size:0.72rem;padding:3px 8px;border-color:var(--neon-orange);color:var(--neon-orange)"
-                                onclick="toggleBadBleStudio('${d.mac}','${d.name}')">⚡ BadBLE</button>
-                        </td>
-                    </tr>
-
-                    <tr id="ble-panel-${safeM}" style="display:none">
-                        <td colspan="5" style="padding:0">
-                            <div style="background:#020810;border:1px solid rgba(0,243,255,0.3);border-radius:0 0 6px 6px;padding:10px 12px;margin:0 4px 8px">
-                                <!-- Tabs Header -->
-                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid rgba(0,243,255,0.2);padding-bottom:6px">
-                                    <div style="display:flex;gap:8px">
-                                        <button class="btn-cyber" id="tab-btn-conn-${safeM}" style="font-size:0.72rem;padding:2px 8px;border-color:var(--border-cyan)" onclick="switchBleTab('${safeM}','conn')">🔐 1. Pairing & Connection</button>
-                                        <button class="btn-cyber" id="tab-btn-ducky-${safeM}" style="font-size:0.72rem;padding:2px 8px;border-color:var(--neon-orange);color:var(--neon-orange)" onclick="switchBleTab('${safeM}','ducky')">⌨️ 2. Ducky Script Studio</button>
-                                    </div>
-                                    <span id="ble-conn-status-${safeM}" style="font-family:var(--font-mono);font-size:0.75rem;padding:2px 6px;border-radius:3px;background:rgba(0,243,255,0.1);color:var(--border-cyan)">IDLE</span>
-                                </div>
-
-                                <!-- Tab 1: Connection & Pairing Log -->
-                                <div id="tab-view-conn-${safeM}">
-                                    <div id="ble-conn-log-${safeM}" style="font-family:var(--font-mono);font-size:0.72rem;color:#00f3ff;height:140px;overflow-y:auto;background:#020608;border:1px solid rgba(0,243,255,0.2);border-radius:4px;padding:8px;line-height:1.5;white-space:pre-wrap;margin-bottom:8px">Waiting to connect...</div>
-                                    <div id="ble-pin-box-${safeM}" style="display:none;background:rgba(255,119,0,0.15);border:1px solid var(--neon-orange);padding:8px;border-radius:4px;align-items:center;gap:8px">
-                                        <label style="font-family:var(--font-mono);font-size:0.78rem;color:var(--neon-orange);font-weight:bold">🔑 Enter Security Passkey/PIN:</label>
-                                        <input type="text" id="ble-pin-input-${safeM}" style="background:#050b14;border:1px solid var(--neon-orange);color:#fff;font-family:var(--font-mono);font-size:0.8rem;padding:3px 8px;border-radius:3px;width:120px" placeholder="e.g. 0000 / 123456">
-                                        <button class="btn-cyber" style="font-size:0.72rem;padding:3px 10px;border-color:var(--neon-orange);color:var(--neon-orange)" onclick="submitBlePin('${d.mac}')">Submit PIN</button>
-                                    </div>
-                                </div>
-
-                                <!-- Tab 2: BadBLE Ducky Script Studio -->
-                                <div id="tab-view-ducky-${safeM}" style="display:none">
-                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap">
-                                        <div style="display:flex;gap:6px;align-items:center">
-                                            <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--neon-orange)">📜 Preset:</label>
-                                            <select id="ducky-preset-${safeM}" onchange="loadDuckyPreset('${safeM}')" style="background:#050b14;border:1px solid var(--neon-orange);color:#ff7700;font-family:var(--font-mono);font-size:0.75rem;padding:2px 6px;border-radius:3px">
-                                                <option value="test">Notepad Typer (Test)</option>
-                                                <option value="win_run">Windows GUI+R Launcher</option>
-                                                <option value="url">Open Browser URL</option>
-                                                <option value="linux_term">Linux Terminal Trigger</option>
-                                                <option value="custom">Custom Blank</option>
-                                            </select>
-                                            <input type="file" id="ducky-file-${safeM}" accept=".txt" style="display:none" onchange="loadDuckyFile('${safeM}', this)">
-                                            <button class="btn-cyber" style="font-size:0.7rem;padding:2px 6px" onclick="document.getElementById('ducky-file-${safeM}').click()">📂 Load .txt</button>
-                                        </div>
-                                        <div style="display:flex;gap:6px;align-items:center">
-                                            <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--border-cyan)">⏱️ Delay (ms):</label>
-                                            <input type="number" id="ducky-delay-${safeM}" value="50" min="10" max="1000" style="width:60px;background:#050b14;border:1px solid var(--border-cyan);color:#00f3ff;font-family:var(--font-mono);font-size:0.75rem;padding:2px 4px;border-radius:3px">
-                                        </div>
-                                    </div>
-
-                                    <!-- Quick Macros -->
-                                    <div style="display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap">
-                                        <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">Macros:</span>
-                                        <button class="btn-cyber" style="font-size:0.68rem;padding:1px 5px" onclick="injectDuckyMacro('${safeM}', 'GUI r\\nDELAY 500\\nSTRING ')">⚡ GUI+R</button>
-                                        <button class="btn-cyber" style="font-size:0.68rem;padding:1px 5px" onclick="injectDuckyMacro('${safeM}', 'CTRL ALT t\\nDELAY 500\\nSTRING ')">🐧 Terminal</button>
-                                        <button class="btn-cyber" style="font-size:0.68rem;padding:1px 5px" onclick="injectDuckyMacro('${safeM}', 'ENTER\\n')">↵ ENTER</button>
-                                        <button class="btn-cyber" style="font-size:0.68rem;padding:1px 5px" onclick="injectDuckyMacro('${safeM}', 'DELAY 1000\\n')">⏱️ 1s Pause</button>
-                                    </div>
-
-                                    <textarea id="ducky-code-${safeM}" rows="5" style="width:100%;background:#020608;border:1px solid rgba(255,119,0,0.3);color:#ff7700;font-family:var(--font-mono);font-size:0.75rem;padding:6px;border-radius:4px;resize:vertical;line-height:1.4" placeholder="Enter Ducky Script here..."></textarea>
-
-                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
-                                        <div style="display:flex;gap:6px">
-                                            <button class="btn-cyber" style="border-color:var(--border-green);color:var(--border-green);font-weight:bold" onclick="runBadBleDucky('${d.mac}')">▶️ RUN PAYLOAD</button>
-                                            <button class="btn-cyber" style="border-color:var(--border-red);color:var(--border-red)" onclick="stopBadBleDucky('${d.mac}')">⏹ STOP</button>
-                                        </div>
-                                        <div id="ducky-status-${safeM}" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--border-green)">IDLE</div>
-                                    </div>
-                                    <div id="ducky-log-${safeM}" style="font-family:var(--font-mono);font-size:0.7rem;color:#7fffd4;height:70px;overflow-y:auto;background:#010408;border:1px solid rgba(0,255,102,0.15);border-radius:3px;padding:4px;margin-top:6px;white-space:pre-wrap">Execution log will appear here...</div>
-                                </div>
-                            </div>
+                        <td>
+                            <button class="btn-cyber" style="font-size:0.7rem;padding:2px 8px;border-color:var(--border-cyan);color:var(--border-cyan)" onclick="startBleSnifferTarget('${d.mac}')">📡 Sniff Traffic</button>
                         </td>
                     </tr>`;
                 }).join('');
@@ -2181,248 +2102,202 @@ Select a device on the left and start imaging or recovery.</span>
             } catch(e) { return false; }
         }
 
-        function switchBleTab(safeM, tab) {
-            const connView  = document.getElementById(`tab-view-conn-${safeM}`);
-            const duckyView = document.getElementById(`tab-view-ducky-${safeM}`);
-            const btnConn   = document.getElementById(`tab-btn-conn-${safeM}`);
-            const btnDucky  = document.getElementById(`tab-btn-ducky-${safeM}`);
+        // ── BLE Traffic Sniffer JS functions ──────────────────────────────
+        let _bleSnifferPoller = null;
+        let _bleSnifferTarget = '';
 
-            if (tab === 'conn') {
-                connView.style.display = 'block';
-                duckyView.style.display = 'none';
-                btnConn.style.background = 'rgba(0,243,255,0.2)';
-                btnDucky.style.background = 'transparent';
-            } else {
-                connView.style.display = 'none';
-                duckyView.style.display = 'block';
-                btnDucky.style.background = 'rgba(255,119,0,0.2)';
-                btnConn.style.background = 'transparent';
-                loadDuckyPreset(safeM);
-            }
-        }
-
-        async function toggleBleConnect(mac) {
-            const safeM = mac.replace(/:/g, '_');
-            const panel = document.getElementById(`ble-panel-${safeM}`);
+        async function startBleSniffer(targetMac = '') {
             const sel = document.getElementById('ble-adapter-select');
             const adapter = sel ? sel.value : 'hci0';
+            _bleSnifferTarget = targetMac;
 
-            if (panel) panel.style.display = 'table-row';
-            switchBleTab(safeM, 'conn');
+            const badge = document.getElementById('ble-sniffer-status-badge');
+            const targetLbl = document.getElementById('ble-sniffer-target-label');
+            if (badge) { badge.innerText = 'STARTING...'; badge.style.color = 'var(--neon-orange)'; }
+            if (targetLbl) { targetLbl.innerText = targetMac ? targetMac : 'ALL DEVICES'; }
 
-            if (!_bleConnActive[mac]) {
-                _bleConnActive[mac] = true;
-                logMessage(`🔗 Connecting to BLE device ${mac} on ${adapter}...`);
-                await fetch('/api/ble/connect', {
-                    method:'POST', headers:{'Content-Type':'application/json'},
-                    body: JSON.stringify({mac, adapter})
-                });
-                _bleConnIntervals[mac] = setInterval(() => pollBleConnStatus(mac, safeM), 1000);
-            }
-        }
+            logMessage(`📡 BLE Sniffer starting on ${adapter}${targetMac ? ' for ' + targetMac : ''}...`);
 
-        let badBleBroadcasting = false;
-        async function toggleBleNameBroadcast() {
-            const btn = document.getElementById('btn-ble-broadcast');
-            const name = document.getElementById('ble-broadcast-name').value || 'SCR Keyboard';
-            const sel = document.getElementById('ble-adapter-select');
-            const adapter = sel ? sel.value : 'hci0';
-
-            if (!badBleBroadcasting) {
-                logMessage(`📡 Broadcasting BLE Name: "${name}" on ${adapter} (Discoverable)...`);
-                playBleSound();
-                const res = await fetch('/api/ble/broadcast_name', {
-                    method:'POST', headers:{'Content-Type':'application/json'},
-                    body: JSON.stringify({name, adapter})
-                });
-                const data = await res.json();
-                badBleBroadcasting = true;
-                btn.innerText = '🛑 Stop Broadcasting';
-                btn.style.borderColor = 'var(--border-red)';
-                btn.style.color = 'var(--border-red)';
-                logMessage(`✅ BLE Device is now discoverable as "${name}"! XP +${data.xp_gained||45}`);
-                fetchStatus();
-            } else {
-                await fetch('/api/ble/broadcast_stop', {
-                    method:'POST', headers:{'Content-Type':'application/json'},
-                    body: JSON.stringify({adapter})
-                });
-                badBleBroadcasting = false;
-                btn.innerText = '📡 Broadcast Name (Discoverable)';
-                btn.style.borderColor = 'var(--border-green)';
-                btn.style.color = 'var(--border-green)';
-                logMessage(`Stopped BLE name broadcast.`);
-            }
-        }
-
-        async function startHidServer() {
-            const btn = document.getElementById('btn-hid-server');
-            const st  = document.getElementById('hid-server-status');
-            const sel = document.getElementById('ble-adapter-select');
-            const adapter = sel ? sel.value : 'hci0';
-            if (btn) { btn.innerText = '⏳ HID Listening...'; btn.disabled = true; }
-            if (st)  { st.innerText = `HID: LISTENING (${adapter})`; st.style.color = '#a855f7'; }
-            logMessage(`⌨️ BLE HID L2CAP Server started on ${adapter} — waiting for phone on PSM 0x11/0x13...`);
             try {
-                const res  = await fetch('/api/ble/hid_server', {
-                    method:'POST', headers:{'Content-Type':'application/json'},
-                    body: JSON.stringify({adapter})
+                const res = await fetch('/api/ble/sniffer/start', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({adapter, target_mac: targetMac})
                 });
                 const data = await res.json();
-                logMessage(`⌨️ HID Server: ${data.status} | adapter: ${data.adapter||adapter} | MAC: ${data.mac||'?'} | Ctrl PSM: ${data.psm_ctrl}, Intr PSM: ${data.psm_intr}`);
-                // Poll for connection
-                let pollCount = 0;
-                const pollHid = setInterval(async () => {
-                    pollCount++;
-                    const s = await fetch('/api/status').then(r=>r.json()).catch(()=>({}));
-                    const connected = s?.ble_state?.hid_intr_connected;
-                    if (connected) {
-                        clearInterval(pollHid);
-                        if (btn) { btn.innerText = '✅ HID Connected'; btn.disabled = false; btn.style.color='var(--border-green)'; btn.style.borderColor='var(--border-green)'; }
-                        if (st)  { st.innerText = `HID: ${connected}`; st.style.color = 'var(--border-green)'; }
-                        logMessage(`✅ HID Keyboard channel open with ${connected} — Ducky Script ready!`);
-                    } else if (pollCount > 90) {
-                        clearInterval(pollHid);
-                        if (btn) { btn.innerText = '⌨️ Start HID Server'; btn.disabled = false; }
-                        if (st)  { st.innerText = 'HID: TIMEOUT'; st.style.color = 'var(--border-red)'; }
-                        logMessage('[~] HID Server: no connection after 90s. Try again.');
-                    }
-                }, 1000);
+                if (data.status === 'started' || data.status === 'already_running') {
+                    if (badge) { badge.innerText = 'RUNNING'; badge.style.color = 'var(--border-green)'; badge.style.borderColor = 'var(--border-green)'; }
+                    logMessage(`✅ BLE Traffic Sniffer active! XP +${data.xp_gained || 40}`);
+                    if (_bleSnifferPoller) clearInterval(_bleSnifferPoller);
+                    _bleSnifferPoller = setInterval(pollBleSnifferState, 1000);
+                } else {
+                    if (badge) { badge.innerText = 'ERROR'; badge.style.color = 'var(--border-red)'; }
+                }
             } catch(e) {
-                if (btn) { btn.innerText = '⌨️ Start HID Server'; btn.disabled = false; }
-                logMessage(`[!] HID Server error: ${e}`);
+                logMessage(`❌ BLE Sniffer error: ${e}`);
             }
         }
 
-        async function toggleBadBleStudio(mac, name) {
-            const safeM = mac.replace(/:/g, '_');
-            const panel = document.getElementById(`ble-panel-${safeM}`);
-            if (panel) panel.style.display = 'table-row';
-            switchBleTab(safeM, 'ducky');
-            logMessage(`⚡ BadBLE Ducky Studio opened for ${name} (${mac})`);
+        function startBleSnifferTarget(mac) {
+            const panel = document.getElementById('ble-sniffer-panel');
+            if (panel) panel.scrollIntoView({behavior: 'smooth'});
+            startBleSniffer(mac);
         }
 
-        async function pollBleConnStatus(mac, safeM) {
-            try {
-                const res = await fetch(`/api/ble/conn_status?mac=${encodeURIComponent(mac)}`);
-                const data = await res.json();
-                const logBox = document.getElementById(`ble-conn-log-${safeM}`);
-                const stEl = document.getElementById(`ble-conn-status-${safeM}`);
-                const pinBox = document.getElementById(`ble-pin-box-${safeM}`);
+        async function stopBleSniffer() {
+            if (_bleSnifferPoller) { clearInterval(_bleSnifferPoller); _bleSnifferPoller = null; }
+            await fetch('/api/ble/sniffer/stop', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+            const badge = document.getElementById('ble-sniffer-status-badge');
+            if (badge) { badge.innerText = 'STOPPED'; badge.style.color = 'var(--neon-orange)'; badge.style.borderColor = 'var(--neon-orange)'; }
+            logMessage('🛑 BLE Sniffer stopped.');
+        }
 
-                if (logBox && data.log) {
-                    logBox.textContent = data.log.join('\n');
+        async function pollBleSnifferState() {
+            try {
+                const st = await fetch('/api/ble/sniffer/state').then(r => r.json());
+                const logBox = document.getElementById('ble-sniffer-log-box');
+                const pktCount = document.getElementById('ble-sniffer-pkt-count');
+                const badge = document.getElementById('ble-sniffer-status-badge');
+
+                if (pktCount) pktCount.innerText = st.total_pkts || 0;
+                if (logBox && st.log_tail) {
+                    logBox.textContent = st.log_tail.join('\n');
                     logBox.scrollTop = logBox.scrollHeight;
                 }
-                if (stEl && data.status) {
-                    stEl.innerText = data.status;
-                    stEl.style.color = data.status === 'CONNECTED' ? 'var(--border-green)' : 'var(--neon-orange)';
-                }
-                if (pinBox) {
-                    pinBox.style.display = data.pin_req ? 'flex' : 'none';
-                }
-                const duckyLog = document.getElementById(`ducky-log-${safeM}`);
-                if (duckyLog && data.ducky_log) {
-                    duckyLog.textContent = data.ducky_log.join('\n');
-                    duckyLog.scrollTop = duckyLog.scrollHeight;
-                }
-                const duckySt = document.getElementById(`ducky-status-${safeM}`);
-                if (duckySt) {
-                    duckySt.innerText = data.ducky_active ? `RUNNING (${data.progress}%)` : 'IDLE';
+                if (badge && !st.sniffing) {
+                    badge.innerText = 'STOPPED';
+                    badge.style.color = 'var(--neon-orange)';
+                    if (_bleSnifferPoller) { clearInterval(_bleSnifferPoller); _bleSnifferPoller = null; }
                 }
             } catch(e) {}
         }
 
-        async function submitBlePin(mac) {
-            const safeM = mac.replace(/:/g, '_');
-            const pinVal = document.getElementById(`ble-pin-input-${safeM}`).value || '';
-            logMessage(`🔑 Submitting Passkey/PIN: ${pinVal}`);
-            await fetch('/api/ble/pair_pin', {
-                method:'POST', headers:{'Content-Type':'application/json'},
-                body: JSON.stringify({mac, pin: pinVal})
-            });
+        function exportBleSnifferLog() {
+            window.open('/api/ble/sniffer/export', '_blank');
         }
 
-        const DUCKY_PRESETS = {
-            test: "REM Notepad Typing Test\nDELAY 1000\nSTRING Hello world from SCR Terminal BadBLE Keyboard!\nENTER",
-            win_run: "REM Windows GUI+R Command Execution\nDELAY 1000\nGUI r\nDELAY 500\nSTRING notepad.exe\nENTER\nDELAY 750\nSTRING SCR Terminal BadBLE Connected Successfully!\nENTER",
-            url: "REM Open Browser URL\nDELAY 1000\nGUI r\nDELAY 500\nSTRING https://github.com\nENTER",
-            linux_term: "REM Open Linux Terminal & Command\nDELAY 1000\nCTRL ALT t\nDELAY 800\nSTRING echo 'SCR Terminal BadBLE active'; uname -a\nENTER",
-            custom: "REM Enter custom Ducky Script here...\n"
-        };
+        // ── HOGP (BLE GATT) functions ─────────────────────────────────────
+        const _hogpPollers = {};   // safeM → intervalId
 
-        function loadDuckyPreset(safeM) {
-            const sel = document.getElementById(`ducky-preset-${safeM}`);
-            const codeBox = document.getElementById(`ducky-code-${safeM}`);
-            if (sel && codeBox && (!codeBox.value || sel.value !== 'custom')) {
-                codeBox.value = DUCKY_PRESETS[sel.value] || DUCKY_PRESETS.test;
-            }
-        }
-
-        function loadDuckyFile(safeM, inputEl) {
-            const file = inputEl.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const codeBox = document.getElementById(`ducky-code-${safeM}`);
-                if (codeBox) codeBox.value = e.target.result;
-                logMessage(`📂 Loaded Ducky Script: ${file.name}`);
-            };
-            reader.readAsText(file);
-        }
-
-        function injectDuckyMacro(safeM, macroText) {
-            const codeBox = document.getElementById(`ducky-code-${safeM}`);
-            if (codeBox) {
-                codeBox.value += (codeBox.value ? '\n' : '') + macroText;
-            }
-        }
-
-        async function runBadBleDucky(mac) {
-            const safeM  = mac.replace(/:/g, '_');
-            const script = document.getElementById(`ducky-code-${safeM}`).value || '';
-            const delay  = document.getElementById(`ducky-delay-${safeM}`).value || 50;
-            const sel    = document.getElementById('ble-adapter-select');
-            const adapter= sel ? sel.value : 'hci0';
-            
-            logMessage(`⚡ [BadBLE] Initiating D-Bus connection & payload execution for ${mac}...`);
-            playBleSound();
-
-            // Step 1: Connect to target using D-Bus / BadBLE Engine
+        async function startHogpServer(safeM) {
+            const sel = document.getElementById('ble-adapter-select');
+            const adapter = sel ? sel.value : 'hci0';
+            const stEl = document.getElementById(`hogp-status-${safeM}`);
+            if (stEl) { stEl.innerText = 'STARTING...'; stEl.style.color = '#a855f7'; }
+            logMessage(`🔷 HOGP BLE HID Server başlatılıyor (${adapter})...`);
             try {
-                const connRes = await fetch('/api/badble/connect', {
+                await fetch('/api/hogp/start', {
                     method:'POST', headers:{'Content-Type':'application/json'},
-                    body: JSON.stringify({mac, adapter})
+                    body: JSON.stringify({adapter})
                 });
-                const connData = await connRes.json();
-                logMessage(`🔗 BadBLE Connect: ${connData.status || 'initiated'} (${connData.method || 'dbus'})`);
-                
-                // Wait briefly for L2CAP socket connection
-                await new Promise(r => setTimeout(r, 2000));
+                // Poll HOGP state
+                if (_hogpPollers[safeM]) clearInterval(_hogpPollers[safeM]);
+                _hogpPollers[safeM] = setInterval(() => pollHogpState(safeM), 1000);
+                logMessage(`🔷 HOGP Server başladı — telefon BT'yi açın, "BLE Keyboard" görünecek`);
+            } catch(e) {
+                logMessage(`❌ HOGP start error: ${e}`);
+                if (stEl) { stEl.innerText = 'ERROR'; stEl.style.color = 'var(--border-red)'; }
+            }
+        }
 
-                // Step 2: Run Ducky Payload
-                const res = await fetch('/api/badble/ducky/run', {
+        async function stopHogpServer(safeM) {
+            if (_hogpPollers[safeM]) { clearInterval(_hogpPollers[safeM]); delete _hogpPollers[safeM]; }
+            await fetch('/api/hogp/stop', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+            const stEl = document.getElementById(`hogp-status-${safeM}`);
+            if (stEl) { stEl.innerText = 'STOPPED'; stEl.style.color = 'var(--text-muted)'; }
+            logMessage('🔷 HOGP Server durduruldu.');
+        }
+
+        async function pollHogpState(safeM) {
+            try {
+                const st = await fetch('/api/hogp/state').then(r => r.json()).catch(() => ({}));
+                const stEl  = document.getElementById(`hogp-status-${safeM}`);
+                const logBox = document.getElementById(`ducky-log-${safeM}`);
+                if (!stEl) return;
+                if (st.connected && st.notifying) {
+                    stEl.innerText = '✅ PHONE CONNECTED';
+                    stEl.style.color = 'var(--border-green)';
+                } else if (st.running) {
+                    stEl.innerText = '📡 Waiting for phone...';
+                    stEl.style.color = '#a855f7';
+                } else {
+                    stEl.innerText = 'STOPPED';
+                    stEl.style.color = 'var(--text-muted)';
+                    clearInterval(_hogpPollers[safeM]);
+                    delete _hogpPollers[safeM];
+                }
+                if (logBox && st.log_tail && st.log_tail.length) {
+                    logBox.textContent = st.log_tail.join('\n');
+                    logBox.scrollTop = logBox.scrollHeight;
+                }
+            } catch(e) {}
+        }
+
+        async function runHogpDucky(safeM) {
+            const script  = document.getElementById(`ducky-code-${safeM}`)?.value || '';
+            const stEl    = document.getElementById(`ducky-status-${safeM}`);
+            const logBox  = document.getElementById(`ducky-log-${safeM}`);
+
+            if (!script.trim()) {
+                logMessage('⚠️ HOGP: Ducky Script boş!');
+                return;
+            }
+
+            // Check HOGP state first
+            const st = await fetch('/api/hogp/state').then(r => r.json()).catch(() => ({}));
+            if (!st.connected || !st.notifying) {
+                logMessage('⚠️ HOGP: Telefon bağlı değil. Önce "Start HOGP" tıkla ve telefonu bekle.');
+                if (stEl) { stEl.innerText = 'NOT CONNECTED'; stEl.style.color = 'var(--border-red)'; }
+                return;
+            }
+
+            logMessage('🔷 HOGP payload gönderiliyor (BLE GATT notify)...');
+            if (stEl) { stEl.innerText = 'RUNNING (HOGP)'; stEl.style.color = '#a855f7'; }
+
+            try {
+                const res = await fetch('/api/hogp/ducky/run', {
                     method:'POST', headers:{'Content-Type':'application/json'},
-                    body: JSON.stringify({script, name: `payload_${mac.slice(-5)}`})
+                    body: JSON.stringify({script, name: `hogp_${safeM.slice(-5)}`})
                 });
                 const data = await res.json();
                 if (data.status === 'started') {
-                    logMessage(`🚀 Ducky Payload running on ${mac}! XP +${data.xp_gained||75}`);
+                    logMessage(`🚀 HOGP payload çalışıyor! XP +${data.xp_gained || 75}`);
+                    // Poll log
+                    const poll = setInterval(async () => {
+                        try {
+                            const s = await fetch('/api/hogp/state').then(r => r.json());
+                            if (logBox && s.log_tail) {
+                                logBox.textContent = s.log_tail.join('\n');
+                                logBox.scrollTop = logBox.scrollHeight;
+                            }
+                            if (stEl) {
+                                stEl.innerText = s.running_payload ? `RUNNING (${s.keys_sent} keys)` : 'DONE ✅';
+                                stEl.style.color = s.running_payload ? '#a855f7' : '#7fffd4';
+                            }
+                            if (!s.running_payload) clearInterval(poll);
+                        } catch(e) { clearInterval(poll); }
+                    }, 600);
                 } else {
-                    logMessage(`⚠️ BadBLE Payload Note: ${data.msg || data.status}`);
+                    logMessage(`⚠️ HOGP: ${data.msg || data.status}`);
+                    if (stEl) { stEl.innerText = data.msg || 'ERROR'; stEl.style.color = 'var(--border-red)'; }
                 }
-                fetchStatus();
             } catch(e) {
-                logMessage(`❌ BadBLE Error: ${e}`);
+                logMessage(`❌ HOGP error: ${e}`);
             }
         }
 
-        async function stopBadBleDucky(mac) {
-            logMessage(`⏹ Stopped Ducky Script execution for ${mac}`);
-            await fetch('/api/ble/ducky/stop', {
-                method:'POST', headers:{'Content-Type':'application/json'},
-                body: JSON.stringify({mac})
-            });
+        async function disconnectBadBle(mac) {
+            logMessage(`🔌 BadBLE bağlantısı kesiliyor → ${mac}...`);
+            try {
+                const res = await fetch('/api/badble/disconnect', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({mac})
+                });
+                const data = await res.json();
+                logMessage(`✅ ${mac} bağlantısı kesildi.`);
+            } catch(e) {
+                logMessage(`⚠️ Disconnect hatası: ${e}`);
+            }
         }
 
         async function triggerBleSpam(mode) {

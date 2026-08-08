@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-
 import os, sys, time, json, glob, subprocess, threading
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from socketserver import ThreadingMixIn
-
 import wifi_engine
 import ble_engine
 import badble_engine
+import hogp_engine
+import ble_sniffer_engine
 import evil_twin_engine
 import sniffer_engine
 import sdr_engine
@@ -23,97 +23,70 @@ import forensics_engine
 import meshtastic_engine
 import watchdogs_engine
 import adsb_engine
-
-BITGOTCHI = {
-    "name":           "SCR-Pet",
-    "level":          3,
-    "xp":             450,
-    "next_xp":        1000,
-    "mood":           "PASSIVE",
-    "title":          "🤖 SCR Cyber Pet",
-    "deauth_bursts":  42,
-    "achievements":   ["⚡ Dashboard Online", "📡 Wi-Fi Recon Ready"],
-    "last_event":     "Linux dashboard online."
-}
-
-TITLES = {
-    1: "🐶 Cyber Pup",
-    2: "🐺 Cyber Hound",
-    3: "🤖 SCR Cyber Pet",
-    4: "🐉 Cyber Dragon",
-    5: "👑 Quantum Overlord"
-}
-
+BITGOTCHI = {'name': 'SCR-Pet', 'level': 3, 'xp': 450, 'next_xp': 1000, 'mood': 'PASSIVE', 'title': '🤖 SCR Cyber Pet', 'deauth_bursts': 42, 'achievements': ['⚡ Dashboard Online', '📡 Wi-Fi Recon Ready'], 'last_event': 'Linux dashboard online.'}
+TITLES = {1: '🐶 Cyber Pup', 2: '🐺 Cyber Hound', 3: '🤖 SCR Cyber Pet', 4: '🐉 Cyber Dragon', 5: '👑 Quantum Overlord'}
 START_TIME = time.time()
 
-def award_xp(amount: int, event: str, category: str = "actions", count: int = 1):
-    BITGOTCHI["xp"] += amount
-    BITGOTCHI["last_event"] = event
-    while BITGOTCHI["xp"] >= BITGOTCHI["next_xp"]:
-        BITGOTCHI["level"]   += 1
-        BITGOTCHI["xp"]      -= BITGOTCHI["next_xp"]
-        BITGOTCHI["next_xp"]  = int(BITGOTCHI["next_xp"] * 1.5)
-        lvl = BITGOTCHI["level"]
-        BITGOTCHI["title"] = TITLES.get(lvl, f"👑 Level {lvl} Legend")
-        unlock_achievement(f"🏆 Level {lvl} Unlocked!")
-
+def award_xp(amount: int, event: str, category: str='actions', count: int=1):
+    BITGOTCHI['xp'] += amount
+    BITGOTCHI['last_event'] = event
+    while BITGOTCHI['xp'] >= BITGOTCHI['next_xp']:
+        BITGOTCHI['level'] += 1
+        BITGOTCHI['xp'] -= BITGOTCHI['next_xp']
+        BITGOTCHI['next_xp'] = int(BITGOTCHI['next_xp'] * 1.5)
+        lvl = BITGOTCHI['level']
+        BITGOTCHI['title'] = TITLES.get(lvl, f'👑 Level {lvl} Legend')
+        unlock_achievement(f'🏆 Level {lvl} Unlocked!')
     try:
         watchdogs_engine.record_loot_action(category, count=count, xp_gain=amount, detail=event)
     except Exception:
         pass
 
 def unlock_achievement(title: str):
-    if title not in BITGOTCHI["achievements"]:
-        BITGOTCHI["achievements"].append(title)
+    if title not in BITGOTCHI['achievements']:
+        BITGOTCHI['achievements'].append(title)
 
 def mood_update():
     pet = BITGOTCHI
     if wifi_engine.is_deauthing() or ble_engine.is_spamming():
-        pet["mood"] = "HUNTING"
+        pet['mood'] = 'HUNTING'
     elif wifi_engine.is_scanning() or ble_engine.is_scanning():
-        pet["mood"] = "SNIFFING"
-    elif pet["xp"] > pet["next_xp"] * 0.9:
-        pet["mood"] = "HAPPY"
+        pet['mood'] = 'SNIFFING'
+    elif pet['xp'] > pet['next_xp'] * 0.9:
+        pet['mood'] = 'HAPPY'
     else:
-        pet["mood"] = "PASSIVE"
-
+        pet['mood'] = 'PASSIVE'
     if flipper_bridge.is_connected():
-        unlock_achievement("🐬 Flipper Connected")
-    if gps_engine.get_state()["total_mapped"] >= 5:
-        unlock_achievement("🗺️ Wardrive Master")
-    if meshtastic_engine.ENGINE_STATE.get("connected"):
-        unlock_achievement("📡 Mesh Commander")
+        unlock_achievement('🐬 Flipper Connected')
+    if gps_engine.get_state()['total_mapped'] >= 5:
+        unlock_achievement('🗺️ Wardrive Master')
+    if meshtastic_engine.ENGINE_STATE.get('connected'):
+        unlock_achievement('📡 Mesh Commander')
 
 def get_telemetry():
-    tel = {
-        "cpu_usage":   0.0,
-        "ram_usage":   0.0,
-        "temperature": 42.0,
-        "uptime_sec":  int(time.time() - START_TIME)
-    }
+    tel = {'cpu_usage': 0.0, 'ram_usage': 0.0, 'temperature': 42.0, 'uptime_sec': int(time.time() - START_TIME)}
     try:
         load = os.getloadavg()
-        tel["cpu_usage"] = round(min(100.0, load[0] * 25.0), 1)
+        tel['cpu_usage'] = round(min(100.0, load[0] * 25.0), 1)
     except Exception:
-        tel["cpu_usage"] = 22.5
+        tel['cpu_usage'] = 22.5
     try:
-        if os.path.exists("/proc/meminfo"):
+        if os.path.exists('/proc/meminfo'):
             mem = {}
-            with open("/proc/meminfo") as f:
+            with open('/proc/meminfo') as f:
                 for line in f:
-                    p = line.split(":")
+                    p = line.split(':')
                     if len(p) == 2:
                         mem[p[0].strip()] = int(p[1].split()[0])
-            total = mem.get("MemTotal", 1)
-            free  = mem.get("MemAvailable", 0)
-            tel["ram_usage"] = round(((total - free) / total) * 100, 1)
+            total = mem.get('MemTotal', 1)
+            free = mem.get('MemAvailable', 0)
+            tel['ram_usage'] = round((total - free) / total * 100, 1)
     except Exception:
-        tel["ram_usage"] = 45.0
+        tel['ram_usage'] = 45.0
     try:
-        temps = [int(open(t).read()) / 1000.0
-                 for t in glob.glob("/sys/class/thermal/thermal_zone*/temp")]
+        temps = [int(open(t).read()) / 1000.0 for t in glob.glob('/sys/class/thermal/thermal_zone*/temp')]
         if temps:
-            tel["temperature"] = round(sum(temps) / len(temps), 1)
+            tel['temperature'] = round(sum(temps) / len(temps), 1)
     except Exception:
         pass
     return tel
@@ -124,932 +97,722 @@ def get_hardware():
 class SCRHandler(SimpleHTTPRequestHandler):
 
     def __init__(self, *args, **kwargs):
-        static_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+        static_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
         super().__init__(*args, directory=static_dir, **kwargs)
 
     def log_message(self, fmt, *args):
-        pass  # Suppress default HTTP log noise
+        pass
 
     def _json(self, obj, status=200):
         body = json.dumps(obj).encode()
         self.send_response(status)
-        self.send_header("Content-Type",  "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Access-Control-Allow-Origin', '*')
         self.end_headers()
         self.wfile.write(body)
 
     def _read_body(self):
-        n = int(self.headers.get("Content-Length", 0))
-        raw = self.rfile.read(n).decode() if n else "{}"
-        try:    return json.loads(raw)
-        except: return {}
+        n = int(self.headers.get('Content-Length', 0))
+        raw = self.rfile.read(n).decode() if n else '{}'
+        try:
+            return json.loads(raw)
+        except:
+            return {}
 
     def do_GET(self):
         mood_update()
-
-        if self.path == "/api/status":
-            self._json({
-                "telemetry":  get_telemetry(),
-                "hardware":   get_hardware(),
-                "bitgotchi":  BITGOTCHI,
-                "wifi_state": wifi_engine.get_state(),
-                "ble_state":  ble_engine.get_state(),
-                "meshtastic_state": meshtastic_engine.get_state()
-            })
-
-        elif self.path.startswith("/api/wifi/scan"):
+        if self.path == '/api/status':
+            self._json({'telemetry': get_telemetry(), 'hardware': get_hardware(), 'bitgotchi': BITGOTCHI, 'wifi_state': wifi_engine.get_state(), 'ble_state': ble_engine.get_state(), 'meshtastic_state': meshtastic_engine.get_state()})
+        elif self.path.startswith('/api/wifi/scan'):
             from urllib.parse import urlparse, parse_qs
             qs = parse_qs(urlparse(self.path).query)
-            iface = qs.get("iface", ["wlan0"])[0]
+            iface = qs.get('iface', ['wlan0'])[0]
             result = wifi_engine.start_wifi_scan(iface)
-            count = len(result.get("networks", [])) if isinstance(result, dict) else 1
-            award_xp(20, f"Wi-Fi scan initiated on {iface}", category="wardriving", count=max(1, count))
+            count = len(result.get('networks', [])) if isinstance(result, dict) else 1
+            award_xp(20, f'Wi-Fi scan initiated on {iface}', category='wardriving', count=max(1, count))
             self._json(result)
-
-        elif self.path == "/api/wifi/interfaces":
+        elif self.path == '/api/wifi/interfaces':
             ifaces = wifi_engine.get_wireless_interfaces()
-            self._json({"interfaces": ifaces})
-
-        elif self.path == "/api/wifi/networks":
+            self._json({'interfaces': ifaces})
+        elif self.path == '/api/wifi/networks':
             nets = wifi_engine.get_networks()
-            self._json({"count": len(nets), "networks": nets})
-
-        elif self.path.startswith("/api/ble/scan/stop"):
+            self._json({'count': len(nets), 'networks': nets})
+        elif self.path.startswith('/api/ble/scan/stop'):
             self._json(ble_engine.stop_ble_scan())
-
-        elif self.path.startswith("/api/ble/scan"):
+        elif self.path.startswith('/api/ble/scan'):
             from urllib.parse import urlparse, parse_qs
             qs = parse_qs(urlparse(self.path).query)
-            adapter = qs.get("adapter", ["hci0"])[0]
+            adapter = qs.get('adapter', ['hci0'])[0]
             result = ble_engine.start_ble_scan(adapter)
-            count = len(result.get("devices", [])) if isinstance(result, dict) else 1
-            award_xp(15, f"BLE scan initiated on {adapter}", category="bt_devices", count=max(1, count))
+            count = len(result.get('devices', [])) if isinstance(result, dict) else 1
+            award_xp(15, f'BLE scan initiated on {adapter}', category='bt_devices', count=max(1, count))
             self._json(result)
-
-        elif self.path == "/api/ble/adapters":
-            self._json({"adapters": ble_engine.get_bt_adapters()})
-
-        elif self.path.startswith("/api/ble/conn_status"):
+        elif self.path == '/api/ble/adapters':
+            self._json({'adapters': ble_engine.get_bt_adapters()})
+        elif self.path.startswith('/api/ble/conn_status'):
             from urllib.parse import urlparse, parse_qs
             qs = parse_qs(urlparse(self.path).query)
-            mac = qs.get("mac", [""])[0]
+            mac = qs.get('mac', [''])[0]
             self._json(ble_engine.get_conn_status(mac))
-
-        elif self.path == "/api/ble/devices":
+        elif self.path == '/api/ble/devices':
             devs = ble_engine.get_devices()
-            self._json({"count": len(devs), "devices": devs, "scanning": ble_engine.is_scanning()})
+            self._json({'count': len(devs), 'devices': devs, 'scanning': ble_engine.is_scanning()})
+        elif self.path == '/api/hogp/state':
+            self._json(hogp_engine.get_state())
+        elif self.path == '/api/ble/sniffer/state':
+            self._json(ble_sniffer_engine.get_state())
+        elif self.path == '/api/ble/sniffer/export':
+            csv_data = ble_sniffer_engine.export_ble_sniffer_log()
+            self._send_text(csv_data, content_type='text/csv', filename='ble_traffic_log.csv')
+        elif self.path == '/api/system/reload':
+            self._json({'status': 'reloading'})
 
-        elif self.path == "/api/badble/state":
-            self._json(badble_engine.get_state())
-
-        elif self.path == "/api/badble/scan_results":
-            self._json({"results": badble_engine.get_scan_results(),
-                        "scanning": badble_engine.is_scanning()})
-
-        elif self.path == "/api/arp/scan":
+            def _do_reload():
+                time.sleep(0.2)
+                os.execv(sys.executable, [sys.executable] + sys.argv)
+            threading.Thread(target=_do_reload, daemon=True).start()
+        elif self.path == '/api/arp/scan':
             self._json(self._arp_scan())
-
-        elif self.path.startswith("/api/arp/capture/log"):
+        elif self.path.startswith('/api/arp/capture/log'):
             from urllib.parse import urlparse, parse_qs
             qs = parse_qs(urlparse(self.path).query)
-            victim = qs.get("ip", [""])[0]
+            victim = qs.get('ip', [''])[0]
             self._json(arp_engine.get_capture_log(victim))
-
-        elif self.path.startswith("/api/arp/capture/download"):
+        elif self.path.startswith('/api/arp/capture/download'):
             from urllib.parse import urlparse, parse_qs
-            qs   = parse_qs(urlparse(self.path).query)
-            fname = qs.get("file", [""])[0]
+            qs = parse_qs(urlparse(self.path).query)
+            fname = qs.get('file', [''])[0]
             fname_clean = os.path.basename(fname)
             cap_path = os.path.join(arp_engine.CAP_DIR, fname_clean)
             if fname_clean and os.path.exists(cap_path):
                 try:
-                    data_bytes = open(cap_path, "rb").read()
+                    data_bytes = open(cap_path, 'rb').read()
                     self.send_response(200)
-                    self.send_header("Content-Type", "application/octet-stream")
-                    self.send_header("Content-Disposition", f'attachment; filename="{fname_clean}"')
-                    self.send_header("Content-Length", str(len(data_bytes)))
-                    self.send_header("Access-Control-Allow-Origin", "*")
+                    self.send_header('Content-Type', 'application/octet-stream')
+                    self.send_header('Content-Disposition', f'attachment; filename="{fname_clean}"')
+                    self.send_header('Content-Length', str(len(data_bytes)))
+                    self.send_header('Access-Control-Allow-Origin', '*')
                     self.end_headers()
                     self.wfile.write(data_bytes)
                 except Exception as e:
-                    self._json({"status": "error", "msg": str(e)}, 500)
+                    self._json({'status': 'error', 'msg': str(e)}, 500)
             else:
-                self._json({"status": "error", "msg": "PCAP File missing"}, 404)
-
-        elif self.path == "/api/arp/blocked":
-            self._json({"blocked": arp_engine.get_blocked_ips()})
-
-        elif self.path == "/api/evil_twin/status":
+                self._json({'status': 'error', 'msg': 'PCAP File missing'}, 404)
+        elif self.path == '/api/arp/blocked':
+            self._json({'blocked': arp_engine.get_blocked_ips()})
+        elif self.path == '/api/evil_twin/status':
             st = evil_twin_engine.get_state()
-            self._json({"active": st["active"], "ssid": st["ssid"],
-                        "credentials": st["credentials"], "last_error": st["last_error"]})
-
-        elif self.path == "/api/evil_twin/credentials":
-            self._json({"credentials": evil_twin_engine.get_credentials()})
-
-        elif self.path == "/api/sniffer/status":
+            self._json({'active': st['active'], 'ssid': st['ssid'], 'credentials': st['credentials'], 'last_error': st['last_error']})
+        elif self.path == '/api/evil_twin/credentials':
+            self._json({'credentials': evil_twin_engine.get_credentials()})
+        elif self.path == '/api/sniffer/status':
             self._json(sniffer_engine.get_state())
-
-        elif self.path == "/api/sniffer/export_deauth_csv":
+        elif self.path == '/api/sniffer/export_deauth_csv':
             csv_str = sniffer_engine.export_deauth_csv()
-            csv_data = csv_str.encode("utf-8")
-            
-            # Save directly to user Downloads directory
-            downloads_dir = os.path.expanduser("~/İndirilenler")
+            csv_data = csv_str.encode('utf-8')
+            downloads_dir = os.path.expanduser('~/İndirilenler')
             if not os.path.exists(downloads_dir):
-                downloads_dir = os.path.expanduser("~/Downloads")
+                downloads_dir = os.path.expanduser('~/Downloads')
             os.makedirs(downloads_dir, exist_ok=True)
             dl_file = f"deauth_log_{time.strftime('%Y%m%d_%H%M%S')}.csv"
             dl_path = os.path.join(downloads_dir, dl_file)
             try:
-                with open(dl_path, "wb") as f:
+                with open(dl_path, 'wb') as f:
                     f.write(csv_data)
             except Exception:
                 pass
-
             self.send_response(200)
-            self.send_header("Content-Type", "text/csv; charset=utf-8")
-            self.send_header("Content-Disposition", f'attachment; filename="{dl_file}"')
-            self.send_header("Content-Length", str(len(csv_data)))
-            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header('Content-Type', 'text/csv; charset=utf-8')
+            self.send_header('Content-Disposition', f'attachment; filename="{dl_file}"')
+            self.send_header('Content-Length', str(len(csv_data)))
+            self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
             self.wfile.write(csv_data)
-
-        elif self.path == "/api/sniffer/deauth_events":
-            self._json({"events": sniffer_engine.get_deauth_events(),
-                        "total":  sniffer_engine.deauth_count()})
-
-        elif self.path == "/api/sniffer/channel_counts":
-            self._json({"counts": sniffer_engine.get_channel_counts(),
-                        "total_packets": sniffer_engine.total_packets()})
-
-        elif self.path == "/api/sniffer/log":
-            self._json({
-                "log":           sniffer_engine.get_sniff_log(),
-                "total_packets": sniffer_engine.total_packets(),
-                "sniffing":      sniffer_engine.is_sniffing(),
-                "channel":       sniffer_engine.get_state().get("channel", 1)
-            })
-
-        elif self.path == "/api/ip_tracer/state":
+        elif self.path == '/api/sniffer/deauth_events':
+            self._json({'events': sniffer_engine.get_deauth_events(), 'total': sniffer_engine.deauth_count()})
+        elif self.path == '/api/sniffer/channel_counts':
+            self._json({'counts': sniffer_engine.get_channel_counts(), 'total_packets': sniffer_engine.total_packets()})
+        elif self.path == '/api/sniffer/log':
+            self._json({'log': sniffer_engine.get_sniff_log(), 'total_packets': sniffer_engine.total_packets(), 'sniffing': sniffer_engine.is_sniffing(), 'channel': sniffer_engine.get_state().get('channel', 1)})
+        elif self.path == '/api/ip_tracer/state':
             self._json(ip_tracer_engine.get_state())
-
-        elif self.path == "/api/ip_tracer/export_csv":
+        elif self.path == '/api/ip_tracer/export_csv':
             csv_data = ip_tracer_engine.export_csv().encode()
             self.send_response(200)
-            self.send_header("Content-Type", "text/csv; charset=utf-8")
-            self.send_header("Content-Disposition", "attachment; filename=ip_traces.csv")
-            self.send_header("Content-Length", str(len(csv_data)))
+            self.send_header('Content-Type', 'text/csv; charset=utf-8')
+            self.send_header('Content-Disposition', 'attachment; filename=ip_traces.csv')
+            self.send_header('Content-Length', str(len(csv_data)))
             self.end_headers()
             self.wfile.write(csv_data)
             return
-
-        elif self.path == "/api/forensics/devices":
+        elif self.path == '/api/forensics/devices':
             self._json(forensics_engine.scan_devices())
-
-        elif self.path == "/api/forensics/state":
+        elif self.path == '/api/forensics/state':
             self._json(forensics_engine.get_state())
-
-        elif self.path == "/api/forensics/download_zip":
+        elif self.path == '/api/forensics/download_zip':
             import urllib.parse, os
             qs = urllib.parse.urlparse(self.path).query
             params = dict(urllib.parse.parse_qsl(qs))
-            sess = params.get("session", "")
+            sess = params.get('session', '')
             zp = forensics_engine.build_zip(sess)
             if zp and os.path.exists(zp):
-                with open(zp, "rb") as f:
+                with open(zp, 'rb') as f:
                     data = f.read()
                 fname = os.path.basename(zp)
                 self.send_response(200)
-                self.send_header("Content-Type", "application/zip")
-                self.send_header("Content-Disposition", f"attachment; filename={fname}")
-                self.send_header("Content-Length", str(len(data)))
+                self.send_header('Content-Type', 'application/zip')
+                self.send_header('Content-Disposition', f'attachment; filename={fname}')
+                self.send_header('Content-Length', str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
             else:
-                self._json({"status": "error", "msg": "ZIP not ready"})
+                self._json({'status': 'error', 'msg': 'ZIP not ready'})
             return
-
-        elif self.path.startswith("/api/forensics/download_pdf"):
+        elif self.path.startswith('/api/forensics/download_pdf'):
             import urllib.parse, os
             qs = urllib.parse.urlparse(self.path).query
             params = dict(urllib.parse.parse_qsl(qs))
-            sess = params.get("session", "")
+            sess = params.get('session', '')
             pp = forensics_engine.generate_pdf(sess)
             if pp and os.path.exists(pp):
-                with open(pp, "rb") as f:
+                with open(pp, 'rb') as f:
                     data = f.read()
                 fname = os.path.basename(pp)
                 self.send_response(200)
-                self.send_header("Content-Type", "application/pdf")
-                self.send_header("Content-Disposition", f"attachment; filename={fname}")
-                self.send_header("Content-Length", str(len(data)))
+                self.send_header('Content-Type', 'application/pdf')
+                self.send_header('Content-Disposition', f'attachment; filename={fname}')
+                self.send_header('Content-Length', str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
             else:
-                self._json({"status": "error", "msg": "PDF generation failed"})
+                self._json({'status': 'error', 'msg': 'PDF generation failed'})
             return
-
-        elif self.path == "/api/adsb/status":
+        elif self.path == '/api/adsb/status':
             self._json(adsb_engine.adsb_engine.get_status())
-
-        elif self.path.startswith("/api/adsb/aircraft"):
+        elif self.path.startswith('/api/adsb/aircraft'):
             import urllib.parse
             qs = urllib.parse.urlparse(self.path).query
             params = dict(urllib.parse.parse_qsl(qs))
-            lat = float(params.get("lat", 41.0082))
-            lon = float(params.get("lon", 28.9784))
-            
-            # If in online mode, fetch live flight data
+            lat = float(params.get('lat', 41.0082))
+            lon = float(params.get('lon', 28.9784))
             if not adsb_engine.adsb_engine.hardware_present:
                 ac_list = adsb_engine.adsb_engine.fetch_online_flights(lat, lon)
             else:
                 ac_list = adsb_engine.adsb_engine.get_aircraft_list()
-                
-            self._json({
-                "status": "ok",
-                "info": adsb_engine.adsb_engine.get_status(),
-                "count": len(ac_list),
-                "aircraft": ac_list
-            })
-
-        elif self.path == "/api/sdr/status":
+            self._json({'status': 'ok', 'info': adsb_engine.adsb_engine.get_status(), 'count': len(ac_list), 'aircraft': ac_list})
+        elif self.path == '/api/sdr/status':
             self._json(sdr_engine.get_state())
-
-        elif self.path == "/api/sdr/sweep_data":
-            self._json({"data": sdr_engine.get_sweep_data(),
-                        "dongle": sdr_engine.dongle_present()})
-
-        elif self.path == "/api/sdr/rtl433_events":
-            self._json({"events": sdr_engine.get_rtl433_events()})
-
-        elif self.path == "/api/sdr/serial_ports":
-            self._json({"ports": sdr_engine.get_serial_ports()})
-
-        elif self.path == "/api/flipper/status":
+        elif self.path == '/api/sdr/sweep_data':
+            self._json({'data': sdr_engine.get_sweep_data(), 'dongle': sdr_engine.dongle_present()})
+        elif self.path == '/api/sdr/rtl433_events':
+            self._json({'events': sdr_engine.get_rtl433_events()})
+        elif self.path == '/api/sdr/serial_ports':
+            self._json({'ports': sdr_engine.get_serial_ports()})
+        elif self.path == '/api/flipper/status':
             st = flipper_bridge.get_state()
             ports = flipper_bridge.get_all_serial_ports()
-            self._json({**st, "available_ports": ports})
-
-        elif self.path == "/api/flipper/rx_events":
-            self._json({"events": flipper_bridge.get_rx_events(),
-                        "packets_rx": flipper_bridge.packets_rx()})
-
-        elif self.path == "/api/gps/status":
+            self._json({**st, 'available_ports': ports})
+        elif self.path == '/api/flipper/rx_events':
+            self._json({'events': flipper_bridge.get_rx_events(), 'packets_rx': flipper_bridge.packets_rx()})
+        elif self.path == '/api/gps/status':
             self._json(gps_engine.get_state())
-
-        elif self.path == "/api/gps/wardrive_log":
-            self._json({"log": gps_engine.get_wardrive_log(),
-                        "total": gps_engine.get_state()["total_mapped"]})
-
-        elif self.path == "/api/nfc/status":
+        elif self.path == '/api/gps/wardrive_log':
+            self._json({'log': gps_engine.get_wardrive_log(), 'total': gps_engine.get_state()['total_mapped']})
+        elif self.path == '/api/nfc/status':
             self._json(nfc_engine.get_state())
-
-        elif self.path == "/api/nfc/cards":
-            self._json({"cards": nfc_engine.get_scanned_cards()})
-
-        elif self.path == "/api/audio/status":
+        elif self.path == '/api/nfc/cards':
+            self._json({'cards': nfc_engine.get_scanned_cards()})
+        elif self.path == '/api/audio/status':
             self._json(audio_engine.get_state())
-
-        elif self.path == "/api/audio/devices":
-            self._json({"devices": audio_engine.get_input_devices()})
-
-        elif self.path == "/api/audio/recordings":
-            self._json({"recordings": audio_engine.get_recordings()})
-
-        elif self.path == "/api/csi/status":
+        elif self.path == '/api/audio/devices':
+            self._json({'devices': audio_engine.get_input_devices()})
+        elif self.path == '/api/audio/recordings':
+            self._json({'recordings': audio_engine.get_recordings()})
+        elif self.path == '/api/csi/status':
             self._json(csi_engine.get_state())
-
-        elif self.path == "/api/portal/templates":
-            self._json({"templates": evil_twin_engine.list_portal_templates()})
-
-        elif self.path == "/api/portal/preview":
+        elif self.path == '/api/portal/templates':
+            self._json({'templates': evil_twin_engine.list_portal_templates()})
+        elif self.path == '/api/portal/preview':
             from urllib.parse import urlparse, parse_qs
             qs = parse_qs(urlparse(self.path).query)
-            fname = qs.get("file", [""])[0]
-            html = ""
+            fname = qs.get('file', [''])[0]
+            html = ''
             if fname:
                 path = os.path.join(evil_twin_engine.PORTALS_DIR, os.path.basename(fname))
                 if os.path.exists(path):
-                    html = open(path, "r", encoding="utf-8").read().replace("{{SSID}}", "PREVIEW_SSID")
+                    html = open(path, 'r', encoding='utf-8').read().replace('{{SSID}}', 'PREVIEW_SSID')
             if html:
                 body = html.encode()
                 self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(body)))
-                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Content-Length', str(len(body)))
+                self.send_header('Access-Control-Allow-Origin', '*')
                 self.end_headers()
                 self.wfile.write(body)
             else:
-                self._json({"status": "error", "msg": "File not found"}, 404)
-
-        elif self.path == "/api/gps/export_wigle":
+                self._json({'status': 'error', 'msg': 'File not found'}, 404)
+        elif self.path == '/api/gps/export_wigle':
             csv_data = gps_engine.export_wigle_csv()
             self.send_response(200)
-            self.send_header("Content-Type", "text/csv")
-            self.send_header("Content-Disposition", 'attachment; filename="wdgwatch_wigle.csv"')
-            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header('Content-Type', 'text/csv')
+            self.send_header('Content-Disposition', 'attachment; filename="wdgwatch_wigle.csv"')
+            self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
             self.wfile.write(csv_data.encode())
-
-        elif self.path.startswith("/api/handshake/status"):
+        elif self.path.startswith('/api/handshake/status'):
             from urllib.parse import urlparse, parse_qs
-            qs    = parse_qs(urlparse(self.path).query)
-            bssid = qs.get("bssid", [""])[0]
+            qs = parse_qs(urlparse(self.path).query)
+            bssid = qs.get('bssid', [''])[0]
             self._json(handshake_engine.get_handshake_status(bssid))
-
-        elif self.path.startswith("/api/bruteforce/status"):
+        elif self.path.startswith('/api/bruteforce/status'):
             from urllib.parse import urlparse, parse_qs
-            qs    = parse_qs(urlparse(self.path).query)
-            bssid = qs.get("bssid", [""])[0]
+            qs = parse_qs(urlparse(self.path).query)
+            bssid = qs.get('bssid', [''])[0]
             self._json(handshake_engine.get_bruteforce_status(bssid))
-
-        elif self.path == "/api/handshake/captures":
-            self._json({"captures": handshake_engine.list_captures()})
-
-        elif self.path.startswith("/api/handshake/download"):
+        elif self.path == '/api/handshake/captures':
+            self._json({'captures': handshake_engine.list_captures()})
+        elif self.path.startswith('/api/handshake/download'):
             from urllib.parse import urlparse, parse_qs
-            qs    = parse_qs(urlparse(self.path).query)
-            bssid = qs.get("bssid", [""])[0]
-            info  = handshake_engine.save_handshake(bssid)
-            if info.get("status") == "ok":
-                cap_path = info["file"]
+            qs = parse_qs(urlparse(self.path).query)
+            bssid = qs.get('bssid', [''])[0]
+            info = handshake_engine.save_handshake(bssid)
+            if info.get('status') == 'ok':
+                cap_path = info['file']
                 if os.path.exists(cap_path):
-                    data_bytes = open(cap_path, "rb").read()
+                    data_bytes = open(cap_path, 'rb').read()
                     fname = os.path.basename(cap_path)
                     self.send_response(200)
-                    self.send_header("Content-Type", "application/octet-stream")
-                    self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
-                    self.send_header("Content-Length", str(len(data_bytes)))
-                    self.send_header("Access-Control-Allow-Origin", "*")
+                    self.send_header('Content-Type', 'application/octet-stream')
+                    self.send_header('Content-Disposition', f'attachment; filename="{fname}"')
+                    self.send_header('Content-Length', str(len(data_bytes)))
+                    self.send_header('Access-Control-Allow-Origin', '*')
                     self.end_headers()
                     self.wfile.write(data_bytes)
                 else:
-                    self._json({"status": "error", "msg": "File missing"}, 404)
+                    self._json({'status': 'error', 'msg': 'File missing'}, 404)
             else:
-                self._json({"status": "error", "msg": "No capture file"}, 404)
-
-        elif self.path == "/api/meshtastic/status":
+                self._json({'status': 'error', 'msg': 'No capture file'}, 404)
+        elif self.path == '/api/meshtastic/status':
             self._json(meshtastic_engine.get_state())
-
-        elif self.path == "/api/meshtastic/ports":
-            self._json({
-                "usb_ports": meshtastic_engine.get_available_ports(),
-                "ble_scan": meshtastic_engine.scan_ble_devices()
-            })
-
-        elif self.path == "/api/meshtastic/nodes":
-            self._json({"count": len(meshtastic_engine.get_nodes()), "nodes": meshtastic_engine.get_nodes()})
-
-        elif self.path == "/api/meshtastic/messages":
-            self._json({"count": len(meshtastic_engine.get_messages()), "messages": meshtastic_engine.get_messages()})
-
-        elif self.path == "/api/meshtastic/settings":
+        elif self.path == '/api/meshtastic/ports':
+            self._json({'usb_ports': meshtastic_engine.get_available_ports(), 'ble_scan': meshtastic_engine.scan_ble_devices()})
+        elif self.path == '/api/meshtastic/nodes':
+            self._json({'count': len(meshtastic_engine.get_nodes()), 'nodes': meshtastic_engine.get_nodes()})
+        elif self.path == '/api/meshtastic/messages':
+            self._json({'count': len(meshtastic_engine.get_messages()), 'messages': meshtastic_engine.get_messages()})
+        elif self.path == '/api/meshtastic/settings':
             self._json(meshtastic_engine.get_settings())
-
-        elif self.path == "/api/hardware/scan":
+        elif self.path == '/api/hardware/scan':
             self._json(get_hardware())
-
-        elif self.path.startswith("/api/watchdogs/state"):
+        elif self.path.startswith('/api/watchdogs/state'):
             self._json(watchdogs_engine.get_game_state())
-
         else:
             super().do_GET()
 
     def do_POST(self):
         data = self._read_body()
         path = self.path.split('?')[0].rstrip('/')
-
-        if path == "/api/adsb/fetch":
-            lat = float(data.get("lat", 41.0082))
-            lon = float(data.get("lon", 28.9784))
+        if path == '/api/adsb/fetch':
+            lat = float(data.get('lat', 41.0082))
+            lon = float(data.get('lon', 28.9784))
             ac_list = adsb_engine.adsb_engine.fetch_online_flights(lat, lon)
-            self._json({
-                "status": "ok",
-                "info": adsb_engine.adsb_engine.get_status(),
-                "count": len(ac_list),
-                "aircraft": ac_list
-            })
-
-        elif path == "/api/adsb/start":
+            self._json({'status': 'ok', 'info': adsb_engine.adsb_engine.get_status(), 'count': len(ac_list), 'aircraft': ac_list})
+        elif path == '/api/adsb/start':
             ok = adsb_engine.adsb_engine.start_hardware_dump1090()
-            self._json({"status": "started" if ok else "error", "info": adsb_engine.adsb_engine.get_status()})
-
-        elif path == "/api/adsb/stop":
+            self._json({'status': 'started' if ok else 'error', 'info': adsb_engine.adsb_engine.get_status()})
+        elif path == '/api/adsb/stop':
             adsb_engine.adsb_engine.stop_hardware()
-            self._json({"status": "stopped", "info": adsb_engine.adsb_engine.get_status()})
-
-        elif path == "/api/watchdogs/connect":
-            key = data.get("api_key", "").strip()
+            self._json({'status': 'stopped', 'info': adsb_engine.adsb_engine.get_status()})
+        elif path == '/api/watchdogs/connect':
+            key = data.get('api_key', '').strip()
             if not key:
-                self._json({"status": "error", "msg": "API Key is required"})
+                self._json({'status': 'error', 'msg': 'API Key is required'})
             else:
                 success = watchdogs_engine.save_api_key_to_secrets(key)
                 if success:
-                    self._json({"status": "connected", "state": watchdogs_engine.get_game_state()})
+                    self._json({'status': 'connected', 'state': watchdogs_engine.get_game_state()})
                 else:
-                    self._json({"status": "error", "msg": "Failed to save API key"})
-
-        elif path == "/api/watchdogs/disconnect":
+                    self._json({'status': 'error', 'msg': 'Failed to save API key'})
+        elif path == '/api/watchdogs/disconnect':
             watchdogs_engine.clear_api_key_from_secrets()
-            self._json({"status": "disconnected", "state": watchdogs_engine.get_game_state()})
-
-        elif path == "/api/watchdogs/sync":
+            self._json({'status': 'disconnected', 'state': watchdogs_engine.get_game_state()})
+        elif path == '/api/watchdogs/sync':
             res = watchdogs_engine.sync_to_wdgwars_cloud()
             self._json(res)
-
-        elif path == "/api/watchdogs/claim_quest":
-            qid = data.get("quest_id", "")
+        elif path == '/api/watchdogs/claim_quest':
+            qid = data.get('quest_id', '')
             res = watchdogs_engine.claim_quest(qid)
             self._json(res)
-
-        elif path == "/api/watchdogs/add_xp":
-            amount = int(data.get("amount", 0))
-            reason = data.get("reason", "SCRterminal Action")
+        elif path == '/api/watchdogs/add_xp':
+            amount = int(data.get('amount', 0))
+            reason = data.get('reason', 'SCRterminal Action')
             success, new_xp = watchdogs_engine.add_xp(amount, reason)
-            self._json({"success": success, "new_xp": new_xp, "state": watchdogs_engine.get_game_state()})
-
-        elif self.path == "/api/recon/deauth" or path == "/api/recon/deauth":
-            bssid   = data.get("bssid",   "ff:ff:ff:ff:ff:ff")
-            channel = data.get("channel", 6)
-            count   = data.get("count",   200)
-            result  = wifi_engine.start_deauth(bssid, channel, count=count)
-            BITGOTCHI["deauth_bursts"] += 1
-            award_xp(50, f"Deauth burst → {bssid}", category="wardriving", count=1)
-            self._json({**result, "xp_gained": 50})
-
-        elif self.path == "/api/recon/deauth/stop":
+            self._json({'success': success, 'new_xp': new_xp, 'state': watchdogs_engine.get_game_state()})
+        elif self.path == '/api/recon/deauth' or path == '/api/recon/deauth':
+            bssid = data.get('bssid', 'ff:ff:ff:ff:ff:ff')
+            channel = data.get('channel', 6)
+            count = data.get('count', 200)
+            result = wifi_engine.start_deauth(bssid, channel, count=count)
+            BITGOTCHI['deauth_bursts'] += 1
+            award_xp(50, f'Deauth burst → {bssid}', category='wardriving', count=1)
+            self._json({**result, 'xp_gained': 50})
+        elif self.path == '/api/recon/deauth/stop':
             self._json(wifi_engine.stop_deauth())
-
-        elif self.path == "/api/handshake/start":
-            bssid   = data.get("bssid",   "")
-            channel = int(data.get("channel", 6))
-            ssid    = data.get("ssid",    "Target")
-            iface   = data.get("iface",   None)
+        elif self.path == '/api/handshake/start':
+            bssid = data.get('bssid', '')
+            channel = int(data.get('channel', 6))
+            ssid = data.get('ssid', 'Target')
+            iface = data.get('iface', None)
             if not bssid:
-                self._json({"status": "error", "msg": "bssid required"})
+                self._json({'status': 'error', 'msg': 'bssid required'})
             else:
                 result = handshake_engine.start_handshake_capture(bssid, channel, ssid, iface)
-                award_xp(60, f"Handshake capture started → {bssid}", category="pcap", count=1)
-                self._json({**result, "xp_gained": 60})
-
-        elif self.path == "/api/handshake/stop":
-            bssid = data.get("bssid", "")
+                award_xp(60, f'Handshake capture started → {bssid}', category='pcap', count=1)
+                self._json({**result, 'xp_gained': 60})
+        elif self.path == '/api/handshake/stop':
+            bssid = data.get('bssid', '')
             self._json(handshake_engine.stop_handshake_capture(bssid))
-
-        elif self.path == "/api/handshake/save":
-            bssid = data.get("bssid", "")
+        elif self.path == '/api/handshake/save':
+            bssid = data.get('bssid', '')
             res = handshake_engine.save_handshake(bssid)
-            award_xp(200, f"WPA Handshake Captured & Saved → {bssid}", category="pcap", count=1)
-            self._json({**res, "xp_gained": 200})
-
-        elif self.path == "/api/bruteforce/start":
-            bssid    = data.get("bssid",    "")
-            wordlist = data.get("wordlist", "")
-            cap_file = data.get("cap_file", None)
+            award_xp(200, f'WPA Handshake Captured & Saved → {bssid}', category='pcap', count=1)
+            self._json({**res, 'xp_gained': 200})
+        elif self.path == '/api/bruteforce/start':
+            bssid = data.get('bssid', '')
+            wordlist = data.get('wordlist', '')
+            cap_file = data.get('cap_file', None)
             if not bssid or not wordlist:
-                self._json({"status": "error", "msg": "bssid and wordlist required"})
+                self._json({'status': 'error', 'msg': 'bssid and wordlist required'})
             else:
                 result = handshake_engine.start_bruteforce(bssid, wordlist, cap_file)
-                award_xp(80, f"Bruteforce started → {bssid}", category="actions", count=1)
-                self._json({**result, "xp_gained": 80})
-
-        elif self.path == "/api/bruteforce/stop":
-            bssid = data.get("bssid", "")
+                award_xp(80, f'Bruteforce started → {bssid}', category='actions', count=1)
+                self._json({**result, 'xp_gained': 80})
+        elif self.path == '/api/bruteforce/stop':
+            bssid = data.get('bssid', '')
             self._json(handshake_engine.stop_bruteforce(bssid))
-
-        elif self.path == "/api/ip_tracer/trace":
-            target = data.get("target", "").strip()
+        elif self.path == '/api/ip_tracer/trace':
+            target = data.get('target', '').strip()
             if not target:
-                self._json({"status": "error", "msg": "target is required"})
+                self._json({'status': 'error', 'msg': 'target is required'})
             else:
                 result = ip_tracer_engine.start_trace(target)
-                award_xp(5, f"IP Trace: {target}")
+                award_xp(5, f'IP Trace: {target}')
                 self._json(result)
-
-        elif self.path == "/api/ip_tracer/clear":
+        elif self.path == '/api/ip_tracer/clear':
             ip_tracer_engine.clear_history()
-            self._json({"status": "cleared"})
-
-        elif self.path == "/api/forensics/device_info":
-            dev = data.get("device", "")
-            self._json(forensics_engine.get_device_info(dev) if dev else {"error": "no device"})
-
-        elif self.path == "/api/forensics/mount":
-            dev = data.get("device", "")
-            self._json(forensics_engine.mount_readonly(dev) if dev else {"error": "no device"})
-
-        elif self.path == "/api/forensics/unmount":
-            dev = data.get("device", "")
-            self._json(forensics_engine.unmount(dev) if dev else {"error": "no device"})
-
-        elif self.path == "/api/forensics/image":
-            dev      = data.get("device", "")
-            compress = data.get("compress", False)
+            self._json({'status': 'cleared'})
+        elif self.path == '/api/forensics/device_info':
+            dev = data.get('device', '')
+            self._json(forensics_engine.get_device_info(dev) if dev else {'error': 'no device'})
+        elif self.path == '/api/forensics/mount':
+            dev = data.get('device', '')
+            self._json(forensics_engine.mount_readonly(dev) if dev else {'error': 'no device'})
+        elif self.path == '/api/forensics/unmount':
+            dev = data.get('device', '')
+            self._json(forensics_engine.unmount(dev) if dev else {'error': 'no device'})
+        elif self.path == '/api/forensics/image':
+            dev = data.get('device', '')
+            compress = data.get('compress', False)
             if not dev:
-                self._json({"status": "error", "msg": "device required"})
+                self._json({'status': 'error', 'msg': 'device required'})
             else:
                 self._json(forensics_engine.start_imaging(dev, compress))
-
-        elif self.path == "/api/forensics/recover":
-            src = data.get("source", "")
+        elif self.path == '/api/forensics/recover':
+            src = data.get('source', '')
             if not src:
-                self._json({"status": "error", "msg": "source required"})
+                self._json({'status': 'error', 'msg': 'source required'})
             else:
                 self._json(forensics_engine.start_recovery(src))
-
-        elif self.path == "/api/forensics/filter_timeline":
-            from_d = data.get("from_date", "2000-01-01")
-            to_d   = data.get("to_date",   "2099-12-31")
-            self._json({"files": forensics_engine.filter_timeline(from_d, to_d)})
-
-        elif self.path == "/api/forensics/clear":
+        elif self.path == '/api/forensics/filter_timeline':
+            from_d = data.get('from_date', '2000-01-01')
+            to_d = data.get('to_date', '2099-12-31')
+            self._json({'files': forensics_engine.filter_timeline(from_d, to_d)})
+        elif self.path == '/api/forensics/clear':
             forensics_engine.clear_session()
-            self._json({"status": "cleared"})
-
-        elif self.path == "/api/handshake/save_wordlist":
+            self._json({'status': 'cleared'})
+        elif self.path == '/api/handshake/save_wordlist':
             import base64
-            filename = os.path.basename(data.get("filename", "wordlist.txt"))
-            content  = data.get("content", "")
+            filename = os.path.basename(data.get('filename', 'wordlist.txt'))
+            content = data.get('content', '')
             save_path = os.path.join(handshake_engine.CAPTURES_DIR, filename)
             try:
                 decoded = base64.b64decode(content)
-                with open(save_path, "wb") as f:
+                with open(save_path, 'wb') as f:
                     f.write(decoded)
-                self._json({"status": "ok", "path": save_path, "filename": filename})
+                self._json({'status': 'ok', 'path': save_path, 'filename': filename})
             except Exception as e:
-                self._json({"status": "error", "msg": str(e)})
-
-        elif self.path == "/api/recon/beacon_spam":
-            ssids = data.get("ssids", None)
-            iface = data.get("iface", None)
+                self._json({'status': 'error', 'msg': str(e)})
+        elif self.path == '/api/recon/beacon_spam':
+            ssids = data.get('ssids', None)
+            iface = data.get('iface', None)
             result = wifi_engine.start_beacon_spam(ssids, iface=iface)
-            award_xp(35, "Beacon Spam activated")
-            self._json({**result, "xp_gained": 35})
-
-        elif self.path == "/api/recon/beacon_spam/stop":
+            award_xp(35, 'Beacon Spam activated')
+            self._json({**result, 'xp_gained': 35})
+        elif self.path == '/api/recon/beacon_spam/stop':
             self._json(wifi_engine.stop_beacon_spam())
-
-        elif self.path == "/api/ble/spam":
-            mode    = data.get("mode", "APPLE")
-            adapter = data.get("adapter", "hci0")
-            result  = ble_engine.start_ble_spam(mode, adapter)
-            award_xp(40, f"BLE Spam [{mode}] activated on {adapter}")
-            self._json({**result, "xp_gained": 40})
-
-        elif self.path == "/api/ble/spam/stop":
+        elif self.path == '/api/ble/spam':
+            mode = data.get('mode', 'APPLE')
+            adapter = data.get('adapter', 'hci0')
+            result = ble_engine.start_ble_spam(mode, adapter)
+            award_xp(40, f'BLE Spam [{mode}] activated on {adapter}')
+            self._json({**result, 'xp_gained': 40})
+        elif self.path == '/api/ble/spam/stop':
             self._json(ble_engine.stop_ble_spam())
-
-        elif self.path == "/api/ble/broadcast_name":
-            name    = data.get("name", "SCR Keyboard")
-            adapter = data.get("adapter", "hci0")
-            res     = ble_engine.start_bad_keyboard(name, adapter)
-            award_xp(45, f"BLE Name Broadcast → [{name}]")
-            self._json({**res, "xp_gained": 45})
-
-        elif self.path == "/api/ble/broadcast_stop":
-            adapter = data.get("adapter", "hci0")
+        elif self.path == '/api/ble/broadcast_name':
+            name = data.get('name', 'SCR Keyboard')
+            adapter = data.get('adapter', 'hci0')
+            res = ble_engine.start_bad_keyboard(name, adapter)
+            award_xp(45, f'BLE Name Broadcast → [{name}]')
+            self._json({**res, 'xp_gained': 45})
+        elif self.path == '/api/ble/broadcast_stop':
+            adapter = data.get('adapter', 'hci0')
             self._json(ble_engine.stop_bad_keyboard(adapter))
-
-        elif self.path == "/api/ble/hid_server":
-            adapter = data.get("adapter", "hci0")
-            res = ble_engine.start_hid_server(adapter)
-            self._json(res)
-
-        elif self.path == "/api/ble/connect":
-            mac     = data.get("mac", "")
-            adapter = data.get("adapter", "hci0")
-            if not mac:
-                self._json({"status": "error", "msg": "mac is required"})
-            else:
-                # Use new badble_engine (D-Bus + CVE-2023-45866)
-                res = badble_engine.start_connect(mac, adapter)
-                award_xp(30, f"BadBLE Connect → {mac} [{res.get('method','?')}]")
-                self._json(res)
-
-        elif self.path == "/api/ble/pair_pin":
-            # SSP disabled via btmgmt — no PIN needed for CVE-2023-45866
-            self._json({"status": "note", "msg": "SSP disabled — no PIN needed for CVE-2023-45866"})
-
-        elif self.path == "/api/ble/ducky/run":
-            script = data.get("script", "")
-            name   = data.get("name", data.get("mac", "payload"))
+        elif self.path == '/api/hogp/start':
+            adapter = data.get('adapter', 'hci0')
+            self._json(hogp_engine.start_hogp_server(adapter))
+        elif self.path == '/api/hogp/stop':
+            self._json(hogp_engine.stop_hogp_server())
+        elif self.path == '/api/hogp/ducky/run':
+            script = data.get('script', '')
+            name = data.get('name', 'payload')
             if not script:
-                self._json({"status": "error", "msg": "script required"})
+                self._json({'status': 'error', 'msg': 'script required'})
             else:
-                res = badble_engine.run_duckyscript(script, name)
-                award_xp(75, f"BadBLE Ducky Injected → {badble_engine.get_state()['target_addr']}")
-                self._json({**res, "xp_gained": 75})
-
-        elif self.path == "/api/ble/ducky/stop":
-            self._json(badble_engine.stop_payload())
-
-        # ── New dedicated BadBLE engine endpoints ──────────────────────────
-        elif self.path == "/api/badble/scan":
-            duration = int(data.get("duration", 10))
-            self._json(badble_engine.start_scan(duration))
-
-        elif self.path == "/api/badble/connect":
-            mac     = data.get("mac", "")
-            adapter = data.get("adapter", "hci0")
-            if not mac:
-                self._json({"status": "error", "msg": "mac required"})
-            else:
-                res = badble_engine.start_connect(mac, adapter)
-                award_xp(30, f"BadBLE D-Bus Connect → {mac}")
-                self._json(res)
-
-        elif self.path == "/api/badble/disconnect":
-            self._json(badble_engine.disconnect())
-
-        elif self.path == "/api/badble/ducky/run":
-            script = data.get("script", "")
-            name   = data.get("name", "payload")
-            if not script:
-                self._json({"status": "error", "msg": "script required"})
-            else:
-                res = badble_engine.run_duckyscript(script, name)
-                award_xp(75, "BadBLE Ducky Injected")
-                self._json({**res, "xp_gained": 75})
-
-        elif self.path == "/api/badble/ducky/stop":
-            self._json(badble_engine.stop_payload())
-
-
-        elif self.path == "/api/arp/mitm":
-            victim  = data.get("victim_ip", "192.168.1.105")
-            gateway = data.get("gateway_ip", "192.168.1.1")
-            result  = arp_engine.start_mitm(victim, gateway)
-            award_xp(100, f"ARP MITM → {victim}")
-            self._json({**result, "xp_gained": 100})
-
-        elif self.path == "/api/arp/mitm/stop":
+                res = hogp_engine.run_duckyscript(script, name)
+                award_xp(75, 'HOGP BLE HID Ducky Injected')
+                self._json({**res, 'xp_gained': 75})
+        elif self.path == '/api/hogp/ducky/stop':
+            self._json(hogp_engine.stop_payload())
+        elif self.path == '/api/ble/sniffer/start':
+            adapter = data.get('adapter', 'hci0')
+            target_mac = data.get('target_mac', '')
+            res = ble_sniffer_engine.start_ble_sniffer(adapter, target_mac)
+            award_xp(40, f"BLE Sniffer Started → {target_mac or 'All'}")
+            self._json({**res, 'xp_gained': 40})
+        elif self.path == '/api/ble/sniffer/stop':
+            self._json(ble_sniffer_engine.stop_ble_sniffer())
+        elif self.path == '/api/arp/mitm':
+            victim = data.get('victim_ip', '192.168.1.105')
+            gateway = data.get('gateway_ip', '192.168.1.1')
+            result = arp_engine.start_mitm(victim, gateway)
+            award_xp(100, f'ARP MITM → {victim}')
+            self._json({**result, 'xp_gained': 100})
+        elif self.path == '/api/arp/mitm/stop':
             self._json(arp_engine.stop_mitm())
-
-        elif self.path == "/api/arp/block":
-            victim  = data.get("victim_ip", "")
-            gateway = data.get("gateway_ip", "192.168.1.1")
+        elif self.path == '/api/arp/block':
+            victim = data.get('victim_ip', '')
+            gateway = data.get('gateway_ip', '192.168.1.1')
             if not victim:
-                self._json({"status": "error", "msg": "victim_ip required"}, 400)
+                self._json({'status': 'error', 'msg': 'victim_ip required'}, 400)
             else:
                 result = arp_engine.block_device(victim, gateway)
-                award_xp(60, f"ARP Block → {victim}")
-                self._json({**result, "xp_gained": 60})
-
-        elif self.path == "/api/arp/block/stop":
-            victim = data.get("victim_ip", "")
+                award_xp(60, f'ARP Block → {victim}')
+                self._json({**result, 'xp_gained': 60})
+        elif self.path == '/api/arp/block/stop':
+            victim = data.get('victim_ip', '')
             self._json(arp_engine.unblock_device(victim))
-
-        elif self.path == "/api/arp/capture/start":
-            victim = data.get("victim_ip", "")
-            iface  = data.get("iface", "eth0")
+        elif self.path == '/api/arp/capture/start':
+            victim = data.get('victim_ip', '')
+            iface = data.get('iface', 'eth0')
             self._json(arp_engine.start_capture(victim, iface))
-
-        elif self.path == "/api/arp/capture/stop":
-            victim = data.get("victim_ip", "")
+        elif self.path == '/api/arp/capture/stop':
+            victim = data.get('victim_ip', '')
             self._json(arp_engine.stop_capture(victim))
-
-        elif self.path == "/api/arp/capture/save":
-            victim = data.get("victim_ip", "")
+        elif self.path == '/api/arp/capture/save':
+            victim = data.get('victim_ip', '')
             self._json(arp_engine.save_pcap(victim))
-
-        elif self.path == "/api/evil_twin/start":
-            ssid    = data.get("ssid", "FREE_WIFI")
-            channel = data.get("channel", 6)
-            iface   = data.get("iface", "wlan1")
-            iface_i = data.get("iface_internet", "wlan0")
-            result  = evil_twin_engine.start_evil_twin(ssid, channel, iface, iface_i)
+        elif self.path == '/api/evil_twin/start':
+            ssid = data.get('ssid', 'FREE_WIFI')
+            channel = data.get('channel', 6)
+            iface = data.get('iface', 'wlan1')
+            iface_i = data.get('iface_internet', 'wlan0')
+            result = evil_twin_engine.start_evil_twin(ssid, channel, iface, iface_i)
             award_xp(150, f"Evil Twin AP '{ssid}' deployed")
-            self._json({**result, "xp_gained": 150})
-
-        elif self.path == "/api/evil_twin/stop":
-            iface_i = data.get("iface_internet", "wlan0")
-            result  = evil_twin_engine.stop_evil_twin(iface_i)
+            self._json({**result, 'xp_gained': 150})
+        elif self.path == '/api/evil_twin/stop':
+            iface_i = data.get('iface_internet', 'wlan0')
+            result = evil_twin_engine.stop_evil_twin(iface_i)
             self._json(result)
-
-        elif self.path == "/api/evil_twin/vif_check":
-            iface    = data.get("iface",    "wlan0")
-            mon_name = data.get("mon_name", "wlan0mon")
+        elif self.path == '/api/evil_twin/vif_check':
+            iface = data.get('iface', 'wlan0')
+            mon_name = data.get('mon_name', 'wlan0mon')
             try:
-                drv_path = f"/sys/class/net/{iface}/device/driver"
-                driver = "unknown"
+                drv_path = f'/sys/class/net/{iface}/device/driver'
+                driver = 'unknown'
                 if os.path.exists(drv_path):
                     driver = os.path.basename(os.readlink(drv_path))
-
-                r1 = subprocess.run(
-                    ["sudo", "iw", "dev", iface, "interface", "add", mon_name, "type", "monitor"],
-                    capture_output=True, text=True, timeout=5
-                )
+                r1 = subprocess.run(['sudo', 'iw', 'dev', iface, 'interface', 'add', mon_name, 'type', 'monitor'], capture_output=True, text=True, timeout=5)
                 if r1.returncode == 0:
-                    subprocess.run(["sudo", "iw", "dev", mon_name, "del"],
-                                   capture_output=True, timeout=3)
-                    self._json({"supported": True, "driver": driver, "iface": iface, "mon": mon_name})
+                    subprocess.run(['sudo', 'iw', 'dev', mon_name, 'del'], capture_output=True, timeout=3)
+                    self._json({'supported': True, 'driver': driver, 'iface': iface, 'mon': mon_name})
                 else:
-                    reason = r1.stderr.strip() or "iw returned non-zero"
-                    self._json({"supported": False, "driver": driver, "reason": reason})
+                    reason = r1.stderr.strip() or 'iw returned non-zero'
+                    self._json({'supported': False, 'driver': driver, 'reason': reason})
             except subprocess.TimeoutExpired:
-                self._json({"supported": False, "reason": "Command timed out"})
+                self._json({'supported': False, 'reason': 'Command timed out'})
             except Exception as e:
-                self._json({"supported": False, "reason": str(e)})
-
-        elif self.path == "/api/portal/select":
-            fname  = data.get("file", "")
+                self._json({'supported': False, 'reason': str(e)})
+        elif self.path == '/api/portal/select':
+            fname = data.get('file', '')
             self._json(evil_twin_engine.set_active_portal(fname))
-
-        elif self.path == "/api/portal/delete":
-            fname  = data.get("file", "")
+        elif self.path == '/api/portal/delete':
+            fname = data.get('file', '')
             self._json(evil_twin_engine.delete_portal_file(fname))
-
-        elif self.path == "/api/portal/save":
-            fname   = data.get("file", "custom_portal.html")
-            content = data.get("content", "")
+        elif self.path == '/api/portal/save':
+            fname = data.get('file', 'custom_portal.html')
+            content = data.get('content', '')
             if content:
                 self._json(evil_twin_engine.save_portal_file(fname, content))
             else:
-                self._json({"status": "error", "msg": "No content provided"}, 400)
-
-        elif self.path == "/api/portal/upload":
-            fname   = data.get("file", "uploaded_portal.html")
-            content = data.get("content", "")
+                self._json({'status': 'error', 'msg': 'No content provided'}, 400)
+        elif self.path == '/api/portal/upload':
+            fname = data.get('file', 'uploaded_portal.html')
+            content = data.get('content', '')
             if content:
                 self._json(evil_twin_engine.save_portal_file(fname, content))
             else:
-                self._json({"status": "error", "msg": "Empty content"}, 400)
-
-        elif self.path == "/api/sniffer/start":
-            iface = data.get("iface", "wlan0")
+                self._json({'status': 'error', 'msg': 'Empty content'}, 400)
+        elif self.path == '/api/sniffer/start':
+            iface = data.get('iface', 'wlan0')
             result = sniffer_engine.start_sniffer(iface)
-            award_xp(10, f"Packet sniffer started on {iface}")
+            award_xp(10, f'Packet sniffer started on {iface}')
             self._json(result)
-
-        elif self.path == "/api/sniffer/stop":
+        elif self.path == '/api/sniffer/stop':
             self._json(sniffer_engine.stop_sniffer())
-
-        elif self.path == "/api/sniffer/deauth_detect/start":
-            iface = data.get("iface", "wlan0")
+        elif self.path == '/api/sniffer/deauth_detect/start':
+            iface = data.get('iface', 'wlan0')
             result = sniffer_engine.start_deauth_detect(iface)
-            award_xp(10, f"Deauth detector started on {iface}")
+            award_xp(10, f'Deauth detector started on {iface}')
             self._json(result)
-
-        elif self.path == "/api/sniffer/deauth_detect/stop":
+        elif self.path == '/api/sniffer/deauth_detect/stop':
             self._json(sniffer_engine.stop_deauth_detect())
-
-        elif self.path == "/api/sdr/sweep/start":
-            center = data.get("center_mhz", 433.92)
-            bw     = data.get("bw_mhz", 2.0)
+        elif self.path == '/api/sdr/sweep/start':
+            center = data.get('center_mhz', 433.92)
+            bw = data.get('bw_mhz', 2.0)
             result = sdr_engine.start_sweep(center, bw)
-            award_xp(25, f"SDR Sweep started @ {center} MHz")
-            self._json({**result, "xp_gained": 25})
-
-        elif self.path == "/api/sdr/sweep/stop":
+            award_xp(25, f'SDR Sweep started @ {center} MHz')
+            self._json({**result, 'xp_gained': 25})
+        elif self.path == '/api/sdr/sweep/stop':
             self._json(sdr_engine.stop_sweep())
-
-        elif self.path == "/api/sdr/rtl433/start":
-            freq = data.get("freq_mhz", 433.92)
+        elif self.path == '/api/sdr/rtl433/start':
+            freq = data.get('freq_mhz', 433.92)
             result = sdr_engine.start_rtl433(freq)
-            award_xp(30, f"rtl_433 decoder started @ {freq} MHz")
-            self._json({**result, "xp_gained": 30})
-
-        elif self.path == "/api/sdr/rtl433/stop":
+            award_xp(30, f'rtl_433 decoder started @ {freq} MHz')
+            self._json({**result, 'xp_gained': 30})
+        elif self.path == '/api/sdr/rtl433/stop':
             self._json(sdr_engine.stop_rtl433())
-
-        elif self.path == "/api/flipper/connect":
-            port = data.get("port", None)
+        elif self.path == '/api/flipper/connect':
+            port = data.get('port', None)
             result = flipper_bridge.connect(port)
-            if result.get("status") == "connected":
+            if result.get('status') == 'connected':
                 award_xp(60, f"Flipper Zero connected on {result['port']}")
             self._json(result)
-
-        elif self.path == "/api/flipper/disconnect":
+        elif self.path == '/api/flipper/disconnect':
             self._json(flipper_bridge.disconnect())
-
-        elif self.path == "/api/flipper/subghz/rx":
-            freq   = data.get("freq_hz", 433920000)
-            device = data.get("device", 0)
+        elif self.path == '/api/flipper/subghz/rx':
+            freq = data.get('freq_hz', 433920000)
+            device = data.get('device', 0)
             result = flipper_bridge.subghz_rx(freq, device)
-            award_xp(20, f"Flipper Sub-GHz RX @ {freq/1e6:.3f} MHz")
+            award_xp(20, f'Flipper Sub-GHz RX @ {freq / 1000000.0:.3f} MHz')
             self._json(result)
-
-        elif self.path == "/api/flipper/subghz/scan":
+        elif self.path == '/api/flipper/subghz/scan':
             result = flipper_bridge.subghz_scan()
-            award_xp(35, "Flipper Sub-GHz frequency scan")
+            award_xp(35, 'Flipper Sub-GHz frequency scan')
             self._json(result)
-
-        elif self.path == "/api/flipper/subghz/stop":
+        elif self.path == '/api/flipper/subghz/stop':
             self._json(flipper_bridge.subghz_stop())
-
-        elif self.path == "/api/flipper/cmd":
-            cmd = data.get("cmd", "")
+        elif self.path == '/api/flipper/cmd':
+            cmd = data.get('cmd', '')
             if cmd:
                 result = flipper_bridge.send_raw_cmd(cmd)
                 self._json(result)
             else:
-                self._json({"status": "error", "msg": "No command"})
-
-        elif self.path == "/api/gps/start":
-            port   = data.get("port", "")
+                self._json({'status': 'error', 'msg': 'No command'})
+        elif self.path == '/api/gps/start':
+            port = data.get('port', '')
             result = gps_engine.start_gps(port)
             award_xp(30, f"GPS Wardriving active [{result.get('source')}]")
             self._json(result)
-
-        elif self.path == "/api/gps/stop":
+        elif self.path == '/api/gps/stop':
             self._json(gps_engine.stop_gps())
-
-        elif self.path == "/api/nfc/read":
-            card_type = data.get("type", "NFC")
+        elif self.path == '/api/nfc/read':
+            card_type = data.get('type', 'NFC')
             result = nfc_engine.read_card_flipper(card_type)
-            award_xp(45, f"{card_type} Card scanned: {result.get('card',{}).get('uid','--')}")
+            award_xp(45, f"{card_type} Card scanned: {result.get('card', {}).get('uid', '--')}")
             self._json(result)
-
-        elif self.path == "/api/nfc/emulate":
-            uid       = data.get("uid", "04:A2:8F:99")
-            card_type = data.get("type", "NFC")
-            result    = nfc_engine.emulate_card(uid, card_type)
-            award_xp(50, f"Emulating {card_type} UID {uid}")
+        elif self.path == '/api/nfc/emulate':
+            uid = data.get('uid', '04:A2:8F:99')
+            card_type = data.get('type', 'NFC')
+            result = nfc_engine.emulate_card(uid, card_type)
+            award_xp(50, f'Emulating {card_type} UID {uid}')
             self._json(result)
-
-        elif self.path == "/api/pet/feed":
-            award_xp(25, "Fed SCR-Pet! ⚡ +25 XP")
-            self._json({"status": "fed", "pet": BITGOTCHI})
-
-        elif self.path == "/api/pet/train":
-            award_xp(40, "SCR-Pet performed cyber training! 🏋️ +40 XP")
-            self._json({"status": "trained", "pet": BITGOTCHI})
-
-        elif self.path == "/api/audio/start":
-            dev_id = data.get("device_id")
+        elif self.path == '/api/pet/feed':
+            award_xp(25, 'Fed SCR-Pet! ⚡ +25 XP')
+            self._json({'status': 'fed', 'pet': BITGOTCHI})
+        elif self.path == '/api/pet/train':
+            award_xp(40, 'SCR-Pet performed cyber training! 🏋️ +40 XP')
+            self._json({'status': 'trained', 'pet': BITGOTCHI})
+        elif self.path == '/api/audio/start':
+            dev_id = data.get('device_id')
             res = audio_engine.start_audio_stream(dev_id)
             self._json(res)
-
-        elif self.path == "/api/audio/stop":
+        elif self.path == '/api/audio/stop':
             res = audio_engine.stop_audio_stream()
             self._json(res)
-
-        elif self.path == "/api/audio/select_device":
-            dev_id = data.get("device_id", "default")
+        elif self.path == '/api/audio/select_device':
+            dev_id = data.get('device_id', 'default')
             res = audio_engine.select_device(dev_id)
             self._json(res)
-
-        elif self.path == "/api/audio/record/start":
+        elif self.path == '/api/audio/record/start':
             res = audio_engine.start_recording()
             self._json(res)
-
-        elif self.path == "/api/audio/record/stop":
+        elif self.path == '/api/audio/record/stop':
             res = audio_engine.stop_recording()
-            award_xp(35, f"Audio Recorded: {res.get('file','--')}")
+            award_xp(35, f"Audio Recorded: {res.get('file', '--')}")
             self._json(res)
-
-        elif self.path == "/api/csi/start":
-            iface = data.get("iface", "wlan0")
+        elif self.path == '/api/csi/start':
+            iface = data.get('iface', 'wlan0')
             res = csi_engine.start_csi_radar()
-            res["iface"] = iface
-            award_xp(40, f"Wi-Fi CSI Motion Radar Activated on {iface}")
+            res['iface'] = iface
+            award_xp(40, f'Wi-Fi CSI Motion Radar Activated on {iface}')
             self._json(res)
-
-        elif self.path == "/api/csi/stop":
+        elif self.path == '/api/csi/stop':
             res = csi_engine.stop_csi_radar()
             self._json(res)
-
-        elif self.path == "/api/meshtastic/connect":
-            mode   = data.get("mode", "USB")
-            target = data.get("target", "")
-            res    = meshtastic_engine.connect(mode=mode, target=target)
-            if res.get("status") == "connected":
-                award_xp(50, f"Meshtastic LoRa Link Established [{mode}]")
-                unlock_achievement("📡 Mesh Commander")
+        elif self.path == '/api/meshtastic/connect':
+            mode = data.get('mode', 'USB')
+            target = data.get('target', '')
+            res = meshtastic_engine.connect(mode=mode, target=target)
+            if res.get('status') == 'connected':
+                award_xp(50, f'Meshtastic LoRa Link Established [{mode}]')
+                unlock_achievement('📡 Mesh Commander')
             self._json(res)
-
-        elif self.path == "/api/meshtastic/disconnect":
+        elif self.path == '/api/meshtastic/disconnect':
             res = meshtastic_engine.disconnect()
             self._json(res)
-
-        elif self.path == "/api/meshtastic/send":
-            text    = data.get("text", "")
-            channel = data.get("channel", 0)
-            dest_id = data.get("dest_id", None)
-            res     = meshtastic_engine.send_message(text, channel_index=channel, dest_id=dest_id)
-            if res.get("status") == "ok":
-                award_xp(25, f"LoRa Mesh Message Transmitted: {text[:20]}")
+        elif self.path == '/api/meshtastic/send':
+            text = data.get('text', '')
+            channel = data.get('channel', 0)
+            dest_id = data.get('dest_id', None)
+            res = meshtastic_engine.send_message(text, channel_index=channel, dest_id=dest_id)
+            if res.get('status') == 'ok':
+                award_xp(25, f'LoRa Mesh Message Transmitted: {text[:20]}')
             self._json(res)
-
-        elif self.path == "/api/meshtastic/settings/save":
+        elif self.path == '/api/meshtastic/settings/save':
             res = meshtastic_engine.update_settings(data)
-            if res.get("status") == "ok":
-                award_xp(30, "Meshtastic Node Config Updated")
+            if res.get('status') == 'ok':
+                award_xp(30, 'Meshtastic Node Config Updated')
             self._json(res)
-
-        elif self.path == "/api/meshtastic/reboot":
+        elif self.path == '/api/meshtastic/reboot':
             res = meshtastic_engine.reboot_device()
             self._json(res)
-
-        elif self.path == "/api/meshtastic/simulate_rx":
-            res = meshtastic_engine.simulate_rx_message(data.get("text"), data.get("sender"))
-            award_xp(20, "Mesh Packet Received & Decoded")
+        elif self.path == '/api/meshtastic/simulate_rx':
+            res = meshtastic_engine.simulate_rx_message(data.get('text'), data.get('sender'))
+            award_xp(20, 'Mesh Packet Received & Decoded')
             self._json(res)
-
         else:
-            self._json({"status": "error", "msg": "Unknown endpoint"}, 404)
+            self._json({'status': 'error', 'msg': 'Unknown endpoint'}, 404)
 
     def _arp_scan(self):
         return arp_engine.scan_network_all_interfaces()
@@ -1058,12 +821,11 @@ class ThreadedHTTP(ThreadingMixIn, HTTPServer):
     daemon_threads = True
 
 def run(port=8080):
-    print(f"⚡ WDGWatch SCR Linux Dashboard v2  →  http://localhost:{port}")
-    print(f"   Wi-Fi Engine : {'Scapy OK' if wifi_engine.SCAPY_AVAILABLE else 'nmcli fallback'}")
-    print(f"   BLE Engine   : {'Bleak OK' if ble_engine.BLEAK_AVAILABLE  else 'HCI raw / fallback'}")
-    print(f"   HID (PyBluez): {'OK - L2CAP HID injection ready' if ble_engine.BLUETOOTH_AVAILABLE else 'NOT installed - run: pip install PyBluez'}")
+    print(f'⚡ WDGWatch SCR Linux Dashboard v2  →  http://localhost:{port}')
+    print(f"   Wi-Fi Engine : {('Scapy OK' if wifi_engine.SCAPY_AVAILABLE else 'nmcli fallback')}")
+    print(f"   BLE Engine   : {('Bleak OK' if ble_engine.BLEAK_AVAILABLE else 'HCI raw / fallback')}")
+    print(f"   HID (PyBluez): {('OK - L2CAP HID injection ready' if ble_engine.BLUETOOTH_AVAILABLE else 'NOT installed - run: pip install PyBluez')}")
     print(f"   Adapters     : {[a['name'] for a in ble_engine.get_bt_adapters()] or ['none detected']}")
-    ThreadedHTTP(("", port), SCRHandler).serve_forever()
-
-if __name__ == "__main__":
+    ThreadedHTTP(('', port), SCRHandler).serve_forever()
+if __name__ == '__main__':
     run()
