@@ -136,13 +136,55 @@ def scan_network_all_interfaces() -> dict:
         pass
     all_devices.sort(key=lambda x: (x['iface'], x['ip']))
     return {'count': len(all_devices), 'interfaces_scanned': [i['name'] for i in ifaces], 'devices': all_devices}
+                                                                               
+_scan_cache = {'count': 0, 'interfaces_scanned': [], 'devices': [], 'scanning': False, 'last_scan': 0}
+
+def get_scan_cache() -> dict:
+    return dict(_scan_cache)
+
+def run_scan_background():
+    if _scan_cache.get('scanning'):
+        return
+    _scan_cache['scanning'] = True
+    try:
+        result = scan_network_all_interfaces()
+        _scan_cache.update(result)
+        _scan_cache['last_scan'] = time.time()
+    except Exception:
+        pass
+    finally:
+        _scan_cache['scanning'] = False
+
+def detect_gateway() -> str:
+    """Default gateway IP'sini otomatik tespit eder."""
+    try:
+        r = subprocess.run(['ip', 'route', 'show', 'default'], capture_output=True, text=True, timeout=2)
+        for line in r.stdout.splitlines():
+            parts = line.split()
+            if 'default' in parts and 'via' in parts:
+                idx = parts.index('via')
+                return parts[idx + 1]
+    except Exception:
+        pass
+    try:
+        with open('/proc/net/route') as f:
+            for line in f.readlines()[1:]:
+                p = line.split()
+                if len(p) >= 3 and p[1] == '00000000':
+                    gw_hex = p[2]
+                    gw_int = int(gw_hex, 16)
+                    return f"{gw_int & 0xFF}.{(gw_int >> 8) & 0xFF}.{(gw_int >> 16) & 0xFF}.{(gw_int >> 24) & 0xFF}"
+    except Exception:
+        pass
+    return '192.168.1.1'
+
 _mitm_state = {'active': False, 'victim_ip': '', 'gateway_ip': '', 'packets_sent': 0, 'last_error': ''}
 _mitm_thread = None
 
 def _get_mac_for_ip(ip: str, iface: str=None) -> str:
     if SCAPY_AVAILABLE:
         try:
-            ans, _ = srp(Ether(dst='ff:ff:ff:ff:ff:ff') / ARP(pdst=ip), timeout=2, verbose=False)
+            ans, _ = srp(Ether(dst='ff:ff:ff:ff:ff:ff') / ARP(pdst=ip), timeout=1, verbose=False)
             for snd, rcv in ans:
                 return rcv.hwsrc
         except Exception:

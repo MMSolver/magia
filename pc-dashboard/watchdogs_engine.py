@@ -107,8 +107,7 @@ def clear_api_key_from_secrets():
             with open(SECRETS_CONF_PATH, 'w', encoding='utf-8') as f:
                 f.writelines(lines)
         PROFILE_CACHE['key'] = ''
-        PROFILE_CACHE['username'] = ''
-        PROFILE_CACHE['gang'] = ''
+        PROFILE_CACHE['data'] = {}
         return True
     except Exception as e:
         logging.error(f'Error clearing API key: {e}')

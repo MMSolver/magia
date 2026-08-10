@@ -5,23 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SCR-Terminal - Linux PC Dashboard</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Leaflet.js Interactive Cyberpunk Map -->
+    
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 </head>
 <body>
-    <!-- Retro CRT Scanline & HUD overlays (Web Flasher Concept) -->
+    
     <div class="scanline"></div>
     <div class="glow-bg"></div>
 
-    <!-- HUD Telemetry Elements -->
+    
     <div class="hud-item hud-top-left">SYS_PORT: STANDBY</div>
     <div class="hud-item hud-top-right">BAUD_RATE: 115200</div>
     <div class="hud-item hud-bottom-left">TARGET: LINUX_PC_HOST</div>
     <div class="hud-item hud-bottom-right">SEC_AUTH: DEDSEC_VERIFIED</div>
 
-    <!-- Top Navigation Header -->
+    
     <header class="header">
         <div class="brand">
             <h1>SCR TERMINAL</h1>
@@ -36,10 +36,10 @@
         </div>
     </header>
 
-    <!-- Main Grid Layout -->
+    
     <div class="main-layout">
 
-        <!-- Left Navigation Panel -->
+        
         <aside class="panel">
             <div class="panel-title">MODULES</div>
             <nav class="nav-menu">
@@ -63,10 +63,10 @@
             </nav>
         </aside>
 
-        <!-- Center Dynamic View Panel -->
+        
         <main class="panel">
             
-            <!-- ══════════ WATCHDOGSGO HUB & QUESTS ══════════ -->
+            
             <section id="tab-watchdogs" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>🎮 WATCHDOGSGO // GAME HUB &amp; QUEST SYSTEM</span>
@@ -81,10 +81,10 @@
                     </div>
                 </div>
 
-                <!-- Top Profile & XP Telemetry Card -->
+                
                 <div style="background:rgba(0,0,0,0.5);border:1px solid var(--neon-magenta);border-radius:6px;padding:14px;margin-bottom:12px;box-shadow:0 0 15px rgba(255,0,127,0.15)">
                     <div style="display:grid;grid-template-columns: 1.2fr 2fr 1fr;gap:15px;align-items:center">
-                        <!-- Level & Title -->
+                        
                         <div>
                             <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">PLAYER RANK / LEVEL</div>
                             <div id="wdg-lvl-title" style="font-family:var(--font-mono);font-size:1.1rem;color:var(--neon-yellow);font-weight:bold">Lv.1 NOOB</div>
@@ -92,7 +92,7 @@
                             <div id="wdg-gps-status" style="font-family:var(--font-mono);font-size:0.68rem;color:var(--border-cyan);margin-top:4px">🌐 GPS: IP GEOLOCATION ONLINE</div>
                         </div>
 
-                        <!-- XP Progress Bar -->
+                        
                         <div>
                             <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.75rem;margin-bottom:4px">
                                 <span style="color:var(--border-cyan)">EXPERIENCE (XP)</span>
@@ -103,7 +103,7 @@
                             </div>
                         </div>
 
-                        <!-- Connection Badge -->
+                        
                         <div style="text-align:right">
                             <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">SERVER SYNC</div>
                             <div id="wdg-conn-status" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--border-red);font-weight:bold">NOT CONNECTED</div>
@@ -111,9 +111,9 @@
                     </div>
                 </div>
 
-                <!-- WDGWARS.PL Cloud Portal Stats & Badges Grid -->
+                
                 <div style="display:grid;grid-template-columns: 1.5fr 1fr;gap:12px;margin-bottom:12px">
-                    <!-- Live Cloud Portal Stats (wdgwars.pl) -->
+                    
                     <div style="background:rgba(0,0,0,0.5);border:1px solid rgba(0,243,255,0.3);border-radius:6px;padding:12px;box-shadow:0 0 15px rgba(0,243,255,0.08)">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
                             <span style="font-family:var(--font-mono);font-size:0.82rem;color:var(--border-cyan);font-weight:bold">
@@ -157,7 +157,7 @@
                         </div>
                     </div>
 
-                    <!-- Badges & Achievements -->
+                    
                     <div style="background:rgba(0,0,0,0.5);border:1px solid rgba(255,170,0,0.3);border-radius:6px;padding:12px">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
                             <span style="font-family:var(--font-mono);font-size:0.82rem;color:var(--neon-orange);font-weight:bold">
@@ -172,7 +172,7 @@
                 </div>
             </section>
 
-            <!-- ══════════ IP TRACER ══════════ -->
+            
             <section id="tab-iptracer" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>🌐 IP Tracer — Geo Intelligence</span>
@@ -194,7 +194,7 @@
                     </div>
                 </div>
 
-                <!-- Input Row -->
+                
                 <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">
                     <div style="position:relative;flex:1">
                         <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);
@@ -211,7 +211,7 @@
                     </div>
                 </div>
 
-                <!-- Terminal Log Panel -->
+                
                 <div style="margin-bottom:10px">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
                         <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--border-cyan)">
@@ -237,7 +237,7 @@
                     </div>
                 </div>
 
-                <!-- Result Cards -->
+                
                 <div id="iptrc-cards" style="display:none;margin-bottom:10px">
                     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px">
                         <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:9px">
@@ -265,7 +265,7 @@
                             <div id="iptrc-r-tz" style="font-family:var(--font-mono);font-size:0.78rem;color:#fff">—</div>
                         </div>
                     </div>
-                    <!-- Flags row -->
+                    
                     <div style="display:flex;gap:8px;margin-bottom:10px;font-family:var(--font-mono);font-size:0.74rem">
                         <span id="iptrc-f-proxy"  style="padding:3px 10px;border-radius:3px;background:rgba(0,0,0,0.4);border:1px solid rgba(255,0,85,0.2);color:var(--text-muted)">🔒 Proxy: —</span>
                         <span id="iptrc-f-host"   style="padding:3px 10px;border-radius:3px;background:rgba(0,0,0,0.4);border:1px solid rgba(255,0,85,0.2);color:var(--text-muted)">🏢 Hosting: —</span>
@@ -274,7 +274,7 @@
                     </div>
                 </div>
 
-                <!-- Map -->
+                
                 <div id="iptrc-map-wrap" style="display:none;margin-bottom:10px">
                     <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--border-cyan);margin-bottom:5px">
                         📍 Geo Location Map
@@ -287,7 +287,7 @@
                     </iframe>
                 </div>
 
-                <!-- Traceroute Hops Table -->
+                
                 <div id="iptrc-hops-wrap" style="display:none">
                     <div class="panel-title" style="font-size:0.82rem;margin-bottom:6px">🛤️ Traceroute Hops</div>
                     <table class="cyber-table">
@@ -299,7 +299,7 @@
                 </div>
             </section>
 
-            <!-- ══════════ DIGITAL FORENSICS ══════════ -->
+            
             <section id="tab-forensics" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>🔬 DIGITAL FORENSICS // EVIDENCE RECOVERY SUITE</span>
@@ -326,7 +326,7 @@
                 </div>
 
                 <div style="display:grid;grid-template-columns: 1fr 1.5fr;gap:12px;margin-bottom:12px">
-                    <!-- Left: Device Selection -->
+                    
                     <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(255,170,0,0.3);border-radius:6px;padding:10px">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
                             <span style="font-family:var(--font-mono);font-size:0.8rem;color:#ffaa00;font-weight:bold">
@@ -346,7 +346,7 @@
                         </div>
                     </div>
 
-                    <!-- Right: Operation Status & Terminal Log -->
+                    
                     <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
                             <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan)">
@@ -355,7 +355,7 @@
                             <span id="forensics-status-badge" style="padding:2px 8px;border-radius:3px;background:rgba(0,243,255,0.1);color:var(--text-muted);font-family:var(--font-mono);font-size:0.7rem">IDLE</span>
                         </div>
 
-                        <!-- Progress bar -->
+                        
                         <div id="forensics-progress-container" style="display:none;margin-bottom:6px">
                             <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.7rem;color:#ffaa00;margin-bottom:2px">
                                 <span id="forensics-op-name">PROCESSING...</span>
@@ -373,7 +373,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- Middle: Timeline Filter & Hash Info -->
+                
                 <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(0,243,255,0.15);border-radius:6px;padding:8px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
                     <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:0.75rem">
                         <span style="color:#ffaa00">🗓️ TIMELINE FILTER:</span>
@@ -389,7 +389,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- Bottom: Recovered Files Table -->
+                
                 <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
                         <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-green)">
@@ -415,7 +415,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </div>
             </section>
 
-            <!-- ══════════ LINUX HARDWARE INFO ══════════ -->
+            
             <section id="tab-hardware" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>⚙️ LINUX HARDWARE INFO &amp; RF ENUMERATION</span>
@@ -424,7 +424,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- Top Telemetry & System Cards -->
+                
                 <div style="display:grid;grid-template-columns: repeat(4, 1fr);gap:10px;margin-bottom:12px">
                     <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.25);border-radius:6px;padding:10px">
                         <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">SYSTEM OS &amp; KERNEL</div>
@@ -444,7 +444,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- Detected RF & Pentest Hardware Grid -->
+                
                 <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:12px;margin-bottom:12px">
                     <div style="font-family:var(--font-mono);font-size:0.82rem;color:var(--border-cyan);font-weight:bold;margin-bottom:8px">
                         📡 KNOWN RF &amp; HARDWARE TOOLS DETECTED
@@ -454,9 +454,9 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- Wi-Fi & Bluetooth & Serial Cards -->
+                
                 <div style="display:grid;grid-template-columns: 1fr 1fr;gap:12px;margin-bottom:12px">
-                    <!-- Wi-Fi & Bluetooth Interfaces -->
+                    
                     <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
                         <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold;margin-bottom:6px">
                             📶 WI-FI &amp; BLUETOOTH ADAPTERS
@@ -466,7 +466,7 @@ Select a device on the left and start imaging or recovery.</span>
                         </div>
                     </div>
 
-                    <!-- Serial & USB Devices -->
+                    
                     <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
                         <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--neon-orange);font-weight:bold;margin-bottom:6px">
                             🔌 SERIAL &amp; USB BUS ENUMERATION (lsusb)
@@ -477,7 +477,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- ══════════ NEOFETCH SYSTEM TERMINAL ══════════ -->
+                
                 <div style="background:rgba(0,0,0,0.55);border:1px solid rgba(0,255,102,0.3);border-radius:6px;padding:12px;margin-top:12px;box-shadow:0 0 15px rgba(0,255,102,0.08)">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid rgba(0,255,102,0.2);padding-bottom:6px">
                         <div style="display:flex;align-items:center;gap:8px">
@@ -496,7 +496,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </div>
             </section>
 
-            <!-- ══════════ MESHTASTIC LORA MESH ══════════ -->
+            
             <section id="tab-meshtastic" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>📡 MESHTASTIC LORA MESH // DUAL USB &amp; BLE CONTROL</span>
@@ -507,7 +507,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- Connection Control & Hardware Telemetry Bar -->
+                
                 <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.25);border-radius:6px;padding:10px;margin-bottom:12px">
                     <div style="display:grid;grid-template-columns: 1fr 1.2fr 1fr;gap:12px;align-items:center">
                         <div>
@@ -530,7 +530,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- Config Modal/Drawer (hidden by default) -->
+                
                 <div id="mesh-settings-modal" style="display:none;background:rgba(0,15,25,0.95);border:1px solid var(--neon-orange);border-radius:6px;padding:12px;margin-bottom:12px">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
                         <span style="font-family:var(--font-mono);font-size:0.85rem;color:var(--neon-orange);font-weight:bold">⚙️ MESHTASTIC NODE CONFIGURATION</span>
@@ -564,10 +564,10 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- Main Mesh View: Left (Discovered Mesh Nodes) & Right (Mesh Chat Terminal) -->
+                
                 <div style="display:grid;grid-template-columns: 1fr 1.3fr;gap:12px;margin-bottom:12px">
                     
-                    <!-- Left: Mesh Nodes List -->
+                    
                     <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
                             <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold">
@@ -594,7 +594,7 @@ Select a device on the left and start imaging or recovery.</span>
                         </div>
                     </div>
 
-                    <!-- Right: Mesh Chat Terminal -->
+                    
                     <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px;display:flex;flex-direction:column;justify-content:space-between">
                         <div>
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
@@ -609,13 +609,13 @@ Select a device on the left and start imaging or recovery.</span>
                                 </div>
                             </div>
 
-                            <!-- Chat Terminal Box -->
+                            
                             <div id="mesh-chat-box" style="font-family:var(--font-mono);font-size:0.72rem;line-height:1.6;height:270px;overflow-y:auto;background:#020810;border:1px solid rgba(0,243,255,0.2);border-left:3px solid var(--border-green);border-radius:4px;padding:8px;white-space:pre-wrap;box-shadow:inset 0 0 10px rgba(0,0,0,0.8);margin-bottom:8px">
 <span style="color:var(--text-muted)">[SYSTEM] Mesh chat terminal ready. Connect to a Meshtastic device to transmit or receive mesh packets.</span>
                             </div>
                         </div>
 
-                        <!-- Message Send Row -->
+                        
                         <div style="display:flex;gap:8px">
                             <input id="mesh-msg-input" type="text" placeholder="Type mesh packet message... (Press Enter to transmit)" onkeydown="if(event.key==='Enter') meshSendMessage()" style="flex:1;background:rgba(0,0,0,0.6);border:1px solid rgba(0,243,255,0.4);color:#fff;padding:8px 10px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem">
                             <button class="btn-cyber" onclick="meshSendMessage()" style="border-color:var(--border-green);color:var(--border-green);padding:8px 16px">📡 Send</button>
@@ -623,7 +623,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- ══════════ LORA MESH TOPOLOGY & GEOSPATIAL MAP CARD ══════════ -->
+                
                 <div style="background:rgba(0,0,0,0.45);border:1px solid rgba(0,243,255,0.3);border-radius:6px;padding:12px">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
                         <div style="display:flex;align-items:center;gap:10px">
@@ -647,15 +647,15 @@ Select a device on the left and start imaging or recovery.</span>
                         </div>
                     </div>
 
-                    <!-- Container for Map & Topology Canvas -->
+                    
                     <div style="position:relative;width:100%;height:380px;background:#02060a;border:1px solid rgba(0,243,255,0.2);border-radius:4px;overflow:hidden">
-                        <!-- 1. Leaflet Geospatial Map -->
+                        
                         <div id="mesh-leaflet-map" style="width:100%;height:100%;z-index:1"></div>
 
-                        <!-- 2. Topology Canvas (hidden by default) -->
+                        
                         <canvas id="mesh-topology-canvas" style="display:none;position:absolute;top:0;left:0;width:100%;height:100%;background:#020710;z-index:2"></canvas>
                         
-                        <!-- Map Overlay Legend -->
+                        
                         <div style="position:absolute;bottom:10px;right:10px;z-index:999;background:rgba(2,8,16,0.85);border:1px solid var(--border-cyan);padding:6px 12px;border-radius:4px;font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">
                             <span style="color:var(--border-green)">● Local Node</span> | 
                             <span style="color:var(--border-cyan)">● Mesh Node</span> | 
@@ -665,7 +665,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </div>
             </section>
 
-            <!-- Web Flasher & Feature Matrix View (Live GitLab Web Flasher) -->
+            
             <section id="tab-flasher" class="tab-content" style="display:none">
 
                 <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
@@ -683,7 +683,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- Live Embedded Web Flasher Iframe -->
+                
                 <div style="border:1px solid var(--border-cyan);border-radius:6px;overflow:hidden;background:#020710;box-shadow:0 0 20px rgba(0,243,255,0.15);margin-bottom:15px">
                     <div style="background:rgba(0,25,35,0.9);padding:6px 12px;border-bottom:1px solid rgba(0,243,255,0.3);display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:0.73rem">
                         <span style="color:var(--border-cyan)">📡 LIVE WEB FLASHER PORTAL // https://sacriphanius.gitlab.io/scr-terminal/</span>
@@ -693,7 +693,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </div>
             </section>
 
-            <!-- Wi-Fi Recon View -->
+            
             <section id="tab-recon" class="tab-content">
                 <div class="panel-title">
                     <span>📡 Wi-Fi Network Analysis & Recon</span>
@@ -708,7 +708,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- Custom Beacon SSID Configuration Box -->
+                
                 <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(255,119,0,0.3);padding:10px;border-radius:6px;margin-bottom:12px">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
                         <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--neon-orange);font-weight:bold">
@@ -742,7 +742,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </table>
             </section>
 
-            <!-- BLE Sniffer View -->
+            
             <section id="tab-ble" class="tab-content" style="display: none;">
                 <div class="panel-title">
                     <span>📶 BLE Sniffer, BadBLE &amp; Spamming Workstation</span>
@@ -789,7 +789,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </tbody>
                 </table>
 
-                <!-- BLE Traffic Sniffer Panel -->
+                
                 <div id="ble-sniffer-panel" style="margin-top:16px;background:#020812;border:1px solid rgba(0,243,255,0.3);border-radius:6px;padding:12px">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
                         <div style="display:flex;align-items:center;gap:8px">
@@ -810,7 +810,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </div>
             </section>
 
-            <!-- ARP MITM View -->
+            
             <section id="tab-arp" class="tab-content" style="display: none;">
                 <div class="panel-title">
                     <span>🛡️ ARP Scanner & MITM Engine</span>
@@ -832,7 +832,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </table>
             </section>
 
-            <!-- Evil Twin & Captive Portal -->
+            
             <section id="tab-evil-twin" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>👿 Evil Twin AP & Credential Harvester</span>
@@ -842,7 +842,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- ── SSID Selection Row ── -->
+                
                 <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(255,0,127,0.25);border-radius:6px;padding:12px;margin-bottom:10px">
                     <div style="font-family:var(--font-mono);font-size:0.78rem;color:#ff007f;font-weight:bold;margin-bottom:8px">
                         🎯 Target Network Selection
@@ -888,7 +888,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- ── Interface Config Row ── -->
+                
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
                     <div>
                         <label style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted)">AP Interface (wlan1)</label>
@@ -904,7 +904,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- ── Single Antenna VIF Mode (Optional) ── -->
+                
                 <div style="background:rgba(0,0,0,0.35);border:1px solid rgba(255,170,0,0.3);border-radius:6px;padding:12px;margin-bottom:12px">
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
                         <div>
@@ -923,7 +923,7 @@ Select a device on the left and start imaging or recovery.</span>
                         </label>
                     </div>
 
-                    <!-- VIF Config (hidden by default) -->
+                    
                     <div id="et-vif-config" style="display:none;border-top:1px solid rgba(255,170,0,0.15);padding-top:10px;margin-top:4px">
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
                             <div>
@@ -948,7 +948,7 @@ Select a device on the left and start imaging or recovery.</span>
                                                         padding:8px;border-radius:4px;margin-top:6px"></div>
                     </div>
 
-                    <!-- Supported adapters info (always visible) -->
+                    
                     <div style="background:rgba(255,170,0,0.05);border:1px solid rgba(255,170,0,0.15);border-radius:4px;padding:8px;margin-top:8px">
                         <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--neon-orange);margin-bottom:4px">
                             ✅ Known Compatible Adapters (VIF + Injection + AP simultaneously):
@@ -990,8 +990,7 @@ Select a device on the left and start imaging or recovery.</span>
 
                 <div id="et-status" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted);margin-bottom:12px">Status: Idle</div>
 
-
-                <!-- ── Portal Template Manager ── -->
+                
                 <div class="panel-title" style="margin-top:10px">
                     <span>🖼️ Captive Portal Template</span>
                     <div style="display:flex;gap:8px">
@@ -1000,18 +999,18 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- File upload row -->
+                
                 <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
                     <input type="file" id="portal-file-input" accept=".html" style="flex:1;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:6px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem">
                     <button class="btn-cyber" onclick="uploadPortalFile()" style="font-size:0.78rem;padding:5px 14px;border-color:var(--border-green);color:var(--border-green)">📤 Upload & Activate</button>
                 </div>
 
-                <!-- Template list -->
+                
                 <div id="portal-template-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-family:var(--font-mono);font-size:0.8rem;max-height:160px;overflow-y:auto">
                     <div style="color:var(--text-muted)">Loading...</div>
                 </div>
 
-                <!-- Custom HTML editor -->
+                
                 <div id="portal-editor-box" style="display:none;margin-bottom:12px">
                     <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--neon-orange);margin-bottom:6px">📝 Custom Portal HTML — <span style="color:var(--text-muted)">{{SSID}} placeholder is replaced with real target SSID</span></div>
                     <input id="portal-editor-name" type="text" value="custom_portal.html" placeholder="Filename (.html)" style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);color:#fff;padding:7px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem;margin-bottom:6px">
@@ -1029,7 +1028,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </table>
             </section>
 
-            <!-- Packet Sniffer & Deauth Detector -->
+            
             <section id="tab-sniffer" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>🔎 Packet Sniffer & Deauth Detector</span>
@@ -1040,7 +1039,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- Top Telemetry Cards -->
+                
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;font-family:var(--font-mono);font-size:0.85rem">
                     <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.2);border-radius:6px;padding:10px">
                         📦 Total Packets: <span id="sniff-total" style="color:var(--border-cyan);font-weight:bold">0</span>
@@ -1053,7 +1052,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- SCR-Terminal Wi-Fi Channel Traffic & Attack Spectrum -->
+                
                 <div style="background:rgba(0,10,15,0.6);border:1px solid rgba(0,229,255,0.25);border-radius:6px;padding:10px;margin-bottom:12px">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-family:var(--font-mono);font-size:0.78rem">
                         <span style="color:var(--border-cyan)">📊 SCR-Terminal Wi-Fi Channel Traffic & Deauth Attack Spectrum (CH 1 - 14)</span>
@@ -1062,7 +1061,7 @@ Select a device on the left and start imaging or recovery.</span>
                     <canvas id="wifi-channel-canvas" height="130" style="width:100%;height:130px;background:rgba(0,5,10,0.8);border-radius:4px"></canvas>
                 </div>
 
-                <!-- ── Live Sniffer Terminal (hidden until sniffer starts) ── -->
+                
                 <div id="sniff-terminal-wrap" style="display:none;margin-bottom:12px">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
                         <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan)">
@@ -1095,7 +1094,7 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- Real-time Deauth Terminal Window (SCR-Terminal Firmware Style) -->
+                
                 <div class="panel-title" style="font-size:0.85rem">🖥️ Deauth Live Terminal Feed (MAC & Estimated Distance)</div>
                 <div id="deauth-terminal-box" style="width:100%;height:140px;background:rgba(0,5,10,0.9);border:1px solid rgba(255,0,85,0.4);border-radius:6px;padding:8px 12px;font-family:var(--font-mono);font-size:0.75rem;color:#00ff66;overflow-y:auto;margin-bottom:12px;box-shadow:inset 0 0 10px rgba(0,0,0,0.8)">
                     <div style="color:var(--text-muted)">[SYSTEM] Deauth detection ready. Waiting for channel hopping...</div>
@@ -1108,7 +1107,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </table>
             </section>
 
-            <!-- Sub-GHz SDR Spectrum -->
+            
             <section id="tab-sdr" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>📻 Sub-GHz SDR Spectrum Analyzer</span>
@@ -1135,7 +1134,7 @@ Select a device on the left and start imaging or recovery.</span>
                 <div id="sdr-status" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);margin-bottom:8px">Status: Idle | 📌 RTL-SDR dongle not detected (sim mode)</div>
                 <canvas id="sdr-canvas" style="height:160px"></canvas>
 
-                <!-- Flipper Zero USB Bridge Panel -->
+                
                 <div class="panel-title" style="margin-top:14px;border-color:rgba(255,0,127,0.4)">
                     <span>🐬 Flipper Zero USB Sub-GHz Bridge</span>
                     <div style="display:flex;gap:8px">
@@ -1174,7 +1173,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </table>
             </section>
 
-            <!-- Audio FFT View -->
+            
             <section id="tab-audio" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>🎙️ Realtime Audio FFT & Voice Recorder</span>
@@ -1202,8 +1201,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </table>
             </section>
 
-
-            <!-- GPS & Wardriving View -->
+            
             <section id="tab-gps" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>🗺️ GPS Wardriving & Wi-Fi Geographic Mapping</span>
@@ -1241,7 +1239,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </table>
             </section>
 
-            <!-- NFC & RFID Cloner View -->
+            
             <section id="tab-nfc" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>💳 NFC (13.56 MHz) & RFID (125 kHz) Card Reader & Cloner</span>
@@ -1268,7 +1266,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </table>
             </section>
 
-            <!-- Wi-Fi CSI Motion Radar View -->
+            
             <section id="tab-csi" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>🛰️ Wi-Fi CSI (Channel State Information) Human Motion &amp; Presence Radar</span>
@@ -1303,19 +1301,21 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <div style="display:grid;grid-template-columns:320px 1fr;gap:12px;margin-bottom:14px">
-                    <div>
-                        <div style="font-size:0.8rem;color:var(--border-cyan);margin-bottom:4px;font-family:var(--font-mono)">📡 POLAR RADAR SWEEP</div>
-                        <canvas id="csi-radar-canvas" style="width:320px;height:320px;background:#03060d;border:1px solid var(--border-cyan);border-radius:50%"></canvas>
+                <div class="responsive-split-view" style="display:grid;grid-template-columns:320px 1fr;gap:12px;margin-bottom:14px">
+                    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.25);border-radius:6px;padding:10px;text-align:center">
+                        <div style="font-size:0.8rem;color:var(--border-cyan);margin-bottom:6px;font-family:var(--font-mono);font-weight:bold">📡 POLAR RADAR SWEEP</div>
+                        <div style="display:flex;justify-content:center;align-items:center;width:100%">
+                            <canvas id="csi-radar-canvas" width="320" height="320" style="max-width:280px;width:100%;aspect-ratio:1/1;height:auto;background:#03060d;border:1px solid var(--border-cyan);border-radius:50%"></canvas>
+                        </div>
                     </div>
                     <div>
-                        <div style="font-size:0.8rem;color:var(--neon-orange);margin-bottom:4px;font-family:var(--font-mono)">📊 64 SUBCARRIER SIGNAL VARIANCE</div>
-                        <canvas id="csi-heatmap-canvas" style="width:100%;height:320px;background:#03060d;border:1px solid rgba(0,243,255,0.3);border-radius:6px"></canvas>
+                        <div style="font-size:0.8rem;color:var(--neon-orange);margin-bottom:6px;font-family:var(--font-mono);font-weight:bold">📊 64 SUBCARRIER SIGNAL VARIANCE</div>
+                        <canvas id="csi-heatmap-canvas" style="width:100%;height:280px;background:#03060d;border:1px solid rgba(0,243,255,0.3);border-radius:6px"></canvas>
                     </div>
                 </div>
             </section>
 
-            <!-- ══════════ ADS-B FLIGHT RADAR & 1090MHz ══════════ -->
+            
             <section id="tab-adsb" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>✈️ ADS-B FLIGHT RADAR &amp; 1090MHz MODE-S TRACKER</span>
@@ -1329,29 +1329,27 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- ONLINE MODE Coordinates Input Bar -->
+                
                 <div id="adsb-online-coords-bar" style="background:rgba(0,10,20,0.6);border:1px solid rgba(255,170,0,0.3);border-radius:6px;padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-                    <div style="display:flex;align-items:center;gap:12px">
-                        <span style="font-family:var(--font-mono);font-size:0.8rem;color:#ffaa00;font-weight:bold">
-                            🌐 ONLINE MODE RADAR LOCATION:
+                    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%">
+                        <span style="font-family:var(--font-mono);font-size:0.8rem;color:#ffaa00;font-weight:bold;white-space:nowrap">
+                            🌐 ONLINE RADAR:
                         </span>
-                        <div style="display:flex;align-items:center;gap:6px">
-                            <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">Latitude:</label>
-                            <input id="adsb-lat-input" type="number" step="0.0001" value="41.0082" style="width:100px;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:4px 8px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem">
+                        <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:120px">
+                            <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">Lat:</label>
+                            <input id="adsb-lat-input" type="number" step="0.0001" value="41.0082" style="width:100%;max-width:110px;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:4px 8px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem">
                         </div>
-                        <div style="display:flex;align-items:center;gap:6px">
-                            <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">Longitude:</label>
-                            <input id="adsb-lon-input" type="number" step="0.0001" value="28.9784" style="width:100px;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:4px 8px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem">
+                        <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:120px">
+                            <label style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">Lon:</label>
+                            <input id="adsb-lon-input" type="number" step="0.0001" value="28.9784" style="width:100%;max-width:110px;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:4px 8px;border-radius:4px;font-family:var(--font-mono);font-size:0.8rem">
                         </div>
-                    </div>
-                    <div style="display:flex;gap:8px">
-                        <button class="btn-cyber" onclick="fetchAdsbFlights()" style="border-color:#ffaa00;color:#ffaa00;font-weight:bold;font-size:0.75rem;padding:4px 14px">
-                            🔍 Track Coordinates
+                        <button class="btn-cyber" onclick="fetchAdsbFlights()" style="border-color:#ffaa00;color:#ffaa00;font-weight:bold;font-size:0.75rem;padding:4px 14px;white-space:nowrap">
+                            🔍 Track
                         </button>
                     </div>
                 </div>
 
-                <!-- Summary Metrics -->
+                
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px">
                     <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.3);padding:8px;border-radius:4px;font-family:var(--font-mono)">
                         <div style="font-size:0.72rem;color:var(--text-muted)">TRACKED AIRCRAFT</div>
@@ -1371,17 +1369,19 @@ Select a device on the left and start imaging or recovery.</span>
                     </div>
                 </div>
 
-                <!-- Polar Radar Sweep & Aircraft Table Split View -->
-                <div style="display:grid;grid-template-columns:320px 1fr;gap:12px;margin-bottom:14px">
-                    <!-- Left: Radar Sweep Scope -->
+                
+                <div class="responsive-split-view" style="display:grid;grid-template-columns:320px 1fr;gap:12px;margin-bottom:14px">
+                    
                     <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.25);border-radius:6px;padding:10px;text-align:center">
                         <div style="font-size:0.8rem;color:var(--border-cyan);margin-bottom:6px;font-family:var(--font-mono);font-weight:bold">
                             📡 POLAR FLIGHT SCOPE (1090 MHz)
                         </div>
-                        <canvas id="adsb-radar-canvas" width="300" height="300" style="width:300px;height:300px;background:#020710;border:1px solid var(--border-cyan);border-radius:50%;box-shadow:0 0 15px rgba(0,243,255,0.15)"></canvas>
+                        <div style="display:flex;justify-content:center;align-items:center;width:100%">
+                            <canvas id="adsb-radar-canvas" width="300" height="300" style="max-width:280px;width:100%;aspect-ratio:1/1;height:auto;background:#020710;border:1px solid var(--border-cyan);border-radius:50%;box-shadow:0 0 15px rgba(0,243,255,0.15)"></canvas>
+                        </div>
                     </div>
 
-                    <!-- Right: Flight Telemetry Table -->
+                    
                     <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(0,243,255,0.25);border-radius:6px;padding:10px">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
                             <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-green);font-weight:bold">
@@ -1412,7 +1412,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </div>
             </section>
 
-            <!-- Hardware View -->
+            
             <section id="tab-hardware" class="tab-content" style="display: none;">
                 <div class="panel-title">
                     <span>⚙️ Linux Host & RF Hardware Interface HUB</span>
@@ -1424,7 +1424,7 @@ Select a device on the left and start imaging or recovery.</span>
 
         </main>
 
-        <!-- Right Side Panel: Bitgotchi HUD & Logs -->
+        
         <aside class="panel">
             <div class="panel-title">👾 BITGOTCHI CYBER PET</div>
             
@@ -1454,11 +1454,66 @@ Select a device on the left and start imaging or recovery.</span>
             <div id="sys-logs" style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); height: 180px; overflow-y: auto; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 6px;">
                 <div>[SYSTEM] SCR-Terminal Dashboard initialized.</div>
             </div>
+
+            
+            <div class="panel-title" style="margin-top:14px;border-color:rgba(0,243,255,0.3)">📡 NETWORK ACCESS</div>
+            <div id="qr-panel" style="
+                background: rgba(0,5,15,0.7);
+                border: 1px solid rgba(0,243,255,0.25);
+                border-radius: 8px;
+                padding: 12px;
+                text-align: center;
+                position: relative;
+                overflow: hidden;
+            ">
+                
+                <div style="
+                    position:absolute;inset:0;
+                    background: radial-gradient(ellipse at center, rgba(0,243,255,0.04) 0%, transparent 70%);
+                    pointer-events:none;
+                "></div>
+
+                
+                <div id="qr-mdns-badge" style="
+                    display:inline-block;
+                    font-family:var(--font-mono);font-size:0.68rem;
+                    color:var(--border-cyan);
+                    background:rgba(0,243,255,0.08);
+                    border:1px solid rgba(0,243,255,0.3);
+                    border-radius:4px;padding:3px 8px;margin-bottom:8px;
+                ">🔖 scrterminal.local:8080</div>
+
+                
+                <div id="qr-svg-wrap" style="
+                    display:inline-block;
+                    background:#ffffff;
+                    border-radius:6px;
+                    padding:6px;
+                    box-shadow: 0 0 20px rgba(0,243,255,0.2), 0 0 40px rgba(0,243,255,0.05);
+                    margin-bottom:8px;
+                ">
+                    <div id="qr-svg-inner" style="width:140px;height:140px;display:flex;align-items:center;justify-content:center">
+                        <span style="color:#aaa;font-size:0.7rem;font-family:monospace">Loading QR...</span>
+                    </div>
+                </div>
+
+                
+                <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);margin-bottom:6px">
+                    📶 IP: <span id="qr-ip-text" style="color:var(--neon-orange)">---</span>
+                </div>
+
+                
+                <button class="btn-cyber" id="qr-copy-btn"
+                    onclick="copyQrUrl()"
+                    style="font-size:0.7rem;padding:3px 12px;border-color:var(--border-cyan);color:var(--border-cyan);width:100%">
+                    📋 URL Kopyala
+                </button>
+            </div>
         </aside>
 
     </div>
 
-    <!-- Frontend Script -->
+    
     <script>
         // ── Web Audio API: 8-bit cyber sound effects ───────────────────────
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1662,6 +1717,75 @@ Select a device on the left and start imaging or recovery.</span>
         }
 
         // ── Wi-Fi ─────────────────────────────────────────────────────────
+        // ── Network QR Code & LAN Access ─────────────────────────────────
+        let _currentAccessUrl = '';
+        async function fetchNetworkQr() {
+            try {
+                const res = await fetch('/api/network/qr');
+                const data = await res.json();
+                _currentAccessUrl = data.access_url || data.lan_url || (window.location.origin);
+
+                const badge = document.getElementById('qr-mdns-badge');
+                if (badge) {
+                    const hostName = data.sys_host ? `${data.sys_host}.local:8080` : '';
+                    badge.innerHTML = `🔖 <b>scrterminal.local:8080</b>` + (hostName ? `<br><span style="font-size:0.62rem;color:var(--text-muted)">(${hostName})</span>` : '');
+                    badge.title = data.mdns_url;
+                }
+
+                const ipEl = document.getElementById('qr-ip-text');
+                if (ipEl) {
+                    ipEl.innerText = `${data.lan_ip || '127.0.0.1'}:8080`;
+                }
+
+                const svgInner = document.getElementById('qr-svg-inner');
+                if (svgInner && data.svg) {
+                    svgInner.innerHTML = data.svg;
+                    const svg = svgInner.querySelector('svg');
+                    if (svg) {
+                        svg.style.width = '100%';
+                        svg.style.height = '100%';
+                        svg.style.display = 'block';
+                    }
+                }
+            } catch(e) {
+                console.warn("Could not fetch network QR:", e);
+            }
+        }
+        window.addEventListener('DOMContentLoaded', fetchNetworkQr);
+
+        async function copyQrUrl() {
+            const urlToCopy = _currentAccessUrl || window.location.origin;
+            const btn = document.getElementById('qr-copy-btn');
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(urlToCopy);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = urlToCopy;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                if (typeof playBeep === 'function') playBeep(880, 0.05, 'sine', 0.1);
+                if (btn) {
+                    const orig = btn.innerHTML;
+                    btn.innerHTML = '✅ Kopyalandı!';
+                    btn.style.borderColor = 'var(--border-green)';
+                    btn.style.color = 'var(--border-green)';
+                    setTimeout(() => {
+                        btn.innerHTML = orig;
+                        btn.style.borderColor = 'var(--border-cyan)';
+                        btn.style.color = 'var(--border-cyan)';
+                    }, 2000);
+                }
+            } catch(e) {
+                prompt("URL'yi kopyalayın:", urlToCopy);
+            }
+        }
+
         let beaconActive = false;
         async function loadWifiInterfaces() {
             try {
@@ -1722,7 +1846,7 @@ Select a device on the left and start imaging or recovery.</span>
                     <td colspan="6" style="padding:0">
                         <div style="background:#020810;border:1px solid rgba(0,255,102,0.3);
                                     border-radius:0 0 6px 6px;padding:10px 12px;margin:0 4px 8px">
-                            <!-- Terminal Header -->
+                            
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
                                 <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--border-green)">
                                     🤝 Handshake Capture → <b>${n.ssid}</b>
@@ -1732,7 +1856,7 @@ Select a device on the left and start imaging or recovery.</span>
                                 </span>
                             </div>
 
-                            <!-- Terminal Log Box -->
+                            
                             <div id="hs-log-${safeB}"
                                  style="font-family:var(--font-mono);font-size:0.72rem;color:#7fffd4;
                                         height:160px;overflow-y:auto;background:#020608;
@@ -1741,9 +1865,9 @@ Select a device on the left and start imaging or recovery.</span>
                                 Waiting to start capture...
                             </div>
 
-                            <!-- Action Buttons Row -->
+                            
                             <div style="display:flex;justify-content:flex-end;gap:8px">
-                                <!-- Wordlist picker (hidden input) -->
+                                
                                 <input type="file" id="wl-input-${safeB}" accept=".txt,.lst,.dic"
                                        style="display:none"
                                        onchange="startBruteforce('${n.bssid}', this)">
@@ -1934,7 +2058,12 @@ Select a device on the left and start imaging or recovery.</span>
 
         async function downloadHandshake(bssid) {
             logMessage(`💾 Saving handshake file for ${bssid}...`);
-            window.location.href = `/api/handshake/download?bssid=${encodeURIComponent(bssid)}`;
+            const a = document.createElement('a');
+            a.href = `/api/handshake/download?bssid=${encodeURIComponent(bssid)}`;
+            a.setAttribute('download', `handshake_${bssid.replace(/:/g, '')}.cap`);
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => a.remove(), 1000);
         }
 
         async function sendDeauth(bssid, channel=6) {
@@ -2480,16 +2609,22 @@ Select a device on the left and start imaging or recovery.</span>
 
         async function savePcap(ip) {
             logMessage(`💾 Saving PCAP for ${ip}...`);
-            const res  = await fetch('/api/arp/capture/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({victim_ip: ip})});
-            const data = await res.json();
-            if (data.status === 'saved') {
-                logMessage(`✅ PCAP saved: ${data.file} (${data.packets} packets)`);
-                const a = document.createElement('a');
-                a.href = data.url;
-                a.download = data.file;
-                a.click();
-            } else {
-                logMessage(`⚠️ PCAP error: ${data.msg}`);
+            try {
+                const res  = await fetch('/api/arp/capture/save', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({victim_ip: ip})});
+                const data = await res.json();
+                if (data.status === 'saved') {
+                    logMessage(`✅ PCAP saved: ${data.file} (${data.packets} packets)`);
+                    const a = document.createElement('a');
+                    a.href = data.url;
+                    a.setAttribute('download', data.file);
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => a.remove(), 1000);
+                } else {
+                    logMessage(`⚠️ PCAP error: ${data.msg}`);
+                }
+            } catch(e) {
+                logMessage(`❌ PCAP error: ${e.message}`);
             }
         }
 
@@ -2853,8 +2988,13 @@ Select a device on the left and start imaging or recovery.</span>
         }
 
         function exportDeauthCSV() {
-            window.location.href = '/api/sniffer/export_deauth_csv';
             logMessage('💾 Exporting Deauth events as CSV...');
+            const a = document.createElement('a');
+            a.href = '/api/sniffer/export_deauth_csv';
+            a.setAttribute('download', `deauth_log_${Date.now()}.csv`);
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => a.remove(), 1000);
         }
 
         function renderWifiChannelCanvas(channelCounts, deauthChannelCounts, currentChannel) {
@@ -4732,7 +4872,7 @@ Select a device on the left and start imaging or recovery.</span>
         setTimeout(meshRefreshPorts, 1000);
     </script>
 
-    <!-- Cyberpunk API Key Modal Pop-up -->
+    
     <div id="wdg-api-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:9999;justify-content:center;align-items:center">
         <div style="background:#020a12;border:1px solid #ff007f;box-shadow:0 0 25px rgba(255,0,127,0.4);padding:25px;border-radius:8px;width:450px;text-align:center">
             <h3 style="font-family:var(--font-mono);color:#ffaa00;margin-bottom:10px">🔑 ENTER WDGWARS.PL API KEY</h3>

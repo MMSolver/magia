@@ -5,6 +5,7 @@ import glob
 import re
 import json
 import os
+import logging
 import urllib.request
 SERIAL_AVAILABLE = False
 try:
@@ -15,6 +16,7 @@ except ImportError:
 _state = {'active': False, 'source': 'NONE', 'lat': 0.0, 'lon': 0.0, 'alt_m': 35.0, 'speed_kmh': 0.0, 'satellites': 0, 'fix_quality': 'NO_FIX', 'port': '', 'wardrive_log': [], 'total_mapped': 0, 'last_error': ''}
 _running = False
 _thread = None
+_wardrive_thread = None
 
 def _parse_nmea_coord(coord_str: str, direction: str) -> float:
     if not coord_str or not direction:
@@ -110,7 +112,7 @@ def _wardrive_loop_worker():
             if nets and _state['lat'] and _state['lon']:
                 add_wardrive_networks(nets)
         except Exception as e:
-            logging.error(f'[GPS Engine] Wardrive loop error: {e}')
+            _state['last_error'] = f'[GPS Engine] Wardrive loop error: {e}'
         time.sleep(3)
 
 def start_gps(port: str='') -> dict:

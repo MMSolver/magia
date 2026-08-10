@@ -112,6 +112,18 @@ class SCRHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _send_bytes(self, data: bytes, content_type: str='application/octet-stream', filename: str='download', status: int=200):
+        self.send_response(status)
+        self.send_header('Content-Type', content_type)
+        self.send_header('Content-Disposition', f'attachment; filename="{filename}"')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _send_text(self, text: str, content_type: str='text/plain; charset=utf-8', filename: str='export.txt'):
+        self._send_bytes(text.encode('utf-8'), content_type=content_type, filename=filename)
+
     def _read_body(self):
         n = int(self.headers.get('Content-Length', 0))
         raw = self.rfile.read(n).decode() if n else '{}'
@@ -173,7 +185,9 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 os.execv(sys.executable, [sys.executable] + sys.argv)
             threading.Thread(target=_do_reload, daemon=True).start()
         elif self.path == '/api/arp/scan':
-            self._json(self._arp_scan())
+                                                                                               
+            self._json(arp_engine.get_scan_cache())
+            threading.Thread(target=arp_engine.run_scan_background, daemon=True).start()
         elif self.path.startswith('/api/arp/capture/log'):
             from urllib.parse import urlparse, parse_qs
             qs = parse_qs(urlparse(self.path).query)
@@ -251,9 +265,8 @@ class SCRHandler(SimpleHTTPRequestHandler):
         elif self.path == '/api/forensics/state':
             self._json(forensics_engine.get_state())
         elif self.path == '/api/forensics/download_zip':
-            import urllib.parse, os
-            qs = urllib.parse.urlparse(self.path).query
-            params = dict(urllib.parse.parse_qsl(qs))
+            from urllib.parse import urlparse as _up, parse_qsl as _pqs
+            params = dict(_pqs(_up(self.path).query))
             sess = params.get('session', '')
             zp = forensics_engine.build_zip(sess)
             if zp and os.path.exists(zp):
@@ -270,9 +283,8 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 self._json({'status': 'error', 'msg': 'ZIP not ready'})
             return
         elif self.path.startswith('/api/forensics/download_pdf'):
-            import urllib.parse, os
-            qs = urllib.parse.urlparse(self.path).query
-            params = dict(urllib.parse.parse_qsl(qs))
+            from urllib.parse import urlparse as _up, parse_qsl as _pqs
+            params = dict(_pqs(_up(self.path).query))
             sess = params.get('session', '')
             pp = forensics_engine.generate_pdf(sess)
             if pp and os.path.exists(pp):
@@ -405,6 +417,36 @@ class SCRHandler(SimpleHTTPRequestHandler):
             self._json(meshtastic_engine.get_settings())
         elif self.path == '/api/hardware/scan':
             self._json(get_hardware())
+        elif self.path == '/api/network/qr':
+            import socket
+            lan_ips = _get_lan_ips()
+            primary_ip = lan_ips[0] if lan_ips else '127.0.0.1'
+            port = 8080
+            sys_host = socket.gethostname()
+            lan_url  = f'http://{primary_ip}:{port}'
+            mdns_url = f'http://{MDNS_NAME}.local:{port}'
+            host_mdns_url = f'http://{sys_host}.local:{port}'
+                                                                                              
+            access_url = lan_url
+            svg_data = ''
+            try:
+                import qrcode, qrcode.image.svg, io
+                qr = qrcode.QRCode(version=2,
+                                   error_correction=qrcode.constants.ERROR_CORRECT_M,
+                                   box_size=6, border=2)
+                qr.add_data(access_url)
+                qr.make(fit=True)
+                img = qr.make_image(image_factory=qrcode.image.svg.SvgPathImage)
+                buf = io.BytesIO()
+                img.save(buf)
+                svg_data = buf.getvalue().decode('utf-8')
+            except Exception as e:
+                svg_data = f'<!-- qrcode error: {e} -->'
+            self._json({'lan_url': lan_url, 'mdns_url': mdns_url,
+                        'host_mdns_url': host_mdns_url,
+                        'access_url': access_url, 'lan_ip': primary_ip,
+                        'sys_host': sys_host,
+                        'mdns_ok': True, 'svg': svg_data})
         elif self.path.startswith('/api/watchdogs/state'):
             self._json(watchdogs_engine.get_game_state())
         else:
@@ -449,7 +491,7 @@ class SCRHandler(SimpleHTTPRequestHandler):
             reason = data.get('reason', 'SCRterminal Action')
             success, new_xp = watchdogs_engine.add_xp(amount, reason)
             self._json({'success': success, 'new_xp': new_xp, 'state': watchdogs_engine.get_game_state()})
-        elif self.path == '/api/recon/deauth' or path == '/api/recon/deauth':
+        elif path == '/api/recon/deauth':
             bssid = data.get('bssid', 'ff:ff:ff:ff:ff:ff')
             channel = data.get('channel', 6)
             count = data.get('count', 200)
@@ -457,9 +499,9 @@ class SCRHandler(SimpleHTTPRequestHandler):
             BITGOTCHI['deauth_bursts'] += 1
             award_xp(50, f'Deauth burst → {bssid}', category='wardriving', count=1)
             self._json({**result, 'xp_gained': 50})
-        elif self.path == '/api/recon/deauth/stop':
+        elif path == '/api/recon/deauth/stop':
             self._json(wifi_engine.stop_deauth())
-        elif self.path == '/api/handshake/start':
+        elif path == '/api/handshake/start':
             bssid = data.get('bssid', '')
             channel = int(data.get('channel', 6))
             ssid = data.get('ssid', 'Target')
@@ -470,15 +512,15 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 result = handshake_engine.start_handshake_capture(bssid, channel, ssid, iface)
                 award_xp(60, f'Handshake capture started → {bssid}', category='pcap', count=1)
                 self._json({**result, 'xp_gained': 60})
-        elif self.path == '/api/handshake/stop':
+        elif path == '/api/handshake/stop':
             bssid = data.get('bssid', '')
             self._json(handshake_engine.stop_handshake_capture(bssid))
-        elif self.path == '/api/handshake/save':
+        elif path == '/api/handshake/save':
             bssid = data.get('bssid', '')
             res = handshake_engine.save_handshake(bssid)
             award_xp(200, f'WPA Handshake Captured & Saved → {bssid}', category='pcap', count=1)
             self._json({**res, 'xp_gained': 200})
-        elif self.path == '/api/bruteforce/start':
+        elif path == '/api/bruteforce/start':
             bssid = data.get('bssid', '')
             wordlist = data.get('wordlist', '')
             cap_file = data.get('cap_file', None)
@@ -488,10 +530,10 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 result = handshake_engine.start_bruteforce(bssid, wordlist, cap_file)
                 award_xp(80, f'Bruteforce started → {bssid}', category='actions', count=1)
                 self._json({**result, 'xp_gained': 80})
-        elif self.path == '/api/bruteforce/stop':
+        elif path == '/api/bruteforce/stop':
             bssid = data.get('bssid', '')
             self._json(handshake_engine.stop_bruteforce(bssid))
-        elif self.path == '/api/ip_tracer/trace':
+        elif path == '/api/ip_tracer/trace':
             target = data.get('target', '').strip()
             if not target:
                 self._json({'status': 'error', 'msg': 'target is required'})
@@ -499,39 +541,39 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 result = ip_tracer_engine.start_trace(target)
                 award_xp(5, f'IP Trace: {target}')
                 self._json(result)
-        elif self.path == '/api/ip_tracer/clear':
+        elif path == '/api/ip_tracer/clear':
             ip_tracer_engine.clear_history()
             self._json({'status': 'cleared'})
-        elif self.path == '/api/forensics/device_info':
+        elif path == '/api/forensics/device_info':
             dev = data.get('device', '')
             self._json(forensics_engine.get_device_info(dev) if dev else {'error': 'no device'})
-        elif self.path == '/api/forensics/mount':
+        elif path == '/api/forensics/mount':
             dev = data.get('device', '')
             self._json(forensics_engine.mount_readonly(dev) if dev else {'error': 'no device'})
-        elif self.path == '/api/forensics/unmount':
+        elif path == '/api/forensics/unmount':
             dev = data.get('device', '')
             self._json(forensics_engine.unmount(dev) if dev else {'error': 'no device'})
-        elif self.path == '/api/forensics/image':
+        elif path == '/api/forensics/image':
             dev = data.get('device', '')
             compress = data.get('compress', False)
             if not dev:
                 self._json({'status': 'error', 'msg': 'device required'})
             else:
                 self._json(forensics_engine.start_imaging(dev, compress))
-        elif self.path == '/api/forensics/recover':
+        elif path == '/api/forensics/recover':
             src = data.get('source', '')
             if not src:
                 self._json({'status': 'error', 'msg': 'source required'})
             else:
                 self._json(forensics_engine.start_recovery(src))
-        elif self.path == '/api/forensics/filter_timeline':
+        elif path == '/api/forensics/filter_timeline':
             from_d = data.get('from_date', '2000-01-01')
             to_d = data.get('to_date', '2099-12-31')
             self._json({'files': forensics_engine.filter_timeline(from_d, to_d)})
-        elif self.path == '/api/forensics/clear':
+        elif path == '/api/forensics/clear':
             forensics_engine.clear_session()
             self._json({'status': 'cleared'})
-        elif self.path == '/api/handshake/save_wordlist':
+        elif path == '/api/handshake/save_wordlist':
             import base64
             filename = os.path.basename(data.get('filename', 'wordlist.txt'))
             content = data.get('content', '')
@@ -543,37 +585,37 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 self._json({'status': 'ok', 'path': save_path, 'filename': filename})
             except Exception as e:
                 self._json({'status': 'error', 'msg': str(e)})
-        elif self.path == '/api/recon/beacon_spam':
+        elif path == '/api/recon/beacon_spam':
             ssids = data.get('ssids', None)
             iface = data.get('iface', None)
             result = wifi_engine.start_beacon_spam(ssids, iface=iface)
             award_xp(35, 'Beacon Spam activated')
             self._json({**result, 'xp_gained': 35})
-        elif self.path == '/api/recon/beacon_spam/stop':
+        elif path == '/api/recon/beacon_spam/stop':
             self._json(wifi_engine.stop_beacon_spam())
-        elif self.path == '/api/ble/spam':
+        elif path == '/api/ble/spam':
             mode = data.get('mode', 'APPLE')
             adapter = data.get('adapter', 'hci0')
             result = ble_engine.start_ble_spam(mode, adapter)
             award_xp(40, f'BLE Spam [{mode}] activated on {adapter}')
             self._json({**result, 'xp_gained': 40})
-        elif self.path == '/api/ble/spam/stop':
+        elif path == '/api/ble/spam/stop':
             self._json(ble_engine.stop_ble_spam())
-        elif self.path == '/api/ble/broadcast_name':
+        elif path == '/api/ble/broadcast_name':
             name = data.get('name', 'SCR Keyboard')
             adapter = data.get('adapter', 'hci0')
             res = ble_engine.start_bad_keyboard(name, adapter)
             award_xp(45, f'BLE Name Broadcast → [{name}]')
             self._json({**res, 'xp_gained': 45})
-        elif self.path == '/api/ble/broadcast_stop':
+        elif path == '/api/ble/broadcast_stop':
             adapter = data.get('adapter', 'hci0')
             self._json(ble_engine.stop_bad_keyboard(adapter))
-        elif self.path == '/api/hogp/start':
+        elif path == '/api/hogp/start':
             adapter = data.get('adapter', 'hci0')
             self._json(hogp_engine.start_hogp_server(adapter))
-        elif self.path == '/api/hogp/stop':
+        elif path == '/api/hogp/stop':
             self._json(hogp_engine.stop_hogp_server())
-        elif self.path == '/api/hogp/ducky/run':
+        elif path == '/api/hogp/ducky/run':
             script = data.get('script', '')
             name = data.get('name', 'payload')
             if not script:
@@ -582,25 +624,26 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 res = hogp_engine.run_duckyscript(script, name)
                 award_xp(75, 'HOGP BLE HID Ducky Injected')
                 self._json({**res, 'xp_gained': 75})
-        elif self.path == '/api/hogp/ducky/stop':
+        elif path == '/api/hogp/ducky/stop':
             self._json(hogp_engine.stop_payload())
-        elif self.path == '/api/ble/sniffer/start':
+        elif path == '/api/ble/sniffer/start':
             adapter = data.get('adapter', 'hci0')
             target_mac = data.get('target_mac', '')
             res = ble_sniffer_engine.start_ble_sniffer(adapter, target_mac)
             award_xp(40, f"BLE Sniffer Started → {target_mac or 'All'}")
             self._json({**res, 'xp_gained': 40})
-        elif self.path == '/api/ble/sniffer/stop':
+        elif path == '/api/ble/sniffer/stop':
             self._json(ble_sniffer_engine.stop_ble_sniffer())
-        elif self.path == '/api/arp/mitm':
+        elif path == '/api/arp/mitm':
             victim = data.get('victim_ip', '192.168.1.105')
-            gateway = data.get('gateway_ip', '192.168.1.1')
+                                                                               
+            gateway = data.get('gateway_ip', '') or arp_engine.detect_gateway()
             result = arp_engine.start_mitm(victim, gateway)
             award_xp(100, f'ARP MITM → {victim}')
             self._json({**result, 'xp_gained': 100})
-        elif self.path == '/api/arp/mitm/stop':
+        elif path == '/api/arp/mitm/stop':
             self._json(arp_engine.stop_mitm())
-        elif self.path == '/api/arp/block':
+        elif path == '/api/arp/block':
             victim = data.get('victim_ip', '')
             gateway = data.get('gateway_ip', '192.168.1.1')
             if not victim:
@@ -609,20 +652,20 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 result = arp_engine.block_device(victim, gateway)
                 award_xp(60, f'ARP Block → {victim}')
                 self._json({**result, 'xp_gained': 60})
-        elif self.path == '/api/arp/block/stop':
+        elif path == '/api/arp/block/stop':
             victim = data.get('victim_ip', '')
             self._json(arp_engine.unblock_device(victim))
-        elif self.path == '/api/arp/capture/start':
+        elif path == '/api/arp/capture/start':
             victim = data.get('victim_ip', '')
             iface = data.get('iface', 'eth0')
             self._json(arp_engine.start_capture(victim, iface))
-        elif self.path == '/api/arp/capture/stop':
+        elif path == '/api/arp/capture/stop':
             victim = data.get('victim_ip', '')
             self._json(arp_engine.stop_capture(victim))
-        elif self.path == '/api/arp/capture/save':
+        elif path == '/api/arp/capture/save':
             victim = data.get('victim_ip', '')
             self._json(arp_engine.save_pcap(victim))
-        elif self.path == '/api/evil_twin/start':
+        elif path == '/api/evil_twin/start':
             ssid = data.get('ssid', 'FREE_WIFI')
             channel = data.get('channel', 6)
             iface = data.get('iface', 'wlan1')
@@ -630,11 +673,11 @@ class SCRHandler(SimpleHTTPRequestHandler):
             result = evil_twin_engine.start_evil_twin(ssid, channel, iface, iface_i)
             award_xp(150, f"Evil Twin AP '{ssid}' deployed")
             self._json({**result, 'xp_gained': 150})
-        elif self.path == '/api/evil_twin/stop':
+        elif path == '/api/evil_twin/stop':
             iface_i = data.get('iface_internet', 'wlan0')
             result = evil_twin_engine.stop_evil_twin(iface_i)
             self._json(result)
-        elif self.path == '/api/evil_twin/vif_check':
+        elif path == '/api/evil_twin/vif_check':
             iface = data.get('iface', 'wlan0')
             mon_name = data.get('mon_name', 'wlan0mon')
             try:
@@ -653,134 +696,134 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 self._json({'supported': False, 'reason': 'Command timed out'})
             except Exception as e:
                 self._json({'supported': False, 'reason': str(e)})
-        elif self.path == '/api/portal/select':
+        elif path == '/api/portal/select':
             fname = data.get('file', '')
             self._json(evil_twin_engine.set_active_portal(fname))
-        elif self.path == '/api/portal/delete':
+        elif path == '/api/portal/delete':
             fname = data.get('file', '')
             self._json(evil_twin_engine.delete_portal_file(fname))
-        elif self.path == '/api/portal/save':
+        elif path == '/api/portal/save':
             fname = data.get('file', 'custom_portal.html')
             content = data.get('content', '')
             if content:
                 self._json(evil_twin_engine.save_portal_file(fname, content))
             else:
                 self._json({'status': 'error', 'msg': 'No content provided'}, 400)
-        elif self.path == '/api/portal/upload':
+        elif path == '/api/portal/upload':
             fname = data.get('file', 'uploaded_portal.html')
             content = data.get('content', '')
             if content:
                 self._json(evil_twin_engine.save_portal_file(fname, content))
             else:
                 self._json({'status': 'error', 'msg': 'Empty content'}, 400)
-        elif self.path == '/api/sniffer/start':
+        elif path == '/api/sniffer/start':
             iface = data.get('iface', 'wlan0')
             result = sniffer_engine.start_sniffer(iface)
             award_xp(10, f'Packet sniffer started on {iface}')
             self._json(result)
-        elif self.path == '/api/sniffer/stop':
+        elif path == '/api/sniffer/stop':
             self._json(sniffer_engine.stop_sniffer())
-        elif self.path == '/api/sniffer/deauth_detect/start':
+        elif path == '/api/sniffer/deauth_detect/start':
             iface = data.get('iface', 'wlan0')
             result = sniffer_engine.start_deauth_detect(iface)
             award_xp(10, f'Deauth detector started on {iface}')
             self._json(result)
-        elif self.path == '/api/sniffer/deauth_detect/stop':
+        elif path == '/api/sniffer/deauth_detect/stop':
             self._json(sniffer_engine.stop_deauth_detect())
-        elif self.path == '/api/sdr/sweep/start':
+        elif path == '/api/sdr/sweep/start':
             center = data.get('center_mhz', 433.92)
             bw = data.get('bw_mhz', 2.0)
             result = sdr_engine.start_sweep(center, bw)
             award_xp(25, f'SDR Sweep started @ {center} MHz')
             self._json({**result, 'xp_gained': 25})
-        elif self.path == '/api/sdr/sweep/stop':
+        elif path == '/api/sdr/sweep/stop':
             self._json(sdr_engine.stop_sweep())
-        elif self.path == '/api/sdr/rtl433/start':
+        elif path == '/api/sdr/rtl433/start':
             freq = data.get('freq_mhz', 433.92)
             result = sdr_engine.start_rtl433(freq)
             award_xp(30, f'rtl_433 decoder started @ {freq} MHz')
             self._json({**result, 'xp_gained': 30})
-        elif self.path == '/api/sdr/rtl433/stop':
+        elif path == '/api/sdr/rtl433/stop':
             self._json(sdr_engine.stop_rtl433())
-        elif self.path == '/api/flipper/connect':
+        elif path == '/api/flipper/connect':
             port = data.get('port', None)
             result = flipper_bridge.connect(port)
             if result.get('status') == 'connected':
                 award_xp(60, f"Flipper Zero connected on {result['port']}")
             self._json(result)
-        elif self.path == '/api/flipper/disconnect':
+        elif path == '/api/flipper/disconnect':
             self._json(flipper_bridge.disconnect())
-        elif self.path == '/api/flipper/subghz/rx':
+        elif path == '/api/flipper/subghz/rx':
             freq = data.get('freq_hz', 433920000)
             device = data.get('device', 0)
             result = flipper_bridge.subghz_rx(freq, device)
             award_xp(20, f'Flipper Sub-GHz RX @ {freq / 1000000.0:.3f} MHz')
             self._json(result)
-        elif self.path == '/api/flipper/subghz/scan':
+        elif path == '/api/flipper/subghz/scan':
             result = flipper_bridge.subghz_scan()
             award_xp(35, 'Flipper Sub-GHz frequency scan')
             self._json(result)
-        elif self.path == '/api/flipper/subghz/stop':
+        elif path == '/api/flipper/subghz/stop':
             self._json(flipper_bridge.subghz_stop())
-        elif self.path == '/api/flipper/cmd':
+        elif path == '/api/flipper/cmd':
             cmd = data.get('cmd', '')
             if cmd:
                 result = flipper_bridge.send_raw_cmd(cmd)
                 self._json(result)
             else:
                 self._json({'status': 'error', 'msg': 'No command'})
-        elif self.path == '/api/gps/start':
+        elif path == '/api/gps/start':
             port = data.get('port', '')
             result = gps_engine.start_gps(port)
             award_xp(30, f"GPS Wardriving active [{result.get('source')}]")
             self._json(result)
-        elif self.path == '/api/gps/stop':
+        elif path == '/api/gps/stop':
             self._json(gps_engine.stop_gps())
-        elif self.path == '/api/nfc/read':
+        elif path == '/api/nfc/read':
             card_type = data.get('type', 'NFC')
             result = nfc_engine.read_card_flipper(card_type)
             award_xp(45, f"{card_type} Card scanned: {result.get('card', {}).get('uid', '--')}")
             self._json(result)
-        elif self.path == '/api/nfc/emulate':
+        elif path == '/api/nfc/emulate':
             uid = data.get('uid', '04:A2:8F:99')
             card_type = data.get('type', 'NFC')
             result = nfc_engine.emulate_card(uid, card_type)
             award_xp(50, f'Emulating {card_type} UID {uid}')
             self._json(result)
-        elif self.path == '/api/pet/feed':
+        elif path == '/api/pet/feed':
             award_xp(25, 'Fed SCR-Pet! ⚡ +25 XP')
             self._json({'status': 'fed', 'pet': BITGOTCHI})
-        elif self.path == '/api/pet/train':
+        elif path == '/api/pet/train':
             award_xp(40, 'SCR-Pet performed cyber training! 🏋️ +40 XP')
             self._json({'status': 'trained', 'pet': BITGOTCHI})
-        elif self.path == '/api/audio/start':
+        elif path == '/api/audio/start':
             dev_id = data.get('device_id')
             res = audio_engine.start_audio_stream(dev_id)
             self._json(res)
-        elif self.path == '/api/audio/stop':
+        elif path == '/api/audio/stop':
             res = audio_engine.stop_audio_stream()
             self._json(res)
-        elif self.path == '/api/audio/select_device':
+        elif path == '/api/audio/select_device':
             dev_id = data.get('device_id', 'default')
             res = audio_engine.select_device(dev_id)
             self._json(res)
-        elif self.path == '/api/audio/record/start':
+        elif path == '/api/audio/record/start':
             res = audio_engine.start_recording()
             self._json(res)
-        elif self.path == '/api/audio/record/stop':
+        elif path == '/api/audio/record/stop':
             res = audio_engine.stop_recording()
             award_xp(35, f"Audio Recorded: {res.get('file', '--')}")
             self._json(res)
-        elif self.path == '/api/csi/start':
+        elif path == '/api/csi/start':
             iface = data.get('iface', 'wlan0')
             res = csi_engine.start_csi_radar()
             res['iface'] = iface
             award_xp(40, f'Wi-Fi CSI Motion Radar Activated on {iface}')
             self._json(res)
-        elif self.path == '/api/csi/stop':
+        elif path == '/api/csi/stop':
             res = csi_engine.stop_csi_radar()
             self._json(res)
-        elif self.path == '/api/meshtastic/connect':
+        elif path == '/api/meshtastic/connect':
             mode = data.get('mode', 'USB')
             target = data.get('target', '')
             res = meshtastic_engine.connect(mode=mode, target=target)
@@ -788,10 +831,10 @@ class SCRHandler(SimpleHTTPRequestHandler):
                 award_xp(50, f'Meshtastic LoRa Link Established [{mode}]')
                 unlock_achievement('📡 Mesh Commander')
             self._json(res)
-        elif self.path == '/api/meshtastic/disconnect':
+        elif path == '/api/meshtastic/disconnect':
             res = meshtastic_engine.disconnect()
             self._json(res)
-        elif self.path == '/api/meshtastic/send':
+        elif path == '/api/meshtastic/send':
             text = data.get('text', '')
             channel = data.get('channel', 0)
             dest_id = data.get('dest_id', None)
@@ -799,15 +842,15 @@ class SCRHandler(SimpleHTTPRequestHandler):
             if res.get('status') == 'ok':
                 award_xp(25, f'LoRa Mesh Message Transmitted: {text[:20]}')
             self._json(res)
-        elif self.path == '/api/meshtastic/settings/save':
+        elif path == '/api/meshtastic/settings/save':
             res = meshtastic_engine.update_settings(data)
             if res.get('status') == 'ok':
                 award_xp(30, 'Meshtastic Node Config Updated')
             self._json(res)
-        elif self.path == '/api/meshtastic/reboot':
+        elif path == '/api/meshtastic/reboot':
             res = meshtastic_engine.reboot_device()
             self._json(res)
-        elif self.path == '/api/meshtastic/simulate_rx':
+        elif path == '/api/meshtastic/simulate_rx':
             res = meshtastic_engine.simulate_rx_message(data.get('text'), data.get('sender'))
             award_xp(20, 'Mesh Packet Received & Decoded')
             self._json(res)
@@ -819,13 +862,185 @@ class SCRHandler(SimpleHTTPRequestHandler):
 
 class ThreadedHTTP(ThreadingMixIn, HTTPServer):
     daemon_threads = True
+    allow_reuse_address = True
 
-def run(port=8080):
-    print(f'⚡ WDGWatch SCR Linux Dashboard v2  →  http://localhost:{port}')
-    print(f"   Wi-Fi Engine : {('Scapy OK' if wifi_engine.SCAPY_AVAILABLE else 'nmcli fallback')}")
-    print(f"   BLE Engine   : {('Bleak OK' if ble_engine.BLEAK_AVAILABLE else 'HCI raw / fallback')}")
-    print(f"   HID (PyBluez): {('OK - L2CAP HID injection ready' if ble_engine.BLUETOOTH_AVAILABLE else 'NOT installed - run: pip install PyBluez')}")
-    print(f"   Adapters     : {[a['name'] for a in ble_engine.get_bt_adapters()] or ['none detected']}")
-    ThreadedHTTP(('', port), SCRHandler).serve_forever()
+def _get_lan_ips() -> list:
+    import socket, re
+    ips = []
+                                                           
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.settimeout(2)
+        s.connect(("8.8.8.8", 80))
+        own_ip = s.getsockname()[0]
+        s.close()
+        if own_ip and not own_ip.startswith("127."):
+            ips.append(own_ip)
+    except Exception:
+        pass
+                                                                        
+    if not ips:
+        try:
+            r = subprocess.run(["ip", "route", "get", "8.8.8.8"],
+                               capture_output=True, text=True, timeout=3)
+            tokens = r.stdout.split()
+            if "src" in tokens:
+                src_ip = tokens[tokens.index("src") + 1]
+                if src_ip and not src_ip.startswith("127."):
+                    ips.append(src_ip)
+        except Exception:
+            pass
+                                                  
+    if not ips:
+        try:
+            r = subprocess.run(["ip", "-4", "addr", "show"],
+                               capture_output=True, text=True, timeout=3)
+            for m in re.finditer(r"inet\s+(\d+\.\d+\.\d+\.\d+)/\d+", r.stdout):
+                ip = m.group(1)
+                if not ip.startswith("127.") and ip not in ips:
+                    ips.append(ip)
+        except Exception:
+            pass
+    return ips
+
+_mdns_zc = None
+_mdns_info = None
+MDNS_NAME = 'scrterminal'
+
+def _sync_avahi_hosts(lan_ip: str, port: int):
+    """
+    Linux Avahi-daemon'u scrterminal.local yayini yapacak sekilde gunceller.
+    Bu sayede yerel agdaki tum cihazlar (iOS/macOS/Windows/Linux) scrterminal.local adresini cozumler.
+    """
+    try:
+                                   
+        entry = f"{lan_ip} {MDNS_NAME}.local\n"
+        try:
+            with open('/etc/avahi/hosts', 'w') as f:
+                f.write(entry)
+            subprocess.run(['systemctl', 'reload', 'avahi-daemon'], capture_output=True, timeout=2)
+        except Exception:
+            subprocess.run(['sudo', '-n', 'sh', '-c', f'echo "{entry}" > /etc/avahi/hosts && systemctl reload avahi-daemon'],
+                           capture_output=True, timeout=2)
+
+                                                         
+        service_xml = f"""<?xml version="1.0" standalone=\'no\'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<service-group>
+  <name replace-wildcards="yes">SCR Terminal Dashboard (%h)</name>
+  <service>
+    <type>_http._tcp</type>
+    <port>{port}</port>
+  </service>
+</service-group>"""
+        try:
+            with open('/etc/avahi/services/scrterminal.service', 'w') as f:
+                f.write(service_xml)
+        except Exception:
+            pass
+    except Exception as e:
+        pass
+
+def _start_mdns(port: int, lan_ip: str):
+    """
+    mDNS ile 'scrterminal.local' hostname'ini yayinlar.
+    Hem Avahi hem zeroconf uzerinden cift kanalli anons yapar.
+    """
+    global _mdns_zc, _mdns_info
+                                                     
+    _sync_avahi_hosts(lan_ip, port)
+
+                                 
+    try:
+        from zeroconf import Zeroconf, ServiceInfo
+        import socket
+        _mdns_zc = Zeroconf()
+        _mdns_info = ServiceInfo(
+            '_http._tcp.local.',
+            f'{MDNS_NAME}._http._tcp.local.',
+            addresses=[socket.inet_aton(lan_ip)],
+            port=port,
+            properties={b'version': b'2.6.3', b'path': b'/'},
+            server=f'{MDNS_NAME}.local.',
+        )
+        _mdns_zc.register_service(_mdns_info)
+        return True
+    except Exception as e:
+        return True
+
+def _stop_mdns():
+    global _mdns_zc, _mdns_info
+    try:
+        if _mdns_zc and _mdns_info:
+            _mdns_zc.unregister_service(_mdns_info)
+            _mdns_zc.close()
+    except Exception:
+        pass
+
+def _print_qr(url: str):
+    """Terminale ASCII QR kod basar."""
+    try:
+        import qrcode
+        qr = qrcode.QRCode(
+            version=1,
+            error_correction=qrcode.constants.ERROR_CORRECT_L,
+            box_size=1,
+            border=1,
+        )
+        qr.add_data(url)
+        qr.make(fit=True)
+        print()
+        qr.print_ascii(invert=True)
+        print()
+    except Exception:
+        pass
+
+def run(host='', port=8080):
+    lan_ips = _get_lan_ips()
+    primary_ip = lan_ips[0] if lan_ips else '127.0.0.1'
+    lan_url = f'http://{primary_ip}:{port}'
+    mdns_url = f'http://{MDNS_NAME}.local:{port}'
+
+    print('\n' + '='*58)
+    print('  ⚡  WDGWatch SCR Terminal  —  v2.6.3')
+    print('='*58)
+    print(f'  🌐  Localhost   : http://127.0.0.1:{port}')
+    for ip in lan_ips:
+        print(f'  📡  LAN (IP)    : http://{ip}:{port}')
+
+                 
+    mdns_ok = _start_mdns(port, primary_ip) if lan_ips else False
+    if mdns_ok:
+        print(f'  🔖  LAN (isim)  : {mdns_url}  ← IP degisse bile calışır!')
+    else:
+        print(f'  ⚠️   mDNS        : kapalı (pip install zeroconf)')
+
+    if not lan_ips:
+        print(f'  ⚠️   LAN IP tespit edilemedi — ifconfig ile kontrol et')
+
+    print('-'*58)
+    print(f"  Wi-Fi   : {('Scapy OK ✅' if wifi_engine.SCAPY_AVAILABLE else 'nmcli fallback ⚠️')}")
+    print(f"  BLE     : {('Bleak OK ✅' if ble_engine.BLEAK_AVAILABLE else 'fallback ⚠️')}")
+    print(f"  PyBluez : {('L2CAP HID ready ✅' if ble_engine.BLUETOOTH_AVAILABLE else 'NOT installed ❌')}")
+    adapters = [a['name'] for a in ble_engine.get_bt_adapters()] or ['none']
+    print(f'  BT Adap : {adapters}')
+    print('='*58)
+
+                                                 
+    access_url = mdns_url if mdns_ok else lan_url
+    print(f'  Kameranı tut → {access_url}')
+    _print_qr(access_url)
+
+    try:
+        server = ThreadedHTTP((host, port), SCRHandler)
+        server.serve_forever()
+    finally:
+        _stop_mdns()
+
 if __name__ == '__main__':
-    run()
+    import argparse
+    parser = argparse.ArgumentParser(description='SCR Terminal Dashboard')
+    parser.add_argument('--port', type=int, default=8080, help='Port (varsayilan: 8080)')
+    parser.add_argument('--host', type=str, default='', help='Bind adresi (varsayilan: tum arayuzler)')
+    args = parser.parse_args()
+    run(host=args.host, port=args.port)
