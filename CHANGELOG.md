@@ -5,6 +5,24 @@ All notable changes to this fork, relative to the upstream base commit
 
 ## [Unreleased]
 
+### 2026-12-07 — Dashboard polish + data portability (Phase 4)
+
+**UI polish**
+- Harmonized ~140 hardcoded inline colors in `static/index.html` to the Magia
+  palette: cyan `#00f3ff`/`#00e5ff`/`rgba(0,243,255,*)` → amethyst `#9d7bff`;
+  green → arcane mint; magenta → enchanted pink; orange → candle gold; dark
+  cyan-tinted panels → violet-tinted darks. Pure color-value swaps; no markup
+  or logic changed. The UI now reads as one coherent arcane theme.
+
+**Data portability (watchdogs_engine.py — user-approved)**
+- Replaced the hardcoded author path
+  `/home/sacriphanius/Masaüstü/xiaozhieyes/WatchDogsGo` with a portable root:
+  `$MAGIA_DATA` if set, else `~/.magia/WatchDogsGo`. The `wdgwars.pl` sync
+  protocol is unchanged; only the local data folder moved.
+- `secrets.conf` writer now creates its parent directory (`mkdir -p`) so a
+  fresh install works without a pre-existing data folder.
+- `add_xp` default reason string rebranded to `Magia Action`.
+
 ### 2026-12-07 — Rebrand to "Magia" (Phase 3)
 
 **Brand identity**

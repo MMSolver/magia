@@ -10,7 +10,10 @@ import secrets
 import urllib.request
 import urllib.error
 from pathlib import Path
-WDG_ROOT = Path('/home/sacriphanius/Masaüstü/xiaozhieyes/WatchDogsGo')
+# WatchDogsGo veri kökü: taşınabilir. $MAGIA_DATA ile özelleştirilebilir,
+# aksi halde kullanıcının ev dizininde ~/.magia/WatchDogsGo kullanılır.
+# (wdgwars.pl senkron protokolü değişmez; yalnızca yerel veri klasörü.)
+WDG_ROOT = Path(os.environ.get('MAGIA_DATA', Path.home() / '.magia' / 'WatchDogsGo'))
 LOOT_DB_PATH = WDG_ROOT / 'loot' / 'loot_db.json'
 SECRETS_CONF_PATH = WDG_ROOT / 'secrets.conf'
 LEVEL_THRESHOLDS = [(1, 'Static', 0), (2, 'Sniffer', 100), (3, 'Wardriver', 250), (4, 'Netrunner', 500), (5, 'Packet Monkey', 1000), (6, 'Hacker', 2000), (7, 'Exploit Dev', 5000), (8, 'Elite', 10000), (9, 'Shadow Ops', 25000), (10, 'Cyber Demon', 50000), (11, 'Digital Deity', 100000), (12, 'Matrix Breaker', 250000)]
@@ -88,6 +91,7 @@ def save_api_key_to_secrets(api_key: str):
             lines.append('# WatchDogsGo secrets.conf\n')
         if not found:
             lines.append(f'WARDRIVE_API_KEY={api_key}\n')
+        SECRETS_CONF_PATH.parent.mkdir(parents=True, exist_ok=True)
         with open(SECRETS_CONF_PATH, 'w', encoding='utf-8') as f:
             f.writelines(lines)
         PROFILE_CACHE['key'] = ''
@@ -290,6 +294,6 @@ def get_game_state():
         gps_st = gps_engine.get_state()
     return {'game_installed': WDG_ROOT.exists(), 'db_exists': db_exists, 'connected': bool(api_key), 'api_key_masked': api_key[:8] + '...' + api_key[-4:] if len(api_key) >= 12 else 'Set' if api_key else 'Not Set', 'has_api_key': bool(api_key), 'username': profile.get('username', 'sacriphanius' if api_key else 'OPERATOR'), 'gang': profile.get('gang', ''), 'level_info': level_info, 'badges': badges, 'totals': totals, 'cloud_stats': cloud_stats, 'gps_info': {'source': gps_st.get('source', 'GEOIP'), 'lat': gps_st.get('lat'), 'lon': gps_st.get('lon'), 'fix_quality': gps_st.get('fix_quality', 'GEOIP')}}
 
-def add_xp(amount: int, reason: str='SCRterminal Action'):
+def add_xp(amount: int, reason: str='Magia Action'):
     db_data = record_loot_action('actions', count=1, xp_gain=amount, detail=reason)
     return (True, db_data.get('xp', 0))
