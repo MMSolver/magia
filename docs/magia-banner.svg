@@ -1,39 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="240" viewBox="0 0 860 240" role="img" aria-label="Magia — Where signals become spells">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="260" viewBox="0 0 900 260" role="img" aria-label="Magia — Where signals become spells">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0a0714"/>
-      <stop offset="1" stop-color="#1a1238"/>
+      <stop offset="0" stop-color="#090613"/>
+      <stop offset="0.5" stop-color="#140d2e"/>
+      <stop offset="1" stop-color="#0c0820"/>
     </linearGradient>
     <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#9d7bff"/>
       <stop offset="0.55" stop-color="#c58bff"/>
       <stop offset="1" stop-color="#ff5cc8"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#9d7bff" stop-opacity="0.35"/>
+    <radialGradient id="glowL" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9d7bff" stop-opacity="0.40"/>
       <stop offset="1" stop-color="#9d7bff" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="glowR" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff5cc8" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ff5cc8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M30 0H0V30" fill="none" stroke="#9d7bff" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
   </defs>
 
-  <rect width="860" height="240" rx="18" fill="url(#bg)"/>
-  <rect x="0.75" y="0.75" width="858.5" height="238.5" rx="17" fill="none" stroke="#9d7bff" stroke-opacity="0.25" stroke-width="1.5"/>
-  <circle cx="150" cy="120" r="150" fill="url(#glow)"/>
+  <rect width="900" height="260" rx="20" fill="url(#bg)"/>
+  <rect width="900" height="260" rx="20" fill="url(#grid)"/>
+  <circle cx="150" cy="120" r="190" fill="url(#glowL)"/>
+  <circle cx="820" cy="210" r="200" fill="url(#glowR)"/>
+  <rect x="0.75" y="0.75" width="898.5" height="258.5" rx="19" fill="none" stroke="#9d7bff" stroke-opacity="0.28" stroke-width="1.5"/>
 
   <!-- arcane emblem -->
-  <svg x="96" y="66" width="108" height="108" viewBox="0 0 64 64">
-    <circle cx="32" cy="32" r="26" fill="none" stroke="url(#word)" stroke-width="2.5" opacity="0.9"/>
+  <svg x="62" y="76" width="116" height="116" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="27" fill="none" stroke="url(#word)" stroke-width="2.4" opacity="0.9"/>
+    <circle cx="32" cy="32" r="21" fill="none" stroke="url(#word)" stroke-width="0.8" opacity="0.4"/>
     <path d="M41 17a17 17 0 1 0 6 15 13 13 0 1 1-6-15z" fill="url(#word)"/>
-    <path d="M31 7l1.7 4.6L37 13l-4.3 1.6L31 19l-1.7-4.4L25 13l4.3-1.6z" fill="#ffd76a"/>
+    <path d="M31 6l1.9 5L38 12.9l-4.7 1.7L31 20l-1.9-5.4L24 12.9l4.7-1.7z" fill="#ffd76a"/>
   </svg>
 
   <!-- wordmark -->
-  <text x="250" y="130" font-family="Georgia, 'Times New Roman', serif" font-size="76" font-weight="700" letter-spacing="10" fill="url(#word)">MAGIA</text>
-  <text x="253" y="172" font-family="Georgia, serif" font-size="21" font-style="italic" fill="#b9a9e8">Where signals become spells</text>
+  <text x="212" y="132" font-family="Georgia, 'Times New Roman', serif" font-size="82" font-weight="700" letter-spacing="12" fill="url(#word)">MAGIA</text>
+  <text x="216" y="174" font-family="Georgia, serif" font-size="22" font-style="italic" fill="#c3b4ee">Where signals become spells</text>
+  <text x="216" y="208" font-family="'Courier New', monospace" font-size="14" letter-spacing="3" fill="#8a7fb5">Wi-Fi · BLE · SDR · ADS-B · LoRa · NFC · FORENSICS</text>
 
   <!-- sparkles -->
   <g fill="#ffd76a" opacity="0.85">
-    <path d="M690 58l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z"/>
-    <path d="M778 150l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z"/>
-    <path d="M726 196l1.2 3.2 3.2 1.2-3.2 1.2-1.2 3.2-1.2-3.2-3.2-1.2 3.2-1.2z"/>
+    <path d="M720 52l2.4 6.2 6.2 2.4-6.2 2.4-2.4 6.2-2.4-6.2-6.2-2.4 6.2-2.4z"/>
+    <path d="M812 120l1.7 4.4 4.4 1.7-4.4 1.7-1.7 4.4-1.7-4.4-4.4-1.7 4.4-1.7z"/>
+    <path d="M770 198l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3z"/>
   </g>
 </svg>

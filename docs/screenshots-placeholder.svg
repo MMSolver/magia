@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-label="Screenshots coming soon">
+  <defs>
+    <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#090613"/>
+      <stop offset="1" stop-color="#140d2e"/>
+    </linearGradient>
+    <linearGradient id="pw" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9d7bff"/>
+      <stop offset="1" stop-color="#ff5cc8"/>
+    </linearGradient>
+    <pattern id="pgrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#9d7bff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="900" height="300" rx="18" fill="url(#pbg)"/>
+  <rect width="900" height="300" rx="18" fill="url(#pgrid)"/>
+  <rect x="0.75" y="0.75" width="898.5" height="298.5" rx="17" fill="none" stroke="#9d7bff" stroke-opacity="0.25" stroke-width="1.5"/>
+
+  <!-- four framed slots -->
+  <g fill="none" stroke="#9d7bff" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 6">
+    <rect x="70"  y="70" width="360" height="75" rx="8"/>
+    <rect x="470" y="70" width="360" height="75" rx="8"/>
+    <rect x="70"  y="160" width="360" height="75" rx="8"/>
+    <rect x="470" y="160" width="360" height="75" rx="8"/>
+  </g>
+  <g font-family="'Courier New', monospace" font-size="13" fill="#8a7fb5" text-anchor="middle">
+    <text x="250" y="112">overview.png</text>
+    <text x="650" y="112">wifi.png</text>
+    <text x="250" y="202">sdr.png</text>
+    <text x="650" y="202">grimoire.png</text>
+  </g>
+
+  <text x="450" y="42" font-family="Georgia, serif" font-size="22" font-weight="700" fill="url(#pw)" text-anchor="middle">📸  Screenshots</text>
+  <text x="450" y="272" font-family="'Courier New', monospace" font-size="13" letter-spacing="1" fill="#c3b4ee" text-anchor="middle">add your captures to  docs/screenshots/</text>
+</svg>
