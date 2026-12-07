@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="240" viewBox="0 0 860 240" role="img" aria-label="Magia — Where signals become spells">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0714"/>
+      <stop offset="1" stop-color="#1a1238"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9d7bff"/>
+      <stop offset="0.55" stop-color="#c58bff"/>
+      <stop offset="1" stop-color="#ff5cc8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9d7bff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#9d7bff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="860" height="240" rx="18" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="858.5" height="238.5" rx="17" fill="none" stroke="#9d7bff" stroke-opacity="0.25" stroke-width="1.5"/>
+  <circle cx="150" cy="120" r="150" fill="url(#glow)"/>
+
+  <!-- arcane emblem -->
+  <svg x="96" y="66" width="108" height="108" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="26" fill="none" stroke="url(#word)" stroke-width="2.5" opacity="0.9"/>
+    <path d="M41 17a17 17 0 1 0 6 15 13 13 0 1 1-6-15z" fill="url(#word)"/>
+    <path d="M31 7l1.7 4.6L37 13l-4.3 1.6L31 19l-1.7-4.4L25 13l4.3-1.6z" fill="#ffd76a"/>
+  </svg>
+
+  <!-- wordmark -->
+  <text x="250" y="130" font-family="Georgia, 'Times New Roman', serif" font-size="76" font-weight="700" letter-spacing="10" fill="url(#word)">MAGIA</text>
+  <text x="253" y="172" font-family="Georgia, serif" font-size="21" font-style="italic" fill="#b9a9e8">Where signals become spells</text>
+
+  <!-- sparkles -->
+  <g fill="#ffd76a" opacity="0.85">
+    <path d="M690 58l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z"/>
+    <path d="M778 150l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z"/>
+    <path d="M726 196l1.2 3.2 3.2 1.2-3.2 1.2-1.2 3.2-1.2-3.2-3.2-1.2 3.2-1.2z"/>
+  </g>
+</svg>
