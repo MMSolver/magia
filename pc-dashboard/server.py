@@ -29,7 +29,7 @@ import meshtastic_engine
 import watchdogs_engine
 import adsb_engine
 BITGOTCHI = {'name': 'Familiar', 'level': 3, 'xp': 450, 'next_xp': 1000, 'mood': 'PASSIVE', 'title': '🔮 Magia Familiar', 'deauth_bursts': 42, 'achievements': ['⚡ Dashboard Online', '📡 Wi-Fi Recon Ready'], 'last_event': 'Magia dashboard online.'}
-TITLES = {1: '🪄 Apprentice', 2: '✨ Conjurer', 3: '🔮 Magia Familiar', 4: '🧙 Sorcerer', 5: '👑 Archmage'}
+TITLES = {1: '🪄 Apprentice', 2: '✨ Conjurer', 3: '🔮 Magia Familiar', 4: '🌙 Sorcerer', 5: '👑 Archmage'}
 START_TIME = time.time()
 
 def award_xp(amount: int, event: str, category: str='actions', count: int=1):
