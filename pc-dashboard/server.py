@@ -28,8 +28,8 @@ import forensics_engine
 import meshtastic_engine
 import watchdogs_engine
 import adsb_engine
-BITGOTCHI = {'name': 'SCR-Pet', 'level': 3, 'xp': 450, 'next_xp': 1000, 'mood': 'PASSIVE', 'title': '🤖 SCR Cyber Pet', 'deauth_bursts': 42, 'achievements': ['⚡ Dashboard Online', '📡 Wi-Fi Recon Ready'], 'last_event': 'Linux dashboard online.'}
-TITLES = {1: '🐶 Cyber Pup', 2: '🐺 Cyber Hound', 3: '🤖 SCR Cyber Pet', 4: '🐉 Cyber Dragon', 5: '👑 Quantum Overlord'}
+BITGOTCHI = {'name': 'Familiar', 'level': 3, 'xp': 450, 'next_xp': 1000, 'mood': 'PASSIVE', 'title': '🔮 Magia Familiar', 'deauth_bursts': 42, 'achievements': ['⚡ Dashboard Online', '📡 Wi-Fi Recon Ready'], 'last_event': 'Magia dashboard online.'}
+TITLES = {1: '🪄 Apprentice', 2: '✨ Conjurer', 3: '🔮 Magia Familiar', 4: '🧙 Sorcerer', 5: '👑 Archmage'}
 START_TIME = time.time()
 
 def award_xp(amount: int, event: str, category: str='actions', count: int=1):
@@ -40,7 +40,7 @@ def award_xp(amount: int, event: str, category: str='actions', count: int=1):
         BITGOTCHI['xp'] -= BITGOTCHI['next_xp']
         BITGOTCHI['next_xp'] = int(BITGOTCHI['next_xp'] * 1.5)
         lvl = BITGOTCHI['level']
-        BITGOTCHI['title'] = TITLES.get(lvl, f'👑 Level {lvl} Legend')
+        BITGOTCHI['title'] = TITLES.get(lvl, f'👑 Level {lvl} Archmage')
         unlock_achievement(f'🏆 Level {lvl} Unlocked!')
     try:
         watchdogs_engine.record_loot_action(category, count=count, xp_gain=amount, detail=event)
@@ -139,7 +139,7 @@ class SCRHandler(SimpleHTTPRequestHandler):
         # LAN erişiminde ?token=... ile gelen istemciye çerez yaz ki SPA sonraki istekleri taşısın.
         tok = getattr(self, '_pending_cookie', None)
         if tok:
-            self.send_header('Set-Cookie', f'scr_token={tok}; Path=/; HttpOnly; SameSite=Strict')
+            self.send_header('Set-Cookie', f'magia_token={tok}; Path=/; HttpOnly; SameSite=Strict')
             self._pending_cookie = None
         super().end_headers()
 
@@ -150,13 +150,13 @@ class SCRHandler(SimpleHTTPRequestHandler):
         if not tok:
             return True
         # 1) Header ile (API istemcileri / fetch)
-        if self.headers.get('X-SCR-Token') == tok:
+        if self.headers.get('X-Magia-Token') == tok:
             return True
         # 2) Çerez ile (tarayıcı, ilk ?token= sonrası)
         cookie = self.headers.get('Cookie', '') or ''
         for part in cookie.split(';'):
             part = part.strip()
-            if part.startswith('scr_token=') and part[len('scr_token='):] == tok:
+            if part.startswith('magia_token=') and part[len('magia_token='):] == tok:
                 return True
         # 3) Query parametresi ile (ilk erişim); doğruysa çerez bırak
         try:
@@ -169,7 +169,7 @@ class SCRHandler(SimpleHTTPRequestHandler):
         return False
 
     def _deny(self):
-        body = b'{"error":"unauthorized","hint":"LAN erisimi icin ?token=<token> ekleyin veya X-SCR-Token header kullanin"}'
+        body = b'{"error":"unauthorized","hint":"LAN erisimi icin ?token=<token> ekleyin veya X-Magia-Token header kullanin"}'
         self.send_response(403)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(body)))
@@ -544,7 +544,7 @@ class SCRHandler(SimpleHTTPRequestHandler):
             self._json(res)
         elif path == '/api/watchdogs/add_xp':
             amount = int(data.get('amount', 0))
-            reason = data.get('reason', 'SCRterminal Action')
+            reason = data.get('reason', 'Magia Action')
             success, new_xp = watchdogs_engine.add_xp(amount, reason)
             self._json({'success': success, 'new_xp': new_xp, 'state': watchdogs_engine.get_game_state()})
         elif path == '/api/recon/deauth':
@@ -658,7 +658,7 @@ class SCRHandler(SimpleHTTPRequestHandler):
         elif path == '/api/ble/spam/stop':
             self._json(ble_engine.stop_ble_spam())
         elif path == '/api/ble/broadcast_name':
-            name = data.get('name', 'SCR Keyboard')
+            name = data.get('name', 'Magia Keyboard')
             adapter = data.get('adapter', 'hci0')
             res = ble_engine.start_bad_keyboard(name, adapter)
             award_xp(45, f'BLE Name Broadcast → [{name}]')
@@ -847,10 +847,10 @@ class SCRHandler(SimpleHTTPRequestHandler):
             award_xp(50, f'Emulating {card_type} UID {uid}')
             self._json(result)
         elif path == '/api/pet/feed':
-            award_xp(25, 'Fed SCR-Pet! ⚡ +25 XP')
+            award_xp(25, 'Fed the Familiar! ⚡ +25 XP')
             self._json({'status': 'fed', 'pet': BITGOTCHI})
         elif path == '/api/pet/train':
-            award_xp(40, 'SCR-Pet performed cyber training! 🏋️ +40 XP')
+            award_xp(40, 'Familiar performed arcane training! 🏋️ +40 XP')
             self._json({'status': 'trained', 'pet': BITGOTCHI})
         elif path == '/api/audio/start':
             dev_id = data.get('device_id')
@@ -961,12 +961,12 @@ def _get_lan_ips() -> list:
 
 _mdns_zc = None
 _mdns_info = None
-MDNS_NAME = 'scrterminal'
+MDNS_NAME = 'magia'
 
 def _sync_avahi_hosts(lan_ip: str, port: int):
     """
-    Linux Avahi-daemon'u scrterminal.local yayini yapacak sekilde gunceller.
-    Bu sayede yerel agdaki tum cihazlar (iOS/macOS/Windows/Linux) scrterminal.local adresini cozumler.
+    Linux Avahi-daemon'u magia.local yayini yapacak sekilde gunceller.
+    Bu sayede yerel agdaki tum cihazlar (iOS/macOS/Windows/Linux) magia.local adresini cozumler.
     """
     try:
                                    
@@ -983,14 +983,14 @@ def _sync_avahi_hosts(lan_ip: str, port: int):
         service_xml = f"""<?xml version="1.0" standalone=\'no\'?>
 <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
 <service-group>
-  <name replace-wildcards="yes">SCR Terminal Dashboard (%h)</name>
+  <name replace-wildcards="yes">Magia Dashboard (%h)</name>
   <service>
     <type>_http._tcp</type>
     <port>{port}</port>
   </service>
 </service-group>"""
         try:
-            with open('/etc/avahi/services/scrterminal.service', 'w') as f:
+            with open(f'/etc/avahi/services/{MDNS_NAME}.service', 'w') as f:
                 f.write(service_xml)
         except Exception:
             pass
@@ -999,7 +999,7 @@ def _sync_avahi_hosts(lan_ip: str, port: int):
 
 def _start_mdns(port: int, lan_ip: str):
     """
-    mDNS ile 'scrterminal.local' hostname'ini yayinlar.
+    mDNS ile 'magia.local' hostname'ini yayinlar.
     Hem Avahi hem zeroconf uzerinden cift kanalli anons yapar.
     """
     global _mdns_zc, _mdns_info
@@ -1060,7 +1060,7 @@ def run(host='127.0.0.1', port=8080, token=None):
     else:
         import secrets
         SCRHandler.require_token = True
-        SCRHandler.access_token = token or os.environ.get('SCR_DASH_TOKEN') or secrets.token_urlsafe(24)
+        SCRHandler.access_token = token or os.environ.get('MAGIA_DASH_TOKEN') or secrets.token_urlsafe(24)
 
     lan_ips = _get_lan_ips()
     primary_ip = lan_ips[0] if lan_ips else '127.0.0.1'
@@ -1068,7 +1068,7 @@ def run(host='127.0.0.1', port=8080, token=None):
     mdns_url = f'http://{MDNS_NAME}.local:{port}'
 
     print('\n' + '='*58)
-    print('  ⚡  WDGWatch SCR Terminal  —  v2.6.3')
+    print('  🔮  Magia  —  Where signals become spells  —  v2.6.3')
     print('='*58)
     print(f'  🌐  Localhost   : http://127.0.0.1:{port}')
     for ip in lan_ips:
@@ -1116,7 +1116,7 @@ def run(host='127.0.0.1', port=8080, token=None):
 
 if __name__ == '__main__':
     import argparse
-    parser = argparse.ArgumentParser(description='SCR Terminal Dashboard')
+    parser = argparse.ArgumentParser(description='Magia Dashboard')
     parser.add_argument('--port', type=int, default=8080, help='Port (varsayilan: 8080)')
     parser.add_argument('--host', type=str, default='127.0.0.1',
                         help='Bind adresi (varsayilan: 127.0.0.1 = yalnizca localhost)')

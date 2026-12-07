@@ -75,7 +75,7 @@ class ADSBEngine:
         lomin = lon - radius_deg
         lomax = lon + radius_deg
         url = f'https://opensky-network.org/api/states/all?lamin={lamin:.4f}&lamax={lamax:.4f}&lomin={lomin:.4f}&lomax={lomax:.4f}'
-        req = urllib.request.Request(url, headers={'User-Agent': 'SCRTerminal-ADS-B-Radar/2.0 (Linux)'})
+        req = urllib.request.Request(url, headers={'User-Agent': 'Magia-ADS-B-Radar/2.0 (Linux)'})
         try:
             with urllib.request.urlopen(req, timeout=8) as resp:
                 data = json.loads(resp.read().decode())

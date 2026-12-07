@@ -41,7 +41,7 @@ def _resolve(target: str) -> str:
 def _geo_lookup(ip: str) -> dict:
     url = f'http://ip-api.com/json/{ip}?fields=status,message,country,countryCode,regionName,city,zip,lat,lon,timezone,isp,org,as,query,mobile,proxy,hosting'
     try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'SCRTerminal/2.0'})
+        req = urllib.request.Request(url, headers={'User-Agent': 'Magia/2.0'})
         with urllib.request.urlopen(req, timeout=6) as resp:
             data = json.loads(resp.read().decode())
         if data.get('status') == 'success':
@@ -53,7 +53,7 @@ def _geo_lookup(ip: str) -> dict:
 def _rdap_lookup(ip: str) -> dict:
     try:
         url = f'https://rdap.arin.net/registry/ip/{ip}'
-        req = urllib.request.Request(url, headers={'Accept': 'application/json', 'User-Agent': 'SCRTerminal/2.0'})
+        req = urllib.request.Request(url, headers={'Accept': 'application/json', 'User-Agent': 'Magia/2.0'})
         with urllib.request.urlopen(req, timeout=5) as resp:
             data = json.loads(resp.read().decode())
         abuse_email = 'N/A'

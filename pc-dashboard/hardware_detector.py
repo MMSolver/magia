@@ -69,7 +69,7 @@ def get_neofetch_data() -> dict:
         except Exception:
             pass
     if not info_lines:
-        user = os.getenv('USER', 'sacriphanius')
+        user = os.getenv('USER', 'magia')
         host = platform.node()
         info_lines = [f'{user}@{host}', '---------------------', f'OS: {platform.system()} {platform.release()} ({platform.machine()})', f'Host: {platform.node()}', f'Kernel: {platform.release()}', f'Python: {platform.python_version()}', f'Arch: {platform.machine()}']
     if not art_lines:

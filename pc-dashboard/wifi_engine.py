@@ -294,7 +294,7 @@ def stop_deauth():
     return {'status': 'stopped'}
 
 _BEACON_SSIDS = [
-    'FREE_WIFI_NO_PASSWORD', 'SCR_CYBER_MESH', 'SCR_Terminal_AP',
+    'FREE_WIFI_NO_PASSWORD', 'MAGIA_MESH', 'MAGIA_AP',
     'DARKCITY_NODE', 'GHOST_NET_7G', 'FBI_SURVEILLANCE_VAN',
     'NOT_YOUR_NETWORK', 'SKYNET_LOCAL', 'HackThePlanet',
     'NEON_GHOST_AP', 'VOID_NET_X', 'TERMINAL_RECON_AP'
@@ -442,7 +442,7 @@ def _mock_networks():
          'rssi': -58, 'auth': 'OPEN', 'is_camera': True, 'clients_count': 2},
         {'ssid': 'DarkNet_Mesh', 'bssid': 'DE:AD:BE:EF:CA:FE', 'channel': '1',
          'rssi': -71, 'auth': 'WPA3', 'is_camera': False, 'clients_count': 7},
-        {'ssid': 'SCR_Terminal_AP', 'bssid': 'EC:62:60:88:99:AA', 'channel': '11',
+        {'ssid': 'MAGIA_AP', 'bssid': 'EC:62:60:88:99:AA', 'channel': '11',
          'rssi': -35, 'auth': 'WPA2-PSK', 'is_camera': False, 'clients_count': 3},
         {'ssid': 'Guest_Free_WiFi', 'bssid': '12:34:56:78:90:AB', 'channel': '6',
          'rssi': -80, 'auth': 'OPEN', 'is_camera': False, 'clients_count': 12},

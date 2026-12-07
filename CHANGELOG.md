@@ -5,6 +5,35 @@ All notable changes to this fork, relative to the upstream base commit
 
 ## [Unreleased]
 
+### 2026-12-07 — Rebrand to "Magia" (Phase 3)
+
+**Brand identity**
+- Renamed the application to **Magia** — slogan *"Where signals become spells. /
+  Sinyallerin büyüye dönüştüğü yer."*
+- `README.md` rewritten around the Magia brand (bilingual EN/TR); upstream
+  attribution kept in a Credits & License section.
+- New arcane-premium color palette in `static/style.css` (`:root`): amethyst
+  primary, enchanted-pink / arcane-mint / candle-gold accents on deep
+  midnight-violet; brand wordmark uses the Cinzel display font. (Stray inline
+  colors will be harmonized in a later polish pass.)
+- Dashboard strings rebranded: `<title>`, header wordmark, mascot
+  (`SCR-Pet`/BITGOTCHI → **Familiar** with magic-themed level titles), system
+  log, chart labels, example SSIDs, BLE default name, mDNS name
+  (`scrterminal.local` → `magia.local`), avahi service, startup banner.
+- `manifest.json` name → `Magia`.
+- External User-Agent strings and the forensics PDF footer rebranded to Magia.
+- Default fallback username `sacriphanius` → `magia` in `hardware_detector.py`.
+
+**Firmware flasher**
+- Replaced the embedded remote GitLab-Pages flasher iframe
+  (`sacriphanius.gitlab.io`) with a self-contained local
+  `<esp-web-install-button>` driven by the bundled `static/manifest.json`.
+  Works offline and no longer surfaces the upstream author's URL.
+
+**Not changed (user decision / preserved):** `google_login.html`, the
+`wdgwars.pl` cloud-sync module and all of `watchdogs_engine.py` (including the
+hardcoded `WDG_ROOT` path — flagged to the owner), engine logic, API contracts.
+
 ### 2026-12-07 — Fork setup & security baseline
 
 **Added**
@@ -18,8 +47,8 @@ All notable changes to this fork, relative to the upstream base commit
     root-privileged control panel listened on the LAN without authentication.
   - Added optional `--allow-lan` flag (binds `0.0.0.0`) and `--token` flag.
   - Added token-based access control that is enforced **only** when bound to a
-    non-loopback address: requests must present the token via `X-SCR-Token`
-    header, `scr_token` cookie, or `?token=` query. Loopback use stays
+    non-loopback address: requests must present the token via `X-Magia-Token`
+    header, `magia_token` cookie, or `?token=` query. Loopback use stays
     token-free (no change to local workflow).
   - Startup banner now reports the access mode and prints the generated token.
 

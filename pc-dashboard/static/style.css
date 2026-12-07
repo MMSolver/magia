@@ -1,20 +1,37 @@
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&family=Cinzel:wght@600;700&display=swap');
 
+/* ---------------------------------------------------------------------------
+   Magia — arcane premium palette.
+   Amethyst primary + enchanted accents on deep midnight-violet.
+   (Variable names are kept for compatibility with the existing markup.)
+--------------------------------------------------------------------------- */
 :root {
-    --bg-dark: #000000;
-    --bg-panel: rgba(0, 10, 15, 0.85);
-    --border-cyan: #00e5ff;
-    --border-green: #00ff66;
-    --border-red: #ff3b30;
-    --text-main: #ffffff;
-    --text-muted: #00a0b2;
-    --neon-orange: #ff7700;
-    --neon-yellow: #ffb300;
-    --neon-magenta: #ff007f;
+    --bg-dark: #0a0714;
+    --bg-panel: rgba(20, 14, 38, 0.85);
+    --border-cyan: #9d7bff;   /* amethyst — primary brand accent */
+    --border-green: #00e6a8;  /* arcane mint — success */
+    --border-red: #ff4d6d;    /* ritual rose — danger */
+    --text-main: #f3ecff;     /* moonlight */
+    --text-muted: #8a7fb5;    /* muted lavender */
+    --neon-orange: #ffb24d;   /* candle gold */
+    --neon-yellow: #ffd76a;   /* gilded */
+    --neon-magenta: #ff5cc8;  /* enchanted pink */
     --font-mono: 'Share Tech Mono', monospace;
     --font-sans: 'Rajdhani', sans-serif;
-    --primary-glow: rgba(0, 229, 255, 0.5);
-    --border-glow: rgba(0, 229, 255, 0.15);
+    --font-display: 'Cinzel', serif;  /* brand wordmark */
+    --primary-glow: rgba(157, 123, 255, 0.5);
+    --border-glow: rgba(157, 123, 255, 0.16);
+}
+
+/* Magia brand wordmark */
+.brand h1 {
+    font-family: var(--font-display);
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, var(--border-cyan), var(--neon-magenta));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 24px var(--primary-glow);
 }
 
 * {
@@ -25,9 +42,9 @@
 
 body {
     background-color: var(--bg-dark);
-    background-image: 
-        linear-gradient(rgba(0, 95, 107, 0.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 95, 107, 0.08) 1px, transparent 1px);
+    background-image:
+        linear-gradient(rgba(90, 60, 150, 0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(90, 60, 150, 0.10) 1px, transparent 1px);
     background-size: 25px 25px;
     color: var(--text-main);
     font-family: var(--font-sans);

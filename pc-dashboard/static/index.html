@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SCR-Terminal - Linux PC Dashboard</title>
+    <title>Magia — Where signals become spells</title>
     <link rel="stylesheet" href="style.css">
     
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -19,14 +19,14 @@
     <div class="hud-item hud-top-left">SYS_PORT: STANDBY</div>
     <div class="hud-item hud-top-right">BAUD_RATE: 115200</div>
     <div class="hud-item hud-bottom-left">TARGET: LINUX_PC_HOST</div>
-    <div class="hud-item hud-bottom-right">SEC_AUTH: DEDSEC_VERIFIED</div>
+    <div class="hud-item hud-bottom-right">SEC_AUTH: ARCANE_SEAL</div>
 
     
     <header class="header">
         <div class="brand">
-            <h1>SCR TERMINAL</h1>
-            <span class="badge-live">DEDSEC // HARDWARE LIVE</span>
-            <img src="logo.png" alt="SCR Logo" class="hdr-glitch-logo">
+            <h1>MAGIA</h1>
+            <span class="badge-live">✨ WHERE SIGNALS BECOME SPELLS</span>
+            <img src="logo.png" alt="Magia Logo" class="hdr-glitch-logo">
         </div>
         <div class="sys-telemetry">
             <div class="stat-item">CPU: <span id="sys-cpu">--%</span></div>
@@ -539,11 +539,11 @@ Select a device on the left and start imaging or recovery.</span>
                     <div style="display:grid;grid-template-columns: 1fr 1fr 1fr 1fr;gap:8px;margin-bottom:10px">
                         <div>
                             <label style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">Long Name (Callsign)</label>
-                            <input id="mesh-cfg-long" type="text" placeholder="e.g. SCR Cyber Node" style="width:100%;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:6px;border-radius:4px;font-family:var(--font-mono);font-size:0.78rem;margin-top:3px">
+                            <input id="mesh-cfg-long" type="text" placeholder="e.g. Magia Node" style="width:100%;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:6px;border-radius:4px;font-family:var(--font-mono);font-size:0.78rem;margin-top:3px">
                         </div>
                         <div>
                             <label style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">Short Name (4 Char)</label>
-                            <input id="mesh-cfg-short" type="text" maxlength="4" placeholder="SCR" style="width:100%;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:6px;border-radius:4px;font-family:var(--font-mono);font-size:0.78rem;margin-top:3px">
+                            <input id="mesh-cfg-short" type="text" maxlength="4" placeholder="MGA" style="width:100%;background:#030a12;border:1px solid rgba(0,243,255,0.3);color:#fff;padding:6px;border-radius:4px;font-family:var(--font-mono);font-size:0.78rem;margin-top:3px">
                         </div>
                         <div>
                             <label style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">LoRa Region</label>
@@ -669,27 +669,24 @@ Select a device on the left and start imaging or recovery.</span>
             <section id="tab-flasher" class="tab-content" style="display:none">
 
                 <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                    <span>⚡ DEDSEC // ESP32-S3 FIRMWARE WEB FLASHER &amp; MATRIX</span>
-                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                        <span class="badge-live" id="flasher-version-badge" style="background:rgba(0,255,102,0.15);border:1px solid var(--border-green);color:var(--border-green)">
-                            🌐 LIVE GITLAB PAGES
-                        </span>
-                        <button class="btn-cyber" onclick="document.getElementById('gitlab-flasher-iframe').src='https://sacriphanius.gitlab.io/scr-terminal/?t='+Date.now()" style="font-size:0.75rem;padding:3px 10px;border-color:var(--border-cyan);color:var(--border-cyan)">
-                            🔄 Refresh Page
-                        </button>
-                        <a href="https://sacriphanius.gitlab.io/scr-terminal/" target="_blank" class="btn-cyber" style="font-size:0.75rem;padding:3px 10px;border-color:var(--neon-orange);color:var(--neon-orange);text-decoration:none">
-                            ↗️ Open in GitLab Pages
-                        </a>
-                    </div>
+                    <span>⚡ MAGIA // ESP32-S3 FIRMWARE FLASHER</span>
+                    <span class="badge-live" id="flasher-version-badge" style="background:rgba(0,255,102,0.15);border:1px solid var(--border-green);color:var(--border-green)">
+                        🪄 LOCAL FLASHER
+                    </span>
                 </div>
 
                 
-                <div style="border:1px solid var(--border-cyan);border-radius:6px;overflow:hidden;background:#020710;box-shadow:0 0 20px rgba(0,243,255,0.15);margin-bottom:15px">
-                    <div style="background:rgba(0,25,35,0.9);padding:6px 12px;border-bottom:1px solid rgba(0,243,255,0.3);display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:0.73rem">
-                        <span style="color:var(--border-cyan)">📡 LIVE WEB FLASHER PORTAL // https://sacriphanius.gitlab.io/scr-terminal/</span>
-                        <span style="color:var(--border-green)">● WEB SERIAL ENABLED</span>
-                    </div>
-                    <iframe id="gitlab-flasher-iframe" src="https://sacriphanius.gitlab.io/scr-terminal/" allow="serial; microphone; camera; display-capture; autoplay" style="width:100%;height:750px;border:none;background:#030a12;display:block"></iframe>
+                <div style="border:1px solid var(--border-cyan);border-radius:6px;background:#020710;box-shadow:0 0 20px rgba(0,243,255,0.15);margin-bottom:15px;padding:28px;text-align:center">
+                    <p style="font-family:var(--font-mono);color:var(--text-muted);font-size:0.85rem;margin-bottom:18px;line-height:1.6">
+                        Connect your ESP32-S3 over USB and cast the firmware onto it.<br>
+                        Requires a Web Serial browser (Chrome / Edge) over HTTPS or localhost.
+                    </p>
+                    <esp-web-install-button manifest="manifest.json">
+                        <button slot="activate" class="btn-cyber" style="font-size:0.95rem;padding:10px 26px;border-color:var(--border-green);color:var(--border-green)">⚡ FLASH FIRMWARE</button>
+                        <span slot="unsupported" style="color:var(--border-red);font-family:var(--font-mono);font-size:0.8rem">⚠️ Web Serial is not supported in this browser.</span>
+                        <span slot="not-allowed" style="color:var(--neon-orange);font-family:var(--font-mono);font-size:0.8rem">⚠️ Serial access is not allowed (use HTTPS or localhost).</span>
+                    </esp-web-install-button>
+                    <div style="margin-top:16px;font-family:var(--font-mono);font-size:0.72rem;color:var(--border-green)">● WEB SERIAL ENABLED · firmware v2.6.1 · ESP32-S3</div>
                 </div>
             </section>
 
@@ -721,7 +718,7 @@ Select a device on the left and start imaging or recovery.</span>
                             <button class="btn-cyber" style="font-size:0.7rem;padding:2px 6px" onclick="loadBeaconPreset('random')">🎲 Random Hex</button>
                         </div>
                     </div>
-                    <textarea id="beacon-ssid-input" rows="3" style="width:100%;background:rgba(5,11,20,0.8);border:1px solid rgba(0,243,255,0.3);color:#00f3ff;font-family:var(--font-mono);font-size:0.82rem;padding:8px;border-radius:4px;resize:vertical" placeholder="e.g. FREE_CAFE_WIFI, FBI_SURVEILLANCE_VAN_42, NEVER_GONNA_GIVE_YOU_UP">FREE_WIFI_NO_PASSWORD, SCR_CYBER_MESH, SCR_Terminal_AP, DARKCITY_NODE, GHOST_NET_7G, FBI_SURVEILLANCE_VAN, NOT_YOUR_NETWORK, SKYNET_LOCAL, NEON_GHOST_AP</textarea>
+                    <textarea id="beacon-ssid-input" rows="3" style="width:100%;background:rgba(5,11,20,0.8);border:1px solid rgba(0,243,255,0.3);color:#00f3ff;font-family:var(--font-mono);font-size:0.82rem;padding:8px;border-radius:4px;resize:vertical" placeholder="e.g. FREE_CAFE_WIFI, FBI_SURVEILLANCE_VAN_42, NEVER_GONNA_GIVE_YOU_UP">FREE_WIFI_NO_PASSWORD, MAGIA_MESH, MAGIA_AP, DARKCITY_NODE, GHOST_NET_7G, FBI_SURVEILLANCE_VAN, NOT_YOUR_NETWORK, SKYNET_LOCAL, NEON_GHOST_AP</textarea>
                 </div>
 
                 <div id="beacon-status" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--neon-orange);margin-bottom:8px;display:none;">⚡ Beacon Spam ACTIVE — Broadcasting fake SSIDs...</div>
@@ -764,7 +761,7 @@ Select a device on the left and start imaging or recovery.</span>
                 </div>
                 <div style="margin-bottom: 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(0,243,255,0.05);padding:8px;border-radius:4px;border:1px solid rgba(0,243,255,0.2)">
                     <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--border-cyan);font-weight:bold;">🏷️ Broadcast BLE Name:</span>
-                    <input type="text" id="ble-broadcast-name" value="SCR Keyboard" style="background:#050b14;border:1px solid var(--border-cyan);color:#00f3ff;font-family:var(--font-mono);font-size:0.8rem;padding:4px 8px;border-radius:4px;width:160px" placeholder="e.g. SCR Keyboard">
+                    <input type="text" id="ble-broadcast-name" value="Magia Keyboard" style="background:#050b14;border:1px solid var(--border-cyan);color:#00f3ff;font-family:var(--font-mono);font-size:0.8rem;padding:4px 8px;border-radius:4px;width:160px" placeholder="e.g. Magia Keyboard">
                     <button class="btn-cyber" id="btn-ble-broadcast" style="border-color:var(--border-green);color:var(--border-green);font-weight:bold" onclick="toggleBleNameBroadcast()">📡 Broadcast Name (Discoverable)</button>
                 </div>
                 <div style="margin-bottom: 15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -1055,7 +1052,7 @@ Select a device on the left and start imaging or recovery.</span>
                 
                 <div style="background:rgba(0,10,15,0.6);border:1px solid rgba(0,229,255,0.25);border-radius:6px;padding:10px;margin-bottom:12px">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-family:var(--font-mono);font-size:0.78rem">
-                        <span style="color:var(--border-cyan)">📊 SCR-Terminal Wi-Fi Channel Traffic & Deauth Attack Spectrum (CH 1 - 14)</span>
+                        <span style="color:var(--border-cyan)">📊 Magia Wi-Fi Channel Traffic & Deauth Attack Spectrum (CH 1 - 14)</span>
                         <span style="color:var(--text-muted)">🔴 Red = Deauth Attack</span>
                     </div>
                     <canvas id="wifi-channel-canvas" height="130" style="width:100%;height:130px;background:rgba(0,5,10,0.8);border-radius:4px"></canvas>
@@ -1426,12 +1423,12 @@ Select a device on the left and start imaging or recovery.</span>
 
         
         <aside class="panel">
-            <div class="panel-title">👾 BITGOTCHI CYBER PET</div>
+            <div class="panel-title">🔮 MAGIA FAMILIAR</div>
             
             <div class="bitgotchi-box">
                 <div class="pet-avatar" id="pet-avatar">🤖</div>
-                <div style="font-weight: bold; font-family: var(--font-mono);" id="pet-name">SCR-Pet (Lv. 3)</div>
-                <div style="font-size: 0.8rem; color: var(--neon-orange); margin-top: 2px;" id="pet-title">🤖 SCR Cyber Pet</div>
+                <div style="font-weight: bold; font-family: var(--font-mono);" id="pet-name">Familiar (Lv. 3)</div>
+                <div style="font-size: 0.8rem; color: var(--neon-orange); margin-top: 2px;" id="pet-title">🔮 Magia Familiar</div>
                 <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;" id="pet-mood">Mood: HUNTING</div>
                 <div style="font-size:0.75rem;margin-top:4px;font-family:var(--font-mono);color:var(--text-muted)" id="pet-last-event">Waiting...</div>
                 <div class="progress-bar">
@@ -1452,7 +1449,7 @@ Select a device on the left and start imaging or recovery.</span>
 
             <div class="panel-title">📜 LIVE SYSTEM LOGS</div>
             <div id="sys-logs" style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); height: 180px; overflow-y: auto; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 6px;">
-                <div>[SYSTEM] SCR-Terminal Dashboard initialized.</div>
+                <div>[SYSTEM] Magia Dashboard initialized.</div>
             </div>
 
             
@@ -1481,7 +1478,7 @@ Select a device on the left and start imaging or recovery.</span>
                     background:rgba(0,243,255,0.08);
                     border:1px solid rgba(0,243,255,0.3);
                     border-radius:4px;padding:3px 8px;margin-bottom:8px;
-                ">🔖 scrterminal.local:8080</div>
+                ">🔖 magia.local:8080</div>
 
                 
                 <div id="qr-svg-wrap" style="
@@ -1675,7 +1672,7 @@ Select a device on the left and start imaging or recovery.</span>
                 document.getElementById('pet-avatar').innerText    = emoji;
                 document.getElementById('pet-name').innerText      = `${pet.name} (Lv. ${pet.level})`;
                 if (document.getElementById('pet-title')) {
-                    document.getElementById('pet-title').innerText = pet.title || '🤖 SCR Cyber Pet';
+                    document.getElementById('pet-title').innerText = pet.title || '🔮 Magia Familiar';
                 }
                 document.getElementById('pet-mood').innerText      = `Mood: ${pet.mood}`;
                 document.getElementById('pet-last-event').innerText = pet.last_event;
@@ -1728,7 +1725,7 @@ Select a device on the left and start imaging or recovery.</span>
                 const badge = document.getElementById('qr-mdns-badge');
                 if (badge) {
                     const hostName = data.sys_host ? `${data.sys_host}.local:8080` : '';
-                    badge.innerHTML = `🔖 <b>scrterminal.local:8080</b>` + (hostName ? `<br><span style="font-size:0.62rem;color:var(--text-muted)">(${hostName})</span>` : '');
+                    badge.innerHTML = `🔖 <b>magia.local:8080</b>` + (hostName ? `<br><span style="font-size:0.62rem;color:var(--text-muted)">(${hostName})</span>` : '');
                     badge.title = data.mdns_url;
                 }
 
@@ -2079,16 +2076,16 @@ Select a device on the left and start imaging or recovery.</span>
         }
 
         const BEACON_PRESETS = {
-            cyber: ["SCR_CYBER_NODE", "DARKCITY_NET", "NEON_GHOST_5G", "MATRIX_RELOADED", "NETRUNNER_AP", "TERMINAL_RECON", "NULL_POINTER_WIFI"],
+            cyber: ["MAGIA_NODE", "DARKCITY_NET", "NEON_GHOST_5G", "MATRIX_RELOADED", "NETRUNNER_AP", "TERMINAL_RECON", "NULL_POINTER_WIFI"],
             rickroll: ["Never Gonna Give You Up", "Never Gonna Let You Down", "Never Gonna Run Around", "And Desert You", "Never Gonna Make You Cry", "Never Gonna Say Goodbye"],
             fun: ["FBI Surveillance Van #42", "Pretty Fly For a Wi-Fi", "TellMyWiFiLoveHer", "BillNyeTheWiFiGuy", "GirlsGoneWireless", "NachoWiFi"],
-            random: Array.from({length: 8}, (_, i) => "SCR_NODE_" + Math.random().toString(16).substring(2, 8).toUpperCase())
+            random: Array.from({length: 8}, (_, i) => "MAGIA_NODE_" + Math.random().toString(16).substring(2, 8).toUpperCase())
         };
 
         function loadBeaconPreset(presetKey) {
             const list = BEACON_PRESETS[presetKey] || BEACON_PRESETS.cyber;
             if (presetKey === 'random') {
-                BEACON_PRESETS.random = Array.from({length: 8}, (_, i) => "SCR_NODE_" + Math.random().toString(16).substring(2, 8).toUpperCase());
+                BEACON_PRESETS.random = Array.from({length: 8}, (_, i) => "MAGIA_NODE_" + Math.random().toString(16).substring(2, 8).toUpperCase());
             }
             document.getElementById('beacon-ssid-input').value = list.join(', ');
             logMessage(`Beacon Spam preset loaded: [${presetKey.toUpperCase()}]`);
@@ -3590,7 +3587,7 @@ Select a device on the left and start imaging or recovery.</span>
             playBleSound();
             const res = await fetch('/api/pet/feed', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
             const data = await res.json();
-            logMessage(`⚡ SCR-Pet fed! Level: ${data.pet.level} [XP: ${data.pet.xp}]`);
+            logMessage(`⚡ Familiar fed! Level: ${data.pet.level} [XP: ${data.pet.xp}]`);
             fetchStatus();
         }
 
@@ -3598,7 +3595,7 @@ Select a device on the left and start imaging or recovery.</span>
             playXpSound();
             const res = await fetch('/api/pet/train', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
             const data = await res.json();
-            logMessage(`🏋️ SCR-Pet trained! Level: ${data.pet.level} [XP: ${data.pet.xp}]`);
+            logMessage(`🏋️ Familiar trained! Level: ${data.pet.level} [XP: ${data.pet.xp}]`);
             fetchStatus();
         }
 

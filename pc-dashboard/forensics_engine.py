@@ -314,7 +314,7 @@ def generate_pdf(session_id: str='') -> str:
         story = []
         title_style = ParagraphStyle('title', parent=styles['Title'], fontSize=20, textColor=colors.HexColor('#FF8C00'))
         story.append(Paragraph('🔬 Digital Forensics Report', title_style))
-        story.append(Paragraph(f'SCR Terminal | Session: {sess}', styles['Normal']))
+        story.append(Paragraph(f'Magia | Session: {sess}', styles['Normal']))
         story.append(Paragraph(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", styles['Normal']))
         story.append(HRFlowable(width='100%', color=colors.HexColor('#FF8C00')))
         story.append(Spacer(1, 0.3 * cm))

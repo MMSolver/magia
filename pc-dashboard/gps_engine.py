@@ -175,7 +175,7 @@ def add_wardrive_networks(networks: list):
             _state['total_mapped'] = len(_state['wardrive_log'])
 
 def export_wigle_csv() -> str:
-    lines = ['WigLEWifi-1.4,appRelease=WDGWatch-Linux-v2,model=SCR-Terminal,release=2.0.0', 'MAC,SSID,AuthMode,FirstSeen,Channel,RSSI,CurrentLatitude,CurrentLongitude,AltitudeMeters,AccuracyMeters,Type']
+    lines = ['WigLEWifi-1.4,appRelease=WDGWatch-Linux-v2,model=Magia,release=2.0.0', 'MAC,SSID,AuthMode,FirstSeen,Channel,RSSI,CurrentLatitude,CurrentLongitude,AltitudeMeters,AccuracyMeters,Type']
     for n in _state['wardrive_log']:
         lines.append(f"{n['bssid']},{n['ssid']},{n['security']},{n['first_seen']},{n['channel']},{n['signal']},{n['lat']},{n['lon']},{_state['alt_m']},5.0,WIFI")
     return '\n'.join(lines)
