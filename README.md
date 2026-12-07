@@ -47,11 +47,11 @@ cloud account, no phone-home, no analytics.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots-placeholder.svg" alt="Screenshots — add your captures to docs/screenshots/" width="100%">
+  <img src="docs/screenshots/overview.png" alt="Magia dashboard — Wi-Fi recon, live system telemetry and the Familiar companion" width="100%">
 </p>
-
-> The gallery is wired up — add your own captures to `docs/screenshots/` and this
-> section switches to them (see [the capture guide](#adding-screenshots)).
+<p align="center">
+  <img src="docs/screenshots/access.png" alt="Magia module list, live system log and token-gated network access with QR" width="100%">
+</p>
 
 ## Modules
 
@@ -198,25 +198,6 @@ under GPL-3.0; in keeping with that license Magia is distributed under the same
 terms, with corresponding source available and changes recorded in
 [`CHANGELOG.md`](CHANGELOG.md) (see also [`NOTICE`](NOTICE)). You are free to use,
 study, modify and redistribute it under the same license.
-
----
-
-### Adding screenshots
-
-Capture these on your running instance and commit them so the gallery above fills in:
-
-| File | Suggested view |
-|---|---|
-| `docs/screenshots/overview.png` | The dashboard right after it loads (header + sidebar) |
-| `docs/screenshots/wifi.png` | The Wi-Fi recon tab |
-| `docs/screenshots/sdr.png` | The SDR spectrum or ADS-B radar tab |
-| `docs/screenshots/grimoire.png` | The Grimoire tab |
-
-```bash
-mkdir -p docs/screenshots
-# save your PNGs into docs/screenshots/ with the names above, then:
-git add docs/screenshots && git commit -m "Add dashboard screenshots" && git push
-```
 
 ---
 
