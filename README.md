@@ -48,9 +48,15 @@ cloud account, no phone-home, no analytics.
 
 <p align="center">
   <img src="docs/screenshots/overview.png" alt="Magia dashboard — Wi-Fi recon, live system telemetry and the Familiar companion" width="100%">
+  <br><sub>Dashboard — Wi-Fi recon, live system telemetry and the <em>Familiar</em> companion</sub>
 </p>
 <p align="center">
-  <img src="docs/screenshots/access.png" alt="Magia module list, live system log and token-gated network access with QR" width="100%">
+  <img src="docs/screenshots/radar.png" alt="ADS-B Sky Radar — polar flight scope and live Mode-S telemetry" width="100%">
+  <br><sub>ADS-B Sky Radar — polar flight scope with live Mode-S flight telemetry</sub>
+</p>
+<p align="center">
+  <img src="docs/screenshots/access.png" alt="Module list, live system log and token-gated network access with QR" width="100%">
+  <br><sub>Module list, live system log and token-gated LAN access with QR</sub>
 </p>
 
 ## Modules
