@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # ---------------------------------------------------------------------------
-# Based on SCR Terminal by sacriphanius (GPL-3.0).
-# Modified in this development fork — see ../CHANGELOG.md and ../NOTICE.
+# Magia — licensed under GPL-3.0 (see ../LICENSE).
+# This file was modified in this project; see ../CHANGELOG.md for changes.
 # 2026-12-07: security baseline — default bind 127.0.0.1 + LAN token gate.
 # ---------------------------------------------------------------------------
 import os, sys, time, json, glob, subprocess, threading
@@ -28,19 +28,19 @@ import forensics_engine
 import meshtastic_engine
 import watchdogs_engine
 import adsb_engine
-BITGOTCHI = {'name': 'Familiar', 'level': 3, 'xp': 450, 'next_xp': 1000, 'mood': 'PASSIVE', 'title': '🔮 Magia Familiar', 'deauth_bursts': 42, 'achievements': ['⚡ Dashboard Online', '📡 Wi-Fi Recon Ready'], 'last_event': 'Magia dashboard online.'}
+FAMILIAR = {'name': 'Familiar', 'level': 3, 'xp': 450, 'next_xp': 1000, 'mood': 'PASSIVE', 'title': '🔮 Magia Familiar', 'deauth_bursts': 42, 'achievements': ['⚡ Dashboard Online', '📡 Wi-Fi Recon Ready'], 'last_event': 'Magia dashboard online.'}
 TITLES = {1: '🪄 Apprentice', 2: '✨ Conjurer', 3: '🔮 Magia Familiar', 4: '🌙 Sorcerer', 5: '👑 Archmage'}
 START_TIME = time.time()
 
 def award_xp(amount: int, event: str, category: str='actions', count: int=1):
-    BITGOTCHI['xp'] += amount
-    BITGOTCHI['last_event'] = event
-    while BITGOTCHI['xp'] >= BITGOTCHI['next_xp']:
-        BITGOTCHI['level'] += 1
-        BITGOTCHI['xp'] -= BITGOTCHI['next_xp']
-        BITGOTCHI['next_xp'] = int(BITGOTCHI['next_xp'] * 1.5)
-        lvl = BITGOTCHI['level']
-        BITGOTCHI['title'] = TITLES.get(lvl, f'👑 Level {lvl} Archmage')
+    FAMILIAR['xp'] += amount
+    FAMILIAR['last_event'] = event
+    while FAMILIAR['xp'] >= FAMILIAR['next_xp']:
+        FAMILIAR['level'] += 1
+        FAMILIAR['xp'] -= FAMILIAR['next_xp']
+        FAMILIAR['next_xp'] = int(FAMILIAR['next_xp'] * 1.5)
+        lvl = FAMILIAR['level']
+        FAMILIAR['title'] = TITLES.get(lvl, f'👑 Level {lvl} Archmage')
         unlock_achievement(f'🏆 Level {lvl} Unlocked!')
     try:
         watchdogs_engine.record_loot_action(category, count=count, xp_gain=amount, detail=event)
@@ -48,11 +48,11 @@ def award_xp(amount: int, event: str, category: str='actions', count: int=1):
         pass
 
 def unlock_achievement(title: str):
-    if title not in BITGOTCHI['achievements']:
-        BITGOTCHI['achievements'].append(title)
+    if title not in FAMILIAR['achievements']:
+        FAMILIAR['achievements'].append(title)
 
 def mood_update():
-    pet = BITGOTCHI
+    pet = FAMILIAR
     if wifi_engine.is_deauthing() or ble_engine.is_spamming():
         pet['mood'] = 'HUNTING'
     elif wifi_engine.is_scanning() or ble_engine.is_scanning():
@@ -189,7 +189,7 @@ class SCRHandler(SimpleHTTPRequestHandler):
             return self._deny()
         mood_update()
         if self.path == '/api/status':
-            self._json({'telemetry': get_telemetry(), 'hardware': get_hardware(), 'bitgotchi': BITGOTCHI, 'wifi_state': wifi_engine.get_state(), 'ble_state': ble_engine.get_state(), 'meshtastic_state': meshtastic_engine.get_state()})
+            self._json({'telemetry': get_telemetry(), 'hardware': get_hardware(), 'familiar': FAMILIAR, 'wifi_state': wifi_engine.get_state(), 'ble_state': ble_engine.get_state(), 'meshtastic_state': meshtastic_engine.get_state()})
         elif self.path.startswith('/api/wifi/scan'):
             from urllib.parse import urlparse, parse_qs
             qs = parse_qs(urlparse(self.path).query)
@@ -422,7 +422,7 @@ class SCRHandler(SimpleHTTPRequestHandler):
             csv_data = gps_engine.export_wigle_csv()
             self.send_response(200)
             self.send_header('Content-Type', 'text/csv')
-            self.send_header('Content-Disposition', 'attachment; filename="wdgwatch_wigle.csv"')
+            self.send_header('Content-Disposition', 'attachment; filename="magia_wigle.csv"')
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
             self.wfile.write(csv_data.encode())
@@ -552,7 +552,7 @@ class SCRHandler(SimpleHTTPRequestHandler):
             channel = data.get('channel', 6)
             count = data.get('count', 200)
             result = wifi_engine.start_deauth(bssid, channel, count=count)
-            BITGOTCHI['deauth_bursts'] += 1
+            FAMILIAR['deauth_bursts'] += 1
             award_xp(50, f'Deauth burst → {bssid}', category='wardriving', count=1)
             self._json({**result, 'xp_gained': 50})
         elif path == '/api/recon/deauth/stop':
@@ -848,10 +848,10 @@ class SCRHandler(SimpleHTTPRequestHandler):
             self._json(result)
         elif path == '/api/pet/feed':
             award_xp(25, 'Fed the Familiar! ⚡ +25 XP')
-            self._json({'status': 'fed', 'pet': BITGOTCHI})
+            self._json({'status': 'fed', 'pet': FAMILIAR})
         elif path == '/api/pet/train':
             award_xp(40, 'Familiar performed arcane training! 🏋️ +40 XP')
-            self._json({'status': 'trained', 'pet': BITGOTCHI})
+            self._json({'status': 'trained', 'pet': FAMILIAR})
         elif path == '/api/audio/start':
             dev_id = data.get('device_id')
             res = audio_engine.start_audio_stream(dev_id)

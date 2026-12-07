@@ -292,7 +292,7 @@ def get_game_state():
     if not gps_st.get('active'):
         gps_engine.start_gps()
         gps_st = gps_engine.get_state()
-    return {'game_installed': WDG_ROOT.exists(), 'db_exists': db_exists, 'connected': bool(api_key), 'api_key_masked': api_key[:8] + '...' + api_key[-4:] if len(api_key) >= 12 else 'Set' if api_key else 'Not Set', 'has_api_key': bool(api_key), 'username': profile.get('username', 'sacriphanius' if api_key else 'OPERATOR'), 'gang': profile.get('gang', ''), 'level_info': level_info, 'badges': badges, 'totals': totals, 'cloud_stats': cloud_stats, 'gps_info': {'source': gps_st.get('source', 'GEOIP'), 'lat': gps_st.get('lat'), 'lon': gps_st.get('lon'), 'fix_quality': gps_st.get('fix_quality', 'GEOIP')}}
+    return {'game_installed': WDG_ROOT.exists(), 'db_exists': db_exists, 'connected': bool(api_key), 'api_key_masked': api_key[:8] + '...' + api_key[-4:] if len(api_key) >= 12 else 'Set' if api_key else 'Not Set', 'has_api_key': bool(api_key), 'username': profile.get('username', 'OPERATOR'), 'gang': profile.get('gang', ''), 'level_info': level_info, 'badges': badges, 'totals': totals, 'cloud_stats': cloud_stats, 'gps_info': {'source': gps_st.get('source', 'GEOIP'), 'lat': gps_st.get('lat'), 'lon': gps_st.get('lon'), 'fix_quality': gps_st.get('fix_quality', 'GEOIP')}}
 
 def add_xp(amount: int, reason: str='Magia Action'):
     db_data = record_loot_action('actions', count=1, xp_gain=amount, detail=reason)

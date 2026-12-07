@@ -311,7 +311,7 @@ body {
     box-shadow: 0 0 10px var(--border-red);
 }
 
-.bitgotchi-box {
+.familiar-box {
     text-align: center;
     background: rgba(0, 0, 0, 0.4);
     border: 1px solid var(--border-green);
@@ -629,7 +629,7 @@ canvas {
         margin-top: 6px;
     }
 
-    .bitgotchi-box {
+    .familiar-box {
         padding: 10px;
         margin-bottom: 6px;
     }

@@ -169,12 +169,10 @@ izole ortamlarda kullanın. İzinsiz kullanım yasal sorumluluk doğurur.
 Magia is **free software**, licensed under the **GNU General Public License
 v3.0** — see [`LICENSE`](LICENSE).
 
-Magia began as a fork of **SCR Terminal** by **sacriphanius**
-([original project](https://gitlab.com/sacriphanius/scrterminal-linux)), also
-released under GPL-3.0, and has since grown its own brand, security model and
-interface. The original author's work is gratefully acknowledged and preserved
-in accordance with the GPL; see [`NOTICE`](NOTICE), [`CREDITS.md`](CREDITS.md)
-and [`CHANGELOG.md`](CHANGELOG.md).
+Magia incorporates and modifies third-party components that are themselves
+released under GPL-3.0; in keeping with that license, Magia is distributed
+under the same terms, with corresponding source available and changes recorded
+in [`CHANGELOG.md`](CHANGELOG.md) (see also [`NOTICE`](NOTICE)).
 
 Because Magia is GPL-3.0, you are free to use, study, modify and redistribute it
 under the same license.

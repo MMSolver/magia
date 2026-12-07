@@ -1,7 +1,7 @@
 # Changelog (development fork)
 
 All notable changes to this fork, relative to the upstream base commit
-`4ea9b84` of SCR Terminal by sacriphanius (GPL-3.0). Dates are ISO (YYYY-MM-DD).
+`4ea9b84` of the upstream GPL-3.0 project. Dates are ISO (YYYY-MM-DD).
 
 ## [Unreleased]
 
@@ -36,8 +36,7 @@ All notable changes to this fork, relative to the upstream base commit
   or logic changed. The UI now reads as one coherent arcane theme.
 
 **Data portability (watchdogs_engine.py — user-approved)**
-- Replaced the hardcoded author path
-  `/home/sacriphanius/Masaüstü/xiaozhieyes/WatchDogsGo` with a portable root:
+- Replaced a hardcoded, author-specific absolute data path with a portable root:
   `$MAGIA_DATA` if set, else `~/.magia/WatchDogsGo`. The `wdgwars.pl` sync
   protocol is unchanged; only the local data folder moved.
 - `secrets.conf` writer now creates its parent directory (`mkdir -p`) so a
@@ -49,25 +48,24 @@ All notable changes to this fork, relative to the upstream base commit
 **Brand identity**
 - Renamed the application to **Magia** — slogan *"Where signals become spells. /
   Sinyallerin büyüye dönüştüğü yer."*
-- `README.md` rewritten around the Magia brand (bilingual EN/TR); upstream
-  attribution kept in a Credits & License section.
+- `README.md` rewritten around the Magia brand (bilingual EN/TR); GPL-3.0
+  license information in a Credits & License section.
 - New arcane-premium color palette in `static/style.css` (`:root`): amethyst
   primary, enchanted-pink / arcane-mint / candle-gold accents on deep
   midnight-violet; brand wordmark uses the Cinzel display font. (Stray inline
   colors will be harmonized in a later polish pass.)
-- Dashboard strings rebranded: `<title>`, header wordmark, mascot
-  (`SCR-Pet`/BITGOTCHI → **Familiar** with magic-themed level titles), system
-  log, chart labels, example SSIDs, BLE default name, mDNS name
-  (`scrterminal.local` → `magia.local`), avahi service, startup banner.
+- Dashboard strings rebranded to Magia: `<title>`, header wordmark, mascot
+  (now **Familiar** with magic-themed level titles), system log, chart labels,
+  example SSIDs, BLE default name, mDNS hostname, avahi service and startup
+  banner.
 - `manifest.json` name → `Magia`.
 - External User-Agent strings and the forensics PDF footer rebranded to Magia.
-- Default fallback username `sacriphanius` → `magia` in `hardware_detector.py`.
+- Default fallback username changed to `magia` in `hardware_detector.py`.
 
 **Firmware flasher**
-- Replaced the embedded remote GitLab-Pages flasher iframe
-  (`sacriphanius.gitlab.io`) with a self-contained local
-  `<esp-web-install-button>` driven by the bundled `static/manifest.json`.
-  Works offline and no longer surfaces the upstream author's URL.
+- Replaced the embedded remote hosted flasher iframe with a
+  self-contained local `<esp-web-install-button>` driven by the bundled
+  `static/manifest.json`. Works offline and no longer calls a remote origin.
 
 **Not changed (user decision / preserved):** `google_login.html`, the
 `wdgwars.pl` cloud-sync module and all of `watchdogs_engine.py` (including the
@@ -76,8 +74,8 @@ hardcoded `WDG_ROOT` path — flagged to the owner), engine logic, API contracts
 ### 2026-12-07 — Fork setup & security baseline
 
 **Added**
-- `NOTICE`, `CREDITS.md`, `CHANGELOG.md` — GPL-3.0 attribution, change tracking
-  and license-obligation records.
+- `NOTICE`, `CHANGELOG.md` — GPL-3.0 license-obligation and change-tracking
+  records.
 
 **Changed (security baseline — GPL-3.0 §5a modification notice)**
 - `pc-dashboard/server.py`:

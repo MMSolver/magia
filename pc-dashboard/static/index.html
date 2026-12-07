@@ -1225,7 +1225,7 @@ Select a device on the left and start imaging or recovery.</span>
                     <span>🗺️ GPS Wardriving & Wi-Fi Geographic Mapping</span>
                     <div style="display:flex;gap:8px">
                         <button class="btn-cyber" id="btn-gps-toggle" onclick="toggleGps()" style="border-color:var(--border-green);color:var(--border-green)">📍 Start GPS</button>
-                        <a class="btn-cyber" href="/api/gps/export_wigle" download="wdgwatch_wigle.csv" style="border-color:var(--neon-orange);color:var(--neon-orange);text-decoration:none;padding:6px 12px">📥 Download WiGLE CSV</a>
+                        <a class="btn-cyber" href="/api/gps/export_wigle" download="magia_wigle.csv" style="border-color:var(--neon-orange);color:var(--neon-orange);text-decoration:none;padding:6px 12px">📥 Download WiGLE CSV</a>
                     </div>
                 </div>
 
@@ -1446,7 +1446,7 @@ Select a device on the left and start imaging or recovery.</span>
         <aside class="panel">
             <div class="panel-title">🔮 MAGIA FAMILIAR</div>
             
-            <div class="bitgotchi-box">
+            <div class="familiar-box">
                 <div class="pet-avatar" id="pet-avatar">🤖</div>
                 <div style="font-weight: bold; font-family: var(--font-mono);" id="pet-name">Familiar (Lv. 3)</div>
                 <div style="font-size: 0.8rem; color: var(--neon-orange); margin-top: 2px;" id="pet-title">🔮 Magia Familiar</div>
@@ -1688,7 +1688,7 @@ Select a device on the left and start imaging or recovery.</span>
                 document.getElementById('sys-ram').innerText   = data.telemetry.ram_usage + '%';
                 document.getElementById('sys-temp').innerText  = data.telemetry.temperature + '°C';
                 document.getElementById('sys-uptime').innerText = data.telemetry.uptime_sec + 's';
-                const pet = data.bitgotchi;
+                const pet = data.familiar;
                 const emoji = MOOD_EMOJI[pet.mood] || '🤖';
                 document.getElementById('pet-avatar').innerText    = emoji;
                 document.getElementById('pet-name').innerText      = `${pet.name} (Lv. ${pet.level})`;
