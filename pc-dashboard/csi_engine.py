@@ -3,7 +3,19 @@ import threading
 import time
 import math
 import random
-import numpy as np
+
+
+class _LazyNumpy:
+    """Defer importing numpy until first use — keeps server startup fast/light."""
+    _mod = None
+    def __getattr__(self, name):
+        if _LazyNumpy._mod is None:
+            import numpy as _np
+            _LazyNumpy._mod = _np
+        return getattr(_LazyNumpy._mod, name)
+
+
+np = _LazyNumpy()
 _state = {'active': False, 'motion_index': 12.5, 'presence': 'CLEAR', 'proximity_m': 3.2, 'subcarriers': [0] * 64, 'variance_history': [], 'detected_blips': [], 'last_error': ''}
 _thread = None
 _stop_flag = False

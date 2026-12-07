@@ -5,6 +5,27 @@ All notable changes to this fork, relative to the upstream base commit
 
 ## [Unreleased]
 
+### 2026-12-07 — Performance pass (Phase 6)
+
+**Frontend load performance (`static/index.html`, `static/style.css`)**
+- Moved Google Fonts from a render-blocking CSS `@import` to a single
+  non-blocking `<link>` in the document head.
+- Added `preconnect`/`dns-prefetch` hints for the external origins used
+  (fonts, unpkg, Carto tiles) to cut connection-setup latency.
+- Added `defer` to the Leaflet script — it is only used by map tabs
+  (functions), never at parse time, so first paint is no longer blocked by it.
+
+**Backend startup cost (`audio_engine.py`, `csi_engine.py`)**
+- `numpy` is now loaded lazily via a tiny transparent proxy: it is imported on
+  first actual `np.*` use instead of at server startup, so launching the
+  dashboard no longer pays numpy's import cost unless the Audio-FFT or CSI
+  radar features are used. Verified: numpy is not loaded on import and loads
+  transparently on first use.
+
+> Deferred (need the Linux runtime to validate): self-hosting Leaflet/fonts for
+> full offline use, and self-hosting the esp-web-tools ESM bundle. Map tiles
+> (Carto/OSM) are inherently online.
+
 ### 2026-12-07 — Dashboard polish + data portability (Phase 4)
 
 **UI polish**

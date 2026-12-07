@@ -6,7 +6,19 @@ import wave
 import threading
 import subprocess
 import re
-import numpy as np
+
+
+class _LazyNumpy:
+    """Defer importing numpy until first use — keeps server startup fast/light."""
+    _mod = None
+    def __getattr__(self, name):
+        if _LazyNumpy._mod is None:
+            import numpy as _np
+            _LazyNumpy._mod = _np
+        return getattr(_LazyNumpy._mod, name)
+
+
+np = _LazyNumpy()
 RECORDINGS_DIR = os.path.join(os.path.dirname(__file__), 'static', 'recordings')
 os.makedirs(RECORDINGS_DIR, exist_ok=True)
 _state = {'active': False, 'recording': False, 'current_device': 'default', 'selected_dev_idx': None, 'sample_rate': 22050, 'fft_bins': 32, 'bands': [0] * 32, 'peak_level': 0.0, 'last_recording': '', 'devices': [], 'recordings': [], 'last_error': ''}
