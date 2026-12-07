@@ -4,3 +4,5 @@ pc-dashboard/__pycache__/
 *.pcap
 pc-dashboard/captures/
 pc-dashboard/static/captures/
+# dev fork: dated editor backups should not be tracked
+*.backup_*

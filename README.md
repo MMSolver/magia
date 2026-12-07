@@ -1,5 +1,11 @@
 # SCR Terminal — Linux Cyberpunk Dashboard
 
+> **Development fork.** Based on [SCR Terminal](https://gitlab.com/sacriphanius/scrterminal-linux)
+> by **sacriphanius**, licensed under **GPL-3.0**. See [`NOTICE`](NOTICE),
+> [`CREDITS.md`](CREDITS.md) and [`CHANGELOG.md`](CHANGELOG.md). Branding will be
+> replaced in a later phase; the GPL-3.0 license and original attribution are preserved.
+> For authorized, isolated security testing only.
+
 <p align="center">
   <strong>A comprehensive Linux network analysis and hardware management interface</strong><br>
   <em>Kapsamlı bir Linux ağ analiz ve donanım yönetim arayüzü</em>

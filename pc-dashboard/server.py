@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# Based on SCR Terminal by sacriphanius (GPL-3.0).
+# Modified in this development fork — see ../CHANGELOG.md and ../NOTICE.
+# 2026-12-07: security baseline — default bind 127.0.0.1 + LAN token gate.
+# ---------------------------------------------------------------------------
 import os, sys, time, json, glob, subprocess, threading
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from socketserver import ThreadingMixIn
@@ -96,6 +101,12 @@ def get_hardware():
 
 class SCRHandler(SimpleHTTPRequestHandler):
 
+    # --- Erişim denetimi (dev fork güvenlik tabanı) ---
+    # require_token yalnızca sunucu loopback DIŞINA bind edildiğinde True olur.
+    # Loopback (varsayılan) kullanımda hiçbir token gerekmez -> yerel kullanım sürtünmesiz.
+    access_token = None
+    require_token = False
+
     def __init__(self, *args, **kwargs):
         static_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
         super().__init__(*args, directory=static_dir, **kwargs)
@@ -124,6 +135,47 @@ class SCRHandler(SimpleHTTPRequestHandler):
     def _send_text(self, text: str, content_type: str='text/plain; charset=utf-8', filename: str='export.txt'):
         self._send_bytes(text.encode('utf-8'), content_type=content_type, filename=filename)
 
+    def end_headers(self):
+        # LAN erişiminde ?token=... ile gelen istemciye çerez yaz ki SPA sonraki istekleri taşısın.
+        tok = getattr(self, '_pending_cookie', None)
+        if tok:
+            self.send_header('Set-Cookie', f'scr_token={tok}; Path=/; HttpOnly; SameSite=Strict')
+            self._pending_cookie = None
+        super().end_headers()
+
+    def _authorized(self) -> bool:
+        if not SCRHandler.require_token:
+            return True
+        tok = SCRHandler.access_token
+        if not tok:
+            return True
+        # 1) Header ile (API istemcileri / fetch)
+        if self.headers.get('X-SCR-Token') == tok:
+            return True
+        # 2) Çerez ile (tarayıcı, ilk ?token= sonrası)
+        cookie = self.headers.get('Cookie', '') or ''
+        for part in cookie.split(';'):
+            part = part.strip()
+            if part.startswith('scr_token=') and part[len('scr_token='):] == tok:
+                return True
+        # 3) Query parametresi ile (ilk erişim); doğruysa çerez bırak
+        try:
+            from urllib.parse import urlparse, parse_qs
+            if parse_qs(urlparse(self.path).query).get('token', [None])[0] == tok:
+                self._pending_cookie = tok
+                return True
+        except Exception:
+            pass
+        return False
+
+    def _deny(self):
+        body = b'{"error":"unauthorized","hint":"LAN erisimi icin ?token=<token> ekleyin veya X-SCR-Token header kullanin"}'
+        self.send_response(403)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def _read_body(self):
         n = int(self.headers.get('Content-Length', 0))
         raw = self.rfile.read(n).decode() if n else '{}'
@@ -133,6 +185,8 @@ class SCRHandler(SimpleHTTPRequestHandler):
             return {}
 
     def do_GET(self):
+        if not self._authorized():
+            return self._deny()
         mood_update()
         if self.path == '/api/status':
             self._json({'telemetry': get_telemetry(), 'hardware': get_hardware(), 'bitgotchi': BITGOTCHI, 'wifi_state': wifi_engine.get_state(), 'ble_state': ble_engine.get_state(), 'meshtastic_state': meshtastic_engine.get_state()})
@@ -453,6 +507,8 @@ class SCRHandler(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def do_POST(self):
+        if not self._authorized():
+            return self._deny()
         data = self._read_body()
         path = self.path.split('?')[0].rstrip('/')
         if path == '/api/adsb/fetch':
@@ -995,7 +1051,17 @@ def _print_qr(url: str):
     except Exception:
         pass
 
-def run(host='', port=8080):
+def run(host='127.0.0.1', port=8080, token=None):
+    # --- Erişim denetimi: loopback sürtünmesiz, LAN'a açılınca zorunlu token ---
+    loopback = host in ('127.0.0.1', 'localhost', '::1')
+    if loopback:
+        SCRHandler.require_token = False
+        SCRHandler.access_token = None
+    else:
+        import secrets
+        SCRHandler.require_token = True
+        SCRHandler.access_token = token or os.environ.get('SCR_DASH_TOKEN') or secrets.token_urlsafe(24)
+
     lan_ips = _get_lan_ips()
     primary_ip = lan_ips[0] if lan_ips else '127.0.0.1'
     lan_url = f'http://{primary_ip}:{port}'
@@ -1024,10 +1090,21 @@ def run(host='', port=8080):
     print(f"  PyBluez : {('L2CAP HID ready ✅' if ble_engine.BLUETOOTH_AVAILABLE else 'NOT installed ❌')}")
     adapters = [a['name'] for a in ble_engine.get_bt_adapters()] or ['none']
     print(f'  BT Adap : {adapters}')
+    print('-'*58)
+    if SCRHandler.require_token:
+        print('  🔒  ERİŞİM      : LAN açık — TOKEN GEREKLİ')
+        print(f'  🔑  Token       : {SCRHandler.access_token}')
+        print(f'  ➜   İlk erişim  : {lan_url}/?token={SCRHandler.access_token}')
+        print('  ⚠️   Bu panel root ile çalışır ve ayrıcalıklı işlemler yürütür.')
+        print('      Token olmadan hiçbir istek kabul edilmez.')
+    else:
+        print('  🔒  ERİŞİM      : yalnızca localhost (güvenli varsayılan)')
+        print('      LAN için: sudo python3 server.py --allow-lan')
     print('='*58)
 
-                                                 
-    access_url = mdns_url if mdns_ok else lan_url
+
+    access_url = (f'{lan_url}/?token={SCRHandler.access_token}' if SCRHandler.require_token
+                  else (mdns_url if mdns_ok else lan_url))
     print(f'  Kameranı tut → {access_url}')
     _print_qr(access_url)
 
@@ -1041,6 +1118,12 @@ if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description='SCR Terminal Dashboard')
     parser.add_argument('--port', type=int, default=8080, help='Port (varsayilan: 8080)')
-    parser.add_argument('--host', type=str, default='', help='Bind adresi (varsayilan: tum arayuzler)')
+    parser.add_argument('--host', type=str, default='127.0.0.1',
+                        help='Bind adresi (varsayilan: 127.0.0.1 = yalnizca localhost)')
+    parser.add_argument('--allow-lan', action='store_true',
+                        help='Tum arayuzlere (0.0.0.0) bind et; TOKEN zorunlu olur')
+    parser.add_argument('--token', type=str, default=None,
+                        help='LAN erisimi icin sabit token (verilmezse rastgele uretilir)')
     args = parser.parse_args()
-    run(host=args.host, port=args.port)
+    bind_host = '0.0.0.0' if args.allow_lan else args.host
+    run(host=bind_host, port=args.port, token=args.token)

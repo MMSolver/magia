@@ -1,0 +1,37 @@
+# Changelog (development fork)
+
+All notable changes to this fork, relative to the upstream base commit
+`4ea9b84` of SCR Terminal by sacriphanius (GPL-3.0). Dates are ISO (YYYY-MM-DD).
+
+## [Unreleased]
+
+### 2026-12-07 — Fork setup & security baseline
+
+**Added**
+- `NOTICE`, `CREDITS.md`, `CHANGELOG.md` — GPL-3.0 attribution, change tracking
+  and license-obligation records.
+
+**Changed (security baseline — GPL-3.0 §5a modification notice)**
+- `pc-dashboard/server.py`:
+  - Default bind address changed from `''` (all interfaces / `0.0.0.0`) to
+    `127.0.0.1` (localhost only). This closes the critical exposure where a
+    root-privileged control panel listened on the LAN without authentication.
+  - Added optional `--allow-lan` flag (binds `0.0.0.0`) and `--token` flag.
+  - Added token-based access control that is enforced **only** when bound to a
+    non-loopback address: requests must present the token via `X-SCR-Token`
+    header, `scr_token` cookie, or `?token=` query. Loopback use stays
+    token-free (no change to local workflow).
+  - Startup banner now reports the access mode and prints the generated token.
+
+**Repo hygiene**
+- Untracked files that `.gitignore` already excludes but were committed
+  upstream: `pc-dashboard/__pycache__/*.pyc`, `index.html.backup_*`,
+  `captures/*.cap`, `static/captures/*.pcap`. Files remain on disk; only
+  removed from version control.
+
+**Preserved (explicit user decision — not modified)**
+- `pc-dashboard/static/portals/google_login.html` captive-portal template.
+- `wdgwars.pl` cloud-sync integration.
+- All 22 engine modules' functional logic.
+
+> Reminder: this toolset is for authorized, isolated security testing only.

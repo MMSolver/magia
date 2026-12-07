@@ -1,0 +1,24 @@
+NOTICE
+======
+
+This project is a modified derivative work ("development fork") based on:
+
+    SCR Terminal — Linux Cyberpunk Dashboard
+    Copyright (C) sacriphanius
+    Source: https://gitlab.com/sacriphanius/scrterminal-linux
+    License: GNU General Public License v3.0 (GPL-3.0)
+
+This fork is distributed under the SAME license, GNU GPL v3.0. The full
+license text is preserved in the LICENSE file and MUST remain intact.
+
+In accordance with GPL-3.0 section 5(a), files modified in this fork carry
+change notices, and the overall set of changes is recorded in CHANGELOG.md.
+
+Attribution to the original author (sacriphanius) is preserved here and in
+CREDITS.md and MUST NOT be removed. Renaming the application and changing its
+branding (name, logo, colors, icons, typography) is permitted under GPL-3.0;
+the application name is not a licensed element of the original work.
+
+This software is provided for educational and authorized security research
+only. Use it solely on systems you own or have explicit written permission to
+test, in isolated environments. Unauthorized use may be illegal.
