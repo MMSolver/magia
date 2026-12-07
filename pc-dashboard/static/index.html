@@ -80,7 +80,7 @@
                 <button class="nav-btn" id="nav-audio" onclick="switchTab('tab-audio', this)">🎙️ Realtime Audio FFT</button>
                 <button class="nav-btn" id="nav-hw" onclick="switchTab('tab-hardware', this)">⚙️ Linux Hardware Info</button>
                 <button class="nav-btn" id="nav-flasher" onclick="switchTab('tab-flasher', this)" style="border-color:var(--border-cyan);color:var(--border-cyan);font-weight:bold;margin-top:6px">⚡ Web Flasher & Matrix</button>
-                <button class="nav-btn" id="nav-watchdogs" onclick="switchTab('tab-watchdogs', this)" style="border-color:var(--neon-magenta);color:var(--neon-magenta);font-weight:bold;margin-top:6px">🎮 WatchDogsGo Hub</button>
+                <button class="nav-btn" id="nav-watchdogs" onclick="switchTab('tab-watchdogs', this)" style="border-color:var(--neon-magenta);color:var(--neon-magenta);font-weight:bold;margin-top:6px">🔮 Grimoire</button>
             </nav>
         </aside>
 
@@ -90,15 +90,9 @@
             
             <section id="tab-watchdogs" class="tab-content" style="display:none">
                 <div class="panel-title">
-                    <span>🎮 WATCHDOGSGO // GAME HUB &amp; QUEST SYSTEM</span>
+                    <span>🔮 GRIMOIRE // LOCAL QUEST SYSTEM</span>
                     <div style="display:flex;gap:10px;align-items:center;">
-                        <span id="wdg-user-badge" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">OFFLINE</span>
-                        <button class="btn-cyber" id="btn-wdg-sync" onclick="triggerWdgCloudSync()" style="border-color:var(--neon-blue);color:var(--neon-blue)">
-                            ☁️ Sync Cloud
-                        </button>
-                        <button class="btn-cyber" id="btn-wdg-connect" onclick="handleWdgConnect()" style="border-color:var(--neon-magenta);color:var(--neon-magenta)">
-                            🔌 Connect Profile
-                        </button>
+                        <span id="wdg-user-badge" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--border-green);font-weight:bold">🔒 LOCAL</span>
                     </div>
                 </div>
 
@@ -126,8 +120,8 @@
 
                         
                         <div style="text-align:right">
-                            <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">SERVER SYNC</div>
-                            <div id="wdg-conn-status" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--border-red);font-weight:bold">NOT CONNECTED</div>
+                            <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">MODE</div>
+                            <div id="wdg-conn-status" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--border-green);font-weight:bold">LOCAL ONLY</div>
                         </div>
                     </div>
                 </div>
@@ -138,10 +132,10 @@
                     <div style="background:rgba(0,0,0,0.5);border:1px solid rgba(157,123,255,0.3);border-radius:6px;padding:12px;box-shadow:0 0 15px rgba(157,123,255,0.08)">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
                             <span style="font-family:var(--font-mono);font-size:0.82rem;color:var(--border-cyan);font-weight:bold">
-                                📊 YOUR STATS VS PORTAL (wdgwars.pl)
+                                📊 YOUR LOCAL STATS
                             </span>
                             <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--border-green);font-weight:bold">
-                                ● LIVE FEED
+                                ● LOCAL
                             </span>
                         </div>
                         <div style="display:grid;grid-template-columns: repeat(3, 1fr);gap:10px;font-family:var(--font-mono);text-align:center">
@@ -4891,21 +4885,10 @@ Select a device on the left and start imaging or recovery.</span>
     </script>
 
     
-    <div id="wdg-api-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:9999;justify-content:center;align-items:center">
-        <div style="background:#020a12;border:1px solid #ff5cc8;box-shadow:0 0 25px rgba(255,92,200,0.4);padding:25px;border-radius:8px;width:450px;text-align:center">
-            <h3 style="font-family:var(--font-mono);color:#ffaa00;margin-bottom:10px">🔑 ENTER WDGWARS.PL API KEY</h3>
-            <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:15px">Register on wdgwars.pl to get your 64-character hex key.</p>
-            <input id="wdg-api-input" type="password" placeholder="e.g. 64-character hex key..." style="width:100%;background:#000;border:1px solid #ff5cc8;color:#ffaa00;padding:10px;font-family:var(--font-mono);font-size:0.85rem;border-radius:4px;margin-bottom:15px">
-            <div style="display:flex;gap:10px;justify-content:center">
-                <button class="btn-cyber" onclick="submitWdgApiKey()" style="border-color:#00e6a8;color:#00e6a8">⚡ Save &amp; Link Profile</button>
-                <button class="btn-cyber" onclick="closeWdgModal()" style="border-color:var(--border-red);color:var(--border-red)">✕ Cancel</button>
-            </div>
-        </div>
-    </div>
+    <!-- Cloud profile modal removed: Grimoire is local-only. -->
 
     <script>
-        /* ══════════ WATCHDOGSGO INTEGRATION ENGINE JS ══════════ */
-        let wdgConnected = false;
+        /* ══════════ GRIMOIRE (LOCAL QUEST SYSTEM) JS ══════════ */
 
         function fetchWdgState() {
             fetch('/api/watchdogs/state')
@@ -4919,13 +4902,13 @@ Select a device on the left and start imaging or recovery.</span>
         function updateWdgUI(data) {
             if (!data) return;
             
-            // Level & XP (WDGWars Portal Progression Sync)
+            // Level & XP (local progression)
             const lvlInfo = data.level_info || {};
             document.getElementById('wdg-lvl-title').innerText = `Lv.${lvlInfo.level || 1} / 48 ${lvlInfo.title || 'Static'}`;
             document.getElementById('wdg-xp-val').innerText = `${lvlInfo.xp || 88} XP -> ${lvlInfo.next_xp || 100}`;
             document.getElementById('wdg-xp-bar').style.width = `${lvlInfo.progress_pct || 88}%`;
 
-            // Cloud Stats (wdgwars.pl)
+            // Local stats
             const cs = data.cloud_stats || {};
             const setElem = (id, val) => {
                 const el = document.getElementById(id);
@@ -4949,7 +4932,7 @@ Select a device on the left and start imaging or recovery.</span>
                 }
             }
 
-            // Badges mapping matching wdgwars.pl portal
+            // Badge display mapping
             const badgeMap = {
                 "wardriver": { name: "Wardriver", icon: "🗡️" },
                 "first_blood": { name: "First Blood", icon: "🏆" },
@@ -4974,7 +4957,7 @@ Select a device on the left and start imaging or recovery.</span>
                     }).join('');
                 } else {
                     if (badgeCountElem) badgeCountElem.innerText = `(0)`;
-                    badgesDiv.innerHTML = `<span style="color:var(--text-muted)">No badges synchronized yet.</span>`;
+                    badgesDiv.innerHTML = `<span style="color:var(--text-muted)">No badges earned yet.</span>`;
                 }
             }
 
@@ -4986,118 +4969,22 @@ Select a device on the left and start imaging or recovery.</span>
             }
         }
 
-        function handleWdgConnect() {
-            if (wdgConnected) {
-                if (confirm("Profile is currently connected. Do you want to disconnect or change your API key?")) {
-                    disconnectWdgProfile();
-                } else {
-                    fetchWdgState();
-                }
-            } else {
-                document.getElementById('wdg-api-modal').style.display = 'flex';
-            }
-        }
-
-        function disconnectWdgProfile() {
-            fetch('/api/watchdogs/disconnect', { method: 'POST' })
-                .then(r => r.json())
-                .then(res => {
-                    updateWdgUI(res.state);
-                });
-        }
-
-        function triggerWdgCloudSync() {
-            const btn = document.getElementById('btn-wdg-sync');
-            btn.innerText = '⏳ Syncing...';
-            btn.disabled = true;
-
-            fetch('/api/watchdogs/sync', { method: 'POST' })
-                .then(r => r.json())
-                .then(res => {
-                    btn.innerText = '☁️ Sync Cloud';
-                    btn.disabled = false;
-                    if (res.msg) {
-                        alert(res.msg);
-                    }
-                    if (res.state) {
-                        updateWdgUI(res.state);
-                    }
-                })
-                .catch(err => {
-                    btn.innerText = '☁️ Sync Cloud';
-                    btn.disabled = false;
-                    alert("Cloud sync failed: " + err);
-                });
-        }
-
-        function submitWdgApiKey() {
-            const key = document.getElementById('wdg-api-input').value.trim();
-            if (key.length >= 8) {
-                fetch('/api/watchdogs/connect', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ api_key: key })
-                })
-                .then(r => r.json())
-                .then(res => {
-                    closeWdgModal();
-                    if (res.status === 'connected') {
-                        updateWdgUI(res.state);
-                    } else {
-                        alert("Failed to connect: " + (res.msg || "Unknown error"));
-                    }
-                })
-                .catch(err => {
-                    closeWdgModal();
-                    alert("Error connecting to server.");
-                });
-            } else {
-                alert("Please enter a valid API key.");
-            }
-        }
-
-        function closeWdgModal() {
-            document.getElementById('wdg-api-modal').style.display = 'none';
-        }
-
-        function setWdgConnectedState(connected, username = "", gang = "", keyMasked = "") {
-            wdgConnected = connected;
-            const navBtn = document.getElementById('nav-watchdogs');
-            const connectBtn = document.getElementById('btn-wdg-connect');
+        function setWdgConnectedState(connected) {
+            // Grimoire is local-only; this simply reflects the local mode.
             const userBadge = document.getElementById('wdg-user-badge');
             const connStatus = document.getElementById('wdg-conn-status');
             const statusText = document.getElementById('wdg-status-text');
-
-            if (connected) {
-                navBtn.classList.add('nav-btn-wdg-connected');
-                connectBtn.innerHTML = '🟢 CONNECTED';
-                connectBtn.style.borderColor = '#00e6a8';
-                connectBtn.style.color = '#00e6a8';
-
-                const nickDisplay = username ? `🏷️ NICK: ${username.toUpperCase()}${gang ? ' [' + gang + ']' : ''}` : `⚡ LINKED (${keyMasked || 'KEY'})`;
-                userBadge.innerHTML = nickDisplay;
-                userBadge.style.color = '#ffaa00';
+            if (userBadge) {
+                userBadge.innerHTML = '🔒 LOCAL';
+                userBadge.style.color = 'var(--border-green)';
                 userBadge.style.fontWeight = 'bold';
-                userBadge.style.fontSize = '0.85rem';
-
-                connStatus.innerText = 'SYNCED (wdgwars.pl)';
-                connStatus.style.color = 'var(--border-green)';
-                if (statusText) statusText.innerText = `Operator: ${username || 'Connected'}`;
-            } else {
-                navBtn.classList.remove('nav-btn-wdg-connected');
-                connectBtn.innerHTML = '🔌 Connect Profile';
-                connectBtn.style.borderColor = 'var(--neon-magenta)';
-                connectBtn.style.color = 'var(--neon-magenta)';
-
-                userBadge.innerHTML = 'OFFLINE';
-                userBadge.style.color = 'var(--text-muted)';
-                userBadge.style.fontWeight = 'normal';
                 userBadge.style.fontSize = '0.75rem';
-
-                connStatus.innerText = 'NOT CONNECTED';
-                connStatus.style.color = 'var(--border-red)';
-                if (statusText) statusText.innerText = 'Status: Standby';
             }
+            if (connStatus) {
+                connStatus.innerText = 'LOCAL ONLY';
+                connStatus.style.color = 'var(--border-green)';
+            }
+            if (statusText) statusText.innerText = 'Status: Local mode';
         }
 
         function claimWdgQuest(qid) {

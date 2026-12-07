@@ -522,22 +522,6 @@ class SCRHandler(SimpleHTTPRequestHandler):
         elif path == '/api/adsb/stop':
             adsb_engine.adsb_engine.stop_hardware()
             self._json({'status': 'stopped', 'info': adsb_engine.adsb_engine.get_status()})
-        elif path == '/api/watchdogs/connect':
-            key = data.get('api_key', '').strip()
-            if not key:
-                self._json({'status': 'error', 'msg': 'API Key is required'})
-            else:
-                success = watchdogs_engine.save_api_key_to_secrets(key)
-                if success:
-                    self._json({'status': 'connected', 'state': watchdogs_engine.get_game_state()})
-                else:
-                    self._json({'status': 'error', 'msg': 'Failed to save API key'})
-        elif path == '/api/watchdogs/disconnect':
-            watchdogs_engine.clear_api_key_from_secrets()
-            self._json({'status': 'disconnected', 'state': watchdogs_engine.get_game_state()})
-        elif path == '/api/watchdogs/sync':
-            res = watchdogs_engine.sync_to_wdgwars_cloud()
-            self._json(res)
         elif path == '/api/watchdogs/claim_quest':
             qid = data.get('quest_id', '')
             res = watchdogs_engine.claim_quest(qid)

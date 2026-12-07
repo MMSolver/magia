@@ -5,6 +5,24 @@ All notable changes to this fork, relative to the upstream base commit
 
 ## [Unreleased]
 
+### 2026-12-07 — Local-only gamification (removed external cloud sync)
+
+The gamification hub previously synced stats to a third-party cloud service and
+could read/write an API key for it. All of that external integration has been
+removed so that **no data leaves the machine**:
+
+- `watchdogs_engine.py` rewritten to be **local-only**: removed every network
+  request and third-party URL, the API-key storage/read/clear logic, the remote
+  profile fetch, the background badge-sync thread and the stats upload. XP,
+  quests, badges and the Familiar pet are now computed purely from the local
+  loot database. The module makes no network calls at all.
+- `server.py`: removed the `/api/watchdogs/connect`, `/disconnect` and `/sync`
+  routes (local state, quest-claim and add-XP routes kept).
+- `static/index.html`: removed the cloud "Connect Profile" / "Sync Cloud"
+  controls, the API-key modal and the portal-stats labelling, and the now-dead
+  cloud JavaScript. The hub is renamed **Grimoire** and shows a `LOCAL ONLY`
+  mode indicator; it reads only the local state endpoint.
+
 ### 2026-12-07 — Performance pass (Phase 6)
 
 **Frontend load performance (`static/index.html`, `static/style.css`)**
