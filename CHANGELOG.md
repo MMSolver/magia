@@ -5,6 +5,25 @@ All notable changes to this fork, relative to the upstream base commit
 
 ## [Unreleased]
 
+### 2026-12-07 — Renamed internal identifiers to the Magia brand
+
+Renamed the remaining upstream-origin internal identifiers so the source reads
+as an original Magia project (branding only — the code stays GPL-3.0):
+
+- Module file `watchdogs_engine.py` → `grimoire_engine.py`; all imports/refs in
+  `server.py` and `adsb_engine.py` updated.
+- API routes `/api/watchdogs/*` → `/api/grimoire/*` (server + frontend fetches).
+- Main request handler class `SCRHandler` → `MagiaHandler`.
+- Data-root constant `WDG_ROOT` → `DATA_ROOT`; default folder
+  `~/.magia/WatchDogsGo` → `~/.magia/grimoire`.
+- DOM ids / CSS classes / JS function names (`wdg-*`, `nav/tab-watchdogs`,
+  `*Wdg*`, `nav-btn-wdg-connected`) renamed to the `grm-`/`grimoire` scheme.
+- Remaining `SCR` default strings in `ble_engine.py` (BLE keyboard name) and
+  `meshtastic_engine.py` (node fallback names and demo data) rebranded to Magia.
+
+Compiled ESP32 firmware blobs under `static/firmware/` are left untouched
+(binary artifacts; their file names are already generic).
+
 ### 2026-12-07 — Local-only gamification (removed external cloud sync)
 
 The gamification hub previously synced stats to a third-party cloud service and

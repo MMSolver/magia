@@ -11,9 +11,9 @@ import logging
 from pathlib import Path
 
 # Local game-data root: portable. Override with $MAGIA_DATA, otherwise
-# ~/.magia/WatchDogsGo under the user's home. Nothing here leaves the machine.
-WDG_ROOT = Path(os.environ.get('MAGIA_DATA', Path.home() / '.magia' / 'WatchDogsGo'))
-LOOT_DB_PATH = WDG_ROOT / 'loot' / 'loot_db.json'
+# ~/.magia/grimoire under the user's home. Nothing here leaves the machine.
+DATA_ROOT = Path(os.environ.get('MAGIA_DATA', Path.home() / '.magia' / 'grimoire'))
+LOOT_DB_PATH = DATA_ROOT / 'loot' / 'loot_db.json'
 LEVEL_THRESHOLDS = [(1, 'Static', 0), (2, 'Sniffer', 100), (3, 'Wardriver', 250), (4, 'Netrunner', 500), (5, 'Packet Monkey', 1000), (6, 'Hacker', 2000), (7, 'Exploit Dev', 5000), (8, 'Elite', 10000), (9, 'Shadow Ops', 25000), (10, 'Cyber Demon', 50000), (11, 'Digital Deity', 100000), (12, 'Matrix Breaker', 250000)]
 QUEST_DEFINITIONS = [{'id': 'q1', 'title': '📡 Wi-Fi Wardrive Recon', 'desc': 'Scan at least 10 Wi-Fi networks', 'cat': 'wardriving', 'goal': 10, 'reward_xp': 150, 'reward_text': '+150 XP'}, {'id': 'q2', 'title': '📶 BLE Device Tracking', 'desc': 'Track at least 5 BLE devices', 'cat': 'bt_devices', 'goal': 5, 'reward_xp': 100, 'reward_text': '+100 XP'}, {'id': 'q3', 'title': '⚡ WPA Handshake Hunter', 'desc': 'Capture at least 1 WPA Handshake', 'cat': 'pcap', 'goal': 1, 'reward_xp': 250, 'reward_text': '+250 XP'}, {'id': 'q4', 'title': '💬 MeshCore LoRa Uplink', 'desc': 'Transmit 1 message over MeshCore', 'cat': 'mc_nodes', 'goal': 1, 'reward_xp': 200, 'reward_text': '+200 XP'}, {'id': 'q5', 'title': '🌐 Geo IP Intelligence', 'desc': 'Perform 1 IP Trace lookup', 'cat': 'ip_traces', 'goal': 1, 'reward_xp': 100, 'reward_text': '+100 XP'}, {'id': 'q6', 'title': '✈️ Sky Radar ADS-B Recon', 'desc': 'Track at least 5 aircraft via ADS-B Flight Radar', 'cat': 'actions', 'goal': 5, 'reward_xp': 250, 'reward_text': '+250 XP'}]
 
@@ -131,7 +131,7 @@ def get_game_state():
         gps_info = {'source': gps_st.get('source', 'OFFLINE'), 'lat': gps_st.get('lat'), 'lon': gps_st.get('lon'), 'fix_quality': gps_st.get('fix_quality', 'OFFLINE')}
     except Exception:
         pass
-    return {'game_installed': WDG_ROOT.exists(), 'db_exists': db_exists, 'connected': False, 'api_key_masked': 'Local', 'has_api_key': False, 'username': 'OPERATOR', 'gang': '', 'level_info': level_info, 'badges': badges, 'totals': totals, 'cloud_stats': local_stats, 'gps_info': gps_info}
+    return {'game_installed': DATA_ROOT.exists(), 'db_exists': db_exists, 'connected': False, 'api_key_masked': 'Local', 'has_api_key': False, 'username': 'OPERATOR', 'gang': '', 'level_info': level_info, 'badges': badges, 'totals': totals, 'cloud_stats': local_stats, 'gps_info': gps_info}
 
 
 def add_xp(amount: int, reason: str='Magia Action'):

@@ -167,7 +167,7 @@ def _make_hid_adv_data(name: str) -> bytes:
     name_ad = bytes([len(name_bytes) + 1, 9]) + name_bytes
     return flags + svc + appearance + name_ad
 
-def start_bad_keyboard(name: str='SCR Keyboard', adapter: str='hci0') -> dict:
+def start_bad_keyboard(name: str='Magia Keyboard', adapter: str='hci0') -> dict:
     global _bad_kb_process
     try:
         dev_id = hci_index(adapter)

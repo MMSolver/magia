@@ -12,9 +12,9 @@ import urllib.error
 from dataclasses import dataclass, asdict
 from typing import Dict, List, Optional
 try:
-    import watchdogs_engine
+    import grimoire_engine
 except ImportError:
-    watchdogs_engine = None
+    grimoire_engine = None
 log = logging.getLogger(__name__)
 DUMP1090_CMD = ['dump1090', '--net', '--quiet']
 DUMP1090_CMD_FALLBACK = ['dump1090', '--net']
@@ -100,9 +100,9 @@ class ADSBEngine:
                     if is_new:
                         new_flights_count += 1
                     self.aircraft[icao] = Aircraft(icao=icao, callsign=callsign, country=country, lat=latitude, lon=longitude, altitude=altitude_ft, speed=speed_kt, heading=heading, squawk=squawk, last_seen=now, mode='ONLINE')
-                if new_flights_count > 0 and watchdogs_engine:
+                if new_flights_count > 0 and grimoire_engine:
                     try:
-                        watchdogs_engine.record_loot_action('actions', count=new_flights_count, xp_gain=new_flights_count * 20, detail=f'ADS-B Online Radar: {new_flights_count} live flights tracked')
+                        grimoire_engine.record_loot_action('actions', count=new_flights_count, xp_gain=new_flights_count * 20, detail=f'ADS-B Online Radar: {new_flights_count} live flights tracked')
                     except Exception as e:
                         log.error(f'Error awarding ADS-B XP: {e}')
         except Exception as e:

@@ -80,7 +80,7 @@
                 <button class="nav-btn" id="nav-audio" onclick="switchTab('tab-audio', this)">🎙️ Realtime Audio FFT</button>
                 <button class="nav-btn" id="nav-hw" onclick="switchTab('tab-hardware', this)">⚙️ Linux Hardware Info</button>
                 <button class="nav-btn" id="nav-flasher" onclick="switchTab('tab-flasher', this)" style="border-color:var(--border-cyan);color:var(--border-cyan);font-weight:bold;margin-top:6px">⚡ Web Flasher & Matrix</button>
-                <button class="nav-btn" id="nav-watchdogs" onclick="switchTab('tab-watchdogs', this)" style="border-color:var(--neon-magenta);color:var(--neon-magenta);font-weight:bold;margin-top:6px">🔮 Grimoire</button>
+                <button class="nav-btn" id="nav-grimoire" onclick="switchTab('tab-grimoire', this)" style="border-color:var(--neon-magenta);color:var(--neon-magenta);font-weight:bold;margin-top:6px">🔮 Grimoire</button>
             </nav>
         </aside>
 
@@ -88,11 +88,11 @@
         <main class="panel">
             
             
-            <section id="tab-watchdogs" class="tab-content" style="display:none">
+            <section id="tab-grimoire" class="tab-content" style="display:none">
                 <div class="panel-title">
                     <span>🔮 GRIMOIRE // LOCAL QUEST SYSTEM</span>
                     <div style="display:flex;gap:10px;align-items:center;">
-                        <span id="wdg-user-badge" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--border-green);font-weight:bold">🔒 LOCAL</span>
+                        <span id="grm-user-badge" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--border-green);font-weight:bold">🔒 LOCAL</span>
                     </div>
                 </div>
 
@@ -102,26 +102,26 @@
                         
                         <div>
                             <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">PLAYER RANK / LEVEL</div>
-                            <div id="wdg-lvl-title" style="font-family:var(--font-mono);font-size:1.1rem;color:var(--neon-yellow);font-weight:bold">Lv.1 NOOB</div>
-                            <div id="wdg-status-text" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);margin-top:2px">Status: Standby</div>
-                            <div id="wdg-gps-status" style="font-family:var(--font-mono);font-size:0.68rem;color:var(--border-cyan);margin-top:4px">🌐 GPS: IP GEOLOCATION ONLINE</div>
+                            <div id="grm-lvl-title" style="font-family:var(--font-mono);font-size:1.1rem;color:var(--neon-yellow);font-weight:bold">Lv.1 NOOB</div>
+                            <div id="grm-status-text" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);margin-top:2px">Status: Standby</div>
+                            <div id="grm-gps-status" style="font-family:var(--font-mono);font-size:0.68rem;color:var(--border-cyan);margin-top:4px">🌐 GPS: IP GEOLOCATION ONLINE</div>
                         </div>
 
                         
                         <div>
                             <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.75rem;margin-bottom:4px">
                                 <span style="color:var(--border-cyan)">EXPERIENCE (XP)</span>
-                                <span id="wdg-xp-val" style="color:var(--neon-orange)">0 / 100 XP</span>
+                                <span id="grm-xp-val" style="color:var(--neon-orange)">0 / 100 XP</span>
                             </div>
                             <div style="width:100%;height:10px;background:rgba(0,0,0,0.6);border:1px solid rgba(157,123,255,0.3);border-radius:5px;overflow:hidden">
-                                <div id="wdg-xp-bar" style="width:0%;height:100%;background:linear-gradient(90deg, #ff5cc8, #ffaa00);transition:width 0.4s"></div>
+                                <div id="grm-xp-bar" style="width:0%;height:100%;background:linear-gradient(90deg, #ff5cc8, #ffaa00);transition:width 0.4s"></div>
                             </div>
                         </div>
 
                         
                         <div style="text-align:right">
                             <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">MODE</div>
-                            <div id="wdg-conn-status" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--border-green);font-weight:bold">LOCAL ONLY</div>
+                            <div id="grm-conn-status" style="font-family:var(--font-mono);font-size:0.85rem;color:var(--border-green);font-weight:bold">LOCAL ONLY</div>
                         </div>
                     </div>
                 </div>
@@ -141,32 +141,32 @@
                         <div style="display:grid;grid-template-columns: repeat(3, 1fr);gap:10px;font-family:var(--font-mono);text-align:center">
                             <div style="background:rgba(157,123,255,0.05);border:1px solid rgba(157,123,255,0.2);padding:10px;border-radius:4px">
                                 <div style="font-size:0.7rem;color:var(--text-muted)">WIFI</div>
-                                <div id="wdg-cloud-wifi" style="font-size:1.4rem;color:#9d7bff;font-weight:bold">0</div>
+                                <div id="grm-cloud-wifi" style="font-size:1.4rem;color:#9d7bff;font-weight:bold">0</div>
                                 <div style="font-size:0.65rem;color:var(--text-muted)">Current APs</div>
                             </div>
                             <div style="background:rgba(255,92,200,0.05);border:1px solid rgba(255,92,200,0.2);padding:10px;border-radius:4px">
                                 <div style="font-size:0.7rem;color:var(--text-muted)">BLE</div>
-                                <div id="wdg-cloud-ble" style="font-size:1.4rem;color:#ff5cc8;font-weight:bold">0</div>
+                                <div id="grm-cloud-ble" style="font-size:1.4rem;color:#ff5cc8;font-weight:bold">0</div>
                                 <div style="font-size:0.65rem;color:var(--text-muted)">Devices</div>
                             </div>
                             <div style="background:rgba(255,170,0,0.05);border:1px solid rgba(255,170,0,0.2);padding:10px;border-radius:4px">
                                 <div style="font-size:0.7rem;color:var(--text-muted)">ADS-B</div>
-                                <div id="wdg-cloud-adsb" style="font-size:1.4rem;color:#ffaa00;font-weight:bold">0</div>
+                                <div id="grm-cloud-adsb" style="font-size:1.4rem;color:#ffaa00;font-weight:bold">0</div>
                                 <div style="font-size:0.65rem;color:var(--text-muted)">Aircraft</div>
                             </div>
                             <div style="background:rgba(0,230,168,0.05);border:1px solid rgba(0,230,168,0.2);padding:10px;border-radius:4px">
                                 <div style="font-size:0.7rem;color:var(--text-muted)">MESH</div>
-                                <div id="wdg-cloud-mesh" style="font-size:1.4rem;color:#00e6a8;font-weight:bold">0</div>
+                                <div id="grm-cloud-mesh" style="font-size:1.4rem;color:#00e6a8;font-weight:bold">0</div>
                                 <div style="font-size:0.65rem;color:var(--text-muted)">Nodes</div>
                             </div>
                             <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.2);padding:10px;border-radius:4px">
                                 <div style="font-size:0.7rem;color:var(--text-muted)">CREDITS</div>
-                                <div id="wdg-cloud-credits" style="font-size:1.4rem;color:#fff;font-weight:bold">0</div>
+                                <div id="grm-cloud-credits" style="font-size:1.4rem;color:#fff;font-weight:bold">0</div>
                                 <div style="font-size:0.65rem;color:var(--text-muted)">Balance</div>
                             </div>
                             <div style="background:rgba(157,123,255,0.05);border:1px solid rgba(157,123,255,0.2);padding:10px;border-radius:4px">
                                 <div style="font-size:0.7rem;color:var(--text-muted)">TOTAL APs</div>
-                                <div id="wdg-cloud-total" style="font-size:1.4rem;color:var(--neon-yellow);font-weight:bold">0</div>
+                                <div id="grm-cloud-total" style="font-size:1.4rem;color:var(--neon-yellow);font-weight:bold">0</div>
                                 <div style="font-size:0.65rem;color:var(--text-muted)">30D Delta</div>
                             </div>
                         </div>
@@ -176,11 +176,11 @@
                     <div style="background:rgba(0,0,0,0.5);border:1px solid rgba(255,170,0,0.3);border-radius:6px;padding:12px">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
                             <span style="font-family:var(--font-mono);font-size:0.82rem;color:var(--neon-orange);font-weight:bold">
-                                🏆 BADGES &amp; ACHIEVEMENTS <span id="wdg-badge-count" style="color:var(--neon-yellow);margin-left:4px">(6)</span>
+                                🏆 BADGES &amp; ACHIEVEMENTS <span id="grm-badge-count" style="color:var(--neon-yellow);margin-left:4px">(6)</span>
                             </span>
-                            <button class="btn-cyber" onclick="fetchWdgState()" style="font-size:0.68rem;padding:2px 6px">🔄 Sync</button>
+                            <button class="btn-cyber" onclick="fetchGrmState()" style="font-size:0.68rem;padding:2px 6px">🔄 Sync</button>
                         </div>
-                        <div id="wdg-badges-container" style="display:flex;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:0.75rem;max-height:160px;overflow-y:auto">
+                        <div id="grm-badges-container" style="display:flex;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:0.75rem;max-height:160px;overflow-y:auto">
                             <span style="color:var(--text-muted);font-size:0.75rem">No badges synchronized yet.</span>
                         </div>
                     </div>
@@ -4890,23 +4890,23 @@ Select a device on the left and start imaging or recovery.</span>
     <script>
         /* ══════════ GRIMOIRE (LOCAL QUEST SYSTEM) JS ══════════ */
 
-        function fetchWdgState() {
-            fetch('/api/watchdogs/state')
+        function fetchGrmState() {
+            fetch('/api/grimoire/state')
                 .then(r => r.json())
                 .then(data => {
-                    updateWdgUI(data);
+                    updateGrmUI(data);
                 })
-                .catch(err => console.error("WatchDogs state error:", err));
+                .catch(err => console.error("Grimoire state error:", err));
         }
 
-        function updateWdgUI(data) {
+        function updateGrmUI(data) {
             if (!data) return;
             
             // Level & XP (local progression)
             const lvlInfo = data.level_info || {};
-            document.getElementById('wdg-lvl-title').innerText = `Lv.${lvlInfo.level || 1} / 48 ${lvlInfo.title || 'Static'}`;
-            document.getElementById('wdg-xp-val').innerText = `${lvlInfo.xp || 88} XP -> ${lvlInfo.next_xp || 100}`;
-            document.getElementById('wdg-xp-bar').style.width = `${lvlInfo.progress_pct || 88}%`;
+            document.getElementById('grm-lvl-title').innerText = `Lv.${lvlInfo.level || 1} / 48 ${lvlInfo.title || 'Static'}`;
+            document.getElementById('grm-xp-val').innerText = `${lvlInfo.xp || 88} XP -> ${lvlInfo.next_xp || 100}`;
+            document.getElementById('grm-xp-bar').style.width = `${lvlInfo.progress_pct || 88}%`;
 
             // Local stats
             const cs = data.cloud_stats || {};
@@ -4914,16 +4914,16 @@ Select a device on the left and start imaging or recovery.</span>
                 const el = document.getElementById(id);
                 if (el) el.innerText = val !== undefined ? val : 0;
             };
-            setElem('wdg-cloud-wifi', cs.wifi_territory || cs.wifi || 29);
-            setElem('wdg-cloud-ble', cs.ble || 0);
-            setElem('wdg-cloud-adsb', cs.aircraft || 0);
-            setElem('wdg-cloud-mesh', cs.mesh || 0);
-            setElem('wdg-cloud-credits', cs.credits || 400);
-            setElem('wdg-cloud-total', `+${cs.total || 50}`);
+            setElem('grm-cloud-wifi', cs.wifi_territory || cs.wifi || 29);
+            setElem('grm-cloud-ble', cs.ble || 0);
+            setElem('grm-cloud-adsb', cs.aircraft || 0);
+            setElem('grm-cloud-mesh', cs.mesh || 0);
+            setElem('grm-cloud-credits', cs.credits || 400);
+            setElem('grm-cloud-total', `+${cs.total || 50}`);
 
             // GPS Info (IP Geolocation Fallback)
             const gpsInfo = data.gps_info || {};
-            const gpsElem = document.getElementById('wdg-gps-status');
+            const gpsElem = document.getElementById('grm-gps-status');
             if (gpsInfo.lat && gpsInfo.lon) {
                 currentGeoCoords = { lat: gpsInfo.lat, lon: gpsInfo.lon };
                 if (gpsElem) {
@@ -4944,8 +4944,8 @@ Select a device on the left and start imaging or recovery.</span>
                 "flipper": { name: "Flipper", icon: "🐬" }
             };
 
-            const badgesDiv = document.getElementById('wdg-badges-container');
-            const badgeCountElem = document.getElementById('wdg-badge-count');
+            const badgesDiv = document.getElementById('grm-badges-container');
+            const badgeCountElem = document.getElementById('grm-badge-count');
             if (badgesDiv) {
                 if (data.badges && data.badges.length > 0) {
                     if (badgeCountElem) badgeCountElem.innerText = `(${data.badges.length})`;
@@ -4963,17 +4963,17 @@ Select a device on the left and start imaging or recovery.</span>
 
             // Connected state & Profile
             if (data.has_api_key) {
-                setWdgConnectedState(true, data.username, data.gang, data.api_key_masked);
+                setGrmConnectedState(true, data.username, data.gang, data.api_key_masked);
             } else {
-                setWdgConnectedState(false);
+                setGrmConnectedState(false);
             }
         }
 
-        function setWdgConnectedState(connected) {
+        function setGrmConnectedState(connected) {
             // Grimoire is local-only; this simply reflects the local mode.
-            const userBadge = document.getElementById('wdg-user-badge');
-            const connStatus = document.getElementById('wdg-conn-status');
-            const statusText = document.getElementById('wdg-status-text');
+            const userBadge = document.getElementById('grm-user-badge');
+            const connStatus = document.getElementById('grm-conn-status');
+            const statusText = document.getElementById('grm-status-text');
             if (userBadge) {
                 userBadge.innerHTML = '🔒 LOCAL';
                 userBadge.style.color = 'var(--border-green)';
@@ -4987,8 +4987,8 @@ Select a device on the left and start imaging or recovery.</span>
             if (statusText) statusText.innerText = 'Status: Local mode';
         }
 
-        function claimWdgQuest(qid) {
-            fetch('/api/watchdogs/claim_quest', {
+        function claimGrmQuest(qid) {
+            fetch('/api/grimoire/claim_quest', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({ quest_id: qid })
@@ -4999,7 +4999,7 @@ Select a device on the left and start imaging or recovery.</span>
                     alert(res.msg);
                 }
                 if (res.state) {
-                    updateWdgUI(res.state);
+                    updateGrmUI(res.state);
                 }
             })
             .catch(err => {
@@ -5211,7 +5211,7 @@ Select a device on the left and start imaging or recovery.</span>
             }
         }
 
-        // Auto fetch and animate when tab-adsb or tab-watchdogs is active
+        // Auto fetch and animate when tab-adsb or tab-grimoire is active
         const origSwitchTab = switchTab;
         switchTab = function(tabId, btn) {
             origSwitchTab(tabId, btn);
@@ -5220,13 +5220,13 @@ Select a device on the left and start imaging or recovery.</span>
             } else {
                 stopAdsbTracking();
             }
-            if (tabId === 'tab-watchdogs') {
-                fetchWdgState();
+            if (tabId === 'tab-grimoire') {
+                fetchGrmState();
             }
         };
 
-        setTimeout(fetchWdgState, 800);
-        setInterval(fetchWdgState, 10000);
+        setTimeout(fetchGrmState, 800);
+        setInterval(fetchGrmState, 10000);
     </script>
 
 </body>

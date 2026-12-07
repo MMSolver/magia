@@ -69,7 +69,7 @@ def scan_ble_devices(timeout_sec=5.0):
             for d, adv in results.values():
                 name = adv.local_name or d.name or 'Unknown'
                 uuids = [str(u).lower() for u in adv.service_uuids or []]
-                is_meshtastic = 'meshtastic' in name.lower() or any((u.startswith('6ba1') for u in uuids)) or name.startswith('Meshtastic_') or name.startswith('Meshtastic-') or name.startswith('Mesh_') or name.startswith('SCR') or any((k in name.lower() for k in ['t-beam', 't-echo', 't-embed', 'heltec', 'rak4631']))
+                is_meshtastic = 'meshtastic' in name.lower() or any((u.startswith('6ba1') for u in uuids)) or name.startswith('Meshtastic_') or name.startswith('Meshtastic-') or name.startswith('Mesh_') or name.startswith('Magia') or any((k in name.lower() for k in ['t-beam', 't-echo', 't-embed', 'heltec', 'rak4631']))
                 if is_meshtastic or 'mesh' in name.lower() or name != 'Unknown':
                     found.append({'name': name, 'address': d.address, 'rssi': adv.rssi if adv.rssi is not None else -70, 'is_meshtastic': is_meshtastic, 'uuids': uuids})
         except Exception as err:
@@ -178,7 +178,7 @@ def _populate_local_node(interface):
                 longitude = gps_st.get('lon')
             except Exception:
                 pass
-        my_node = {'num': my_info.get('num', 0), 'id': user.get('id', f"!{my_info.get('num', 0):08x}"), 'long_name': user.get('longName', 'SCR Node'), 'short_name': user.get('shortName', 'SCR'), 'macaddr': user.get('macaddr', '--'), 'hw_model': user.get('hwModel', 'UNKNOWN'), 'battery_level': metrics.get('batteryLevel'), 'voltage': metrics.get('voltage'), 'channel_utilization': metrics.get('channelUtilization'), 'air_util_tx': metrics.get('airUtilTx'), 'latitude': latitude, 'longitude': longitude, 'altitude': pos.get('altitude'), 'is_local': True}
+        my_node = {'num': my_info.get('num', 0), 'id': user.get('id', f"!{my_info.get('num', 0):08x}"), 'long_name': user.get('longName', 'Magia Node'), 'short_name': user.get('shortName', 'MGA'), 'macaddr': user.get('macaddr', '--'), 'hw_model': user.get('hwModel', 'UNKNOWN'), 'battery_level': metrics.get('batteryLevel'), 'voltage': metrics.get('voltage'), 'channel_utilization': metrics.get('channelUtilization'), 'air_util_tx': metrics.get('airUtilTx'), 'latitude': latitude, 'longitude': longitude, 'altitude': pos.get('altitude'), 'is_local': True}
         ENGINE_STATE['my_node'] = my_node
         _update_node_record(my_node['num'], my_node)
         CHANNELS.clear()
@@ -318,8 +318,8 @@ def get_nodes():
 def get_messages():
     return MESSAGE_LOG
 import random
-DEMO_MESSAGES = ['📡 Mesh telemetry check OK. Link established.', '📍 GPS update received: Heading 180° SNR +9.5dB', '⚡ Cyber node operational. Channel 0 clear.', '💬 SCR Tactical Mesh packet acknowledged.', '🔋 Battery status: 94% | Solar charge active.']
-DEMO_NODES_POOL = [{'id': '!8f32a7b1', 'long_name': 'Tactical-Echo (T-Beam)', 'short_name': 'ECHO', 'hw_model': 'TBEAM', 'lat_offset': 0.004, 'lon_offset': 0.005}, {'id': '!14c99e2f', 'long_name': 'SCR-Rover Node 02', 'short_name': 'ROV2', 'hw_model': 'HELTEC_V3', 'lat_offset': -0.003, 'lon_offset': 0.006}, {'id': '!55b88210', 'long_name': 'Alpha-Gateway 868', 'short_name': 'GATE', 'hw_model': 'RAK4631', 'lat_offset': 0.002, 'lon_offset': -0.007}]
+DEMO_MESSAGES = ['📡 Mesh telemetry check OK. Link established.', '📍 GPS update received: Heading 180° SNR +9.5dB', '⚡ Cyber node operational. Channel 0 clear.', '💬 Magia Tactical Mesh packet acknowledged.', '🔋 Battery status: 94% | Solar charge active.']
+DEMO_NODES_POOL = [{'id': '!8f32a7b1', 'long_name': 'Tactical-Echo (T-Beam)', 'short_name': 'ECHO', 'hw_model': 'TBEAM', 'lat_offset': 0.004, 'lon_offset': 0.005}, {'id': '!14c99e2f', 'long_name': 'Magia-Rover Node 02', 'short_name': 'ROV2', 'hw_model': 'HELTEC_V3', 'lat_offset': -0.003, 'lon_offset': 0.006}, {'id': '!55b88210', 'long_name': 'Alpha-Gateway 868', 'short_name': 'GATE', 'hw_model': 'RAK4631', 'lat_offset': 0.002, 'lon_offset': -0.007}]
 
 def simulate_rx_message(text=None, sender_name=None):
     demo_node = random.choice(DEMO_NODES_POOL)

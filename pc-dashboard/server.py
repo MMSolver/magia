@@ -26,7 +26,7 @@ import handshake_engine
 import ip_tracer_engine
 import forensics_engine
 import meshtastic_engine
-import watchdogs_engine
+import grimoire_engine
 import adsb_engine
 FAMILIAR = {'name': 'Familiar', 'level': 3, 'xp': 450, 'next_xp': 1000, 'mood': 'PASSIVE', 'title': '🔮 Magia Familiar', 'deauth_bursts': 42, 'achievements': ['⚡ Dashboard Online', '📡 Wi-Fi Recon Ready'], 'last_event': 'Magia dashboard online.'}
 TITLES = {1: '🪄 Apprentice', 2: '✨ Conjurer', 3: '🔮 Magia Familiar', 4: '🌙 Sorcerer', 5: '👑 Archmage'}
@@ -43,7 +43,7 @@ def award_xp(amount: int, event: str, category: str='actions', count: int=1):
         FAMILIAR['title'] = TITLES.get(lvl, f'👑 Level {lvl} Archmage')
         unlock_achievement(f'🏆 Level {lvl} Unlocked!')
     try:
-        watchdogs_engine.record_loot_action(category, count=count, xp_gain=amount, detail=event)
+        grimoire_engine.record_loot_action(category, count=count, xp_gain=amount, detail=event)
     except Exception:
         pass
 
@@ -99,7 +99,7 @@ def get_telemetry():
 def get_hardware():
     return hardware_detector.scan_all_hardware()
 
-class SCRHandler(SimpleHTTPRequestHandler):
+class MagiaHandler(SimpleHTTPRequestHandler):
 
     # --- Erişim denetimi (dev fork güvenlik tabanı) ---
     # require_token yalnızca sunucu loopback DIŞINA bind edildiğinde True olur.
@@ -144,9 +144,9 @@ class SCRHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def _authorized(self) -> bool:
-        if not SCRHandler.require_token:
+        if not MagiaHandler.require_token:
             return True
-        tok = SCRHandler.access_token
+        tok = MagiaHandler.access_token
         if not tok:
             return True
         # 1) Header ile (API istemcileri / fetch)
@@ -501,8 +501,8 @@ class SCRHandler(SimpleHTTPRequestHandler):
                         'access_url': access_url, 'lan_ip': primary_ip,
                         'sys_host': sys_host,
                         'mdns_ok': True, 'svg': svg_data})
-        elif self.path.startswith('/api/watchdogs/state'):
-            self._json(watchdogs_engine.get_game_state())
+        elif self.path.startswith('/api/grimoire/state'):
+            self._json(grimoire_engine.get_game_state())
         else:
             super().do_GET()
 
@@ -522,15 +522,15 @@ class SCRHandler(SimpleHTTPRequestHandler):
         elif path == '/api/adsb/stop':
             adsb_engine.adsb_engine.stop_hardware()
             self._json({'status': 'stopped', 'info': adsb_engine.adsb_engine.get_status()})
-        elif path == '/api/watchdogs/claim_quest':
+        elif path == '/api/grimoire/claim_quest':
             qid = data.get('quest_id', '')
-            res = watchdogs_engine.claim_quest(qid)
+            res = grimoire_engine.claim_quest(qid)
             self._json(res)
-        elif path == '/api/watchdogs/add_xp':
+        elif path == '/api/grimoire/add_xp':
             amount = int(data.get('amount', 0))
             reason = data.get('reason', 'Magia Action')
-            success, new_xp = watchdogs_engine.add_xp(amount, reason)
-            self._json({'success': success, 'new_xp': new_xp, 'state': watchdogs_engine.get_game_state()})
+            success, new_xp = grimoire_engine.add_xp(amount, reason)
+            self._json({'success': success, 'new_xp': new_xp, 'state': grimoire_engine.get_game_state()})
         elif path == '/api/recon/deauth':
             bssid = data.get('bssid', 'ff:ff:ff:ff:ff:ff')
             channel = data.get('channel', 6)
@@ -1039,12 +1039,12 @@ def run(host='127.0.0.1', port=8080, token=None):
     # --- Erişim denetimi: loopback sürtünmesiz, LAN'a açılınca zorunlu token ---
     loopback = host in ('127.0.0.1', 'localhost', '::1')
     if loopback:
-        SCRHandler.require_token = False
-        SCRHandler.access_token = None
+        MagiaHandler.require_token = False
+        MagiaHandler.access_token = None
     else:
         import secrets
-        SCRHandler.require_token = True
-        SCRHandler.access_token = token or os.environ.get('MAGIA_DASH_TOKEN') or secrets.token_urlsafe(24)
+        MagiaHandler.require_token = True
+        MagiaHandler.access_token = token or os.environ.get('MAGIA_DASH_TOKEN') or secrets.token_urlsafe(24)
 
     lan_ips = _get_lan_ips()
     primary_ip = lan_ips[0] if lan_ips else '127.0.0.1'
@@ -1075,10 +1075,10 @@ def run(host='127.0.0.1', port=8080, token=None):
     adapters = [a['name'] for a in ble_engine.get_bt_adapters()] or ['none']
     print(f'  BT Adap : {adapters}')
     print('-'*58)
-    if SCRHandler.require_token:
+    if MagiaHandler.require_token:
         print('  🔒  ERİŞİM      : LAN açık — TOKEN GEREKLİ')
-        print(f'  🔑  Token       : {SCRHandler.access_token}')
-        print(f'  ➜   İlk erişim  : {lan_url}/?token={SCRHandler.access_token}')
+        print(f'  🔑  Token       : {MagiaHandler.access_token}')
+        print(f'  ➜   İlk erişim  : {lan_url}/?token={MagiaHandler.access_token}')
         print('  ⚠️   Bu panel root ile çalışır ve ayrıcalıklı işlemler yürütür.')
         print('      Token olmadan hiçbir istek kabul edilmez.')
     else:
@@ -1087,13 +1087,13 @@ def run(host='127.0.0.1', port=8080, token=None):
     print('='*58)
 
 
-    access_url = (f'{lan_url}/?token={SCRHandler.access_token}' if SCRHandler.require_token
+    access_url = (f'{lan_url}/?token={MagiaHandler.access_token}' if MagiaHandler.require_token
                   else (mdns_url if mdns_ok else lan_url))
     print(f'  Kameranı tut → {access_url}')
     _print_qr(access_url)
 
     try:
-        server = ThreadedHTTP((host, port), SCRHandler)
+        server = ThreadedHTTP((host, port), MagiaHandler)
         server.serve_forever()
     finally:
         _stop_mdns()

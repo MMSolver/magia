@@ -350,16 +350,16 @@ canvas {
     border-radius: 6px;
 }
 
-.nav-btn-wdg-connected {
+.nav-btn-grm-connected {
     background: linear-gradient(135deg, rgba(255, 0, 127, 0.25), rgba(255, 170, 0, 0.25)) !important;
     border: 1px solid #ff007f !important;
     color: #ffaa00 !important;
     box-shadow: 0 0 15px rgba(255, 0, 127, 0.6), inset 0 0 10px rgba(255, 170, 0, 0.3) !important;
     font-weight: bold !important;
-    animation: wdg-cyber-pulse 2s infinite alternate !important;
+    animation: grm-cyber-pulse 2s infinite alternate !important;
 }
 
-@keyframes wdg-cyber-pulse {
+@keyframes grm-cyber-pulse {
     0% {
         border-color: #ff007f;
         box-shadow: 0 0 12px rgba(255, 0, 127, 0.7), inset 0 0 8px rgba(255, 170, 0, 0.3);
