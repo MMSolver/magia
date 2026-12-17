@@ -67,6 +67,7 @@
                 <button class="nav-btn active" id="nav-recon" onclick="switchTab('tab-recon', this)">📡 Wi-Fi Recon</button>
                 <button class="nav-btn" id="nav-ble" onclick="switchTab('tab-ble', this)">📶 BLE Sniffer & Spam</button>
                 <button class="nav-btn" id="nav-arp" onclick="switchTab('tab-arp', this)">🛡️ Network ARP MITM</button>
+                <button class="nav-btn" id="nav-recon-scan" onclick="switchTab('tab-recon-scan', this)">🕵️ Recon & Vuln Scan</button>
                 <button class="nav-btn" id="nav-et" onclick="switchTab('tab-evil-twin', this)">👿 Evil Twin & Captive Portal</button>
                 <button class="nav-btn" id="nav-sniff" onclick="switchTab('tab-sniffer', this)">🔎 Packet Sniffer & Deauth Detect</button>
                 <button class="nav-btn" id="nav-csi" onclick="switchTab('tab-csi', this)">🛰️ Wi-Fi CSI Motion Radar</button>
@@ -844,6 +845,15 @@ Select a device on the left and start imaging or recovery.</span>
                 </table>
             </section>
 
+            <section id="tab-recon-scan" class="tab-content" style="display:none">
+                <div class="panel-title">
+                    <span>🕵️ Recon & Vuln Scan</span>
+                    <button class="btn-cyber" onclick="triggerFullRecon()">Full Recon Scan</button>
+                </div>
+                <div id="recon-status" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted);margin-bottom:10px">Scan not started yet.</div>
+                <div id="recon-results"></div>
+            </section>
+
             
             <section id="tab-evil-twin" class="tab-content" style="display:none">
                 <div class="panel-title">
@@ -1555,6 +1565,82 @@ Select a device on the left and start imaging or recovery.</span>
         const MOOD_EMOJI = {HUNTING:'🦾',SNIFFING:'👁️',HAPPY:'😎',PASSIVE:'🤖',SLEEPING:'💤'};
 
         // ── Tab switching ──────────────────────────────────────────────────
+        let _reconPollInterval = null;
+
+        async function triggerFullRecon() {
+            logMessage('🕵️ Full recon scan starting (ARP + nmap + searchsploit)...');
+            playBeep(330, 0.1, 'triangle', 0.12);
+            await fetch('/api/recon/full_scan/start?iface=wlan0');
+            document.getElementById('recon-status').textContent = 'Scanning...';
+            if (_reconPollInterval) clearInterval(_reconPollInterval);
+            _reconPollInterval = setInterval(pollReconStatus, 3000);
+        }
+
+        async function pollReconStatus() {
+            const res  = await fetch('/api/recon/full_scan');
+            const data = await res.json();
+
+            const elapsed = data.started_at ? Math.floor(Date.now() / 1000 - data.started_at) : 0;
+            document.getElementById('recon-status').textContent =
+                data.status === 'running' ? `Scanning... (${elapsed}s)` :
+                data.status === 'done'    ? `Done (${(data.hosts||[]).length} hosts found, ${elapsed}s elapsed)` :
+                data.status === 'error'   ? `Error: ${data.error}` : 'Not started yet.';
+
+            if (data.status === 'done' || data.status === 'error') {
+                clearInterval(_reconPollInterval);
+            }
+
+            const _severityColor = {
+                kritik: '#ff4d4d',
+                yuksek: 'var(--neon-orange)',
+                orta: '#ffd76a',
+                dusuk: 'var(--border-green)',
+                bilinmiyor: 'var(--text-muted)',
+            };
+
+            if (data.status === 'done') {
+            document.getElementById('recon-results').innerHTML = (data.hosts || []).map(h => {
+                const portsHtml = (h.ports || []).map(p => {
+                    const exploits = (p.known_exploits || []).filter(e => e.title).map(e => {
+                        const color = _severityColor[e.severity] || 'var(--text-muted)';
+                        return `<div style="font-size:0.75rem;color:${color};padding-left:10px">⚠ [${(e.severity||'?').toUpperCase()}] ${e.title} (EDB-${e.edb_id})</div>`;
+                    }).join('');
+                    const credHint = p.default_cred_hint
+                        ? `<div style="font-size:0.72rem;color:var(--neon-magenta);padding-left:10px;margin-top:2px">🔑 ${p.default_cred_hint}</div>`
+                        : '';
+                    return `
+                        <div style="border-left:2px solid var(--border-cyan);padding-left:8px;margin:4px 0">
+                            <span style="color:var(--border-green);font-weight:bold">${p.port}</span>
+                            <span style="color:var(--text-muted)"> — ${p.service}</span>
+                            ${exploits}
+                            ${credHint}
+                        </div>`;
+                }).join('') || '<div style="color:var(--text-muted);font-size:0.78rem">No open ports found</div>';
+                const smbHtml = (h.smb_shares && h.smb_shares.length)
+                    ? `<div style="margin:6px 0;padding:6px;border:1px solid rgba(0,255,255,0.15);border-radius:4px">
+                         <div style="font-size:0.75rem;color:var(--border-cyan);font-weight:bold">📂 SMB Paylasimlari</div>
+                         ${h.smb_shares.map(s => s.error
+                             ? `<div style="font-size:0.72rem;color:var(--text-muted)">${s.error}</div>`
+                             : `<div style="font-size:0.75rem;color:var(--text-main)">${s.name} <span style="color:var(--text-muted)">(${s.type}${s.comment ? ' — ' + s.comment : ''})</span></div>`
+                           ).join('')}
+                       </div>`
+                    : '';
+
+                return `
+                    <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(0,255,255,0.2);border-radius:6px;padding:12px;margin-bottom:10px">
+                        <div style="font-family:var(--font-mono);font-weight:bold;color:var(--border-cyan)">
+                            ${h.ip} <span style="color:var(--text-muted);font-weight:normal">(${h.mac || '-'})</span>
+                        </div>
+                        <div style="font-size:0.78rem;color:var(--text-main);margin-bottom:6px">${h.vendor || ''}</div>
+                        ${smbHtml}
+                        ${portsHtml}
+                    </div>`;
+            }).join('') || '<div style="color:var(--text-muted)">No results</div>';
+            } else if (data.status !== 'running') {
+                document.getElementById('recon-results').innerHTML = '';
+            }
+        }
+
         function switchTab(tabId, btn) {
             document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
             document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
